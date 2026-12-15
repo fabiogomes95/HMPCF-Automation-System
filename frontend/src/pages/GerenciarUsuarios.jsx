@@ -3,7 +3,7 @@ import { listarUsuarios, criarUsuario, resetarSenhaUsuario, toggleAtivoUsuario, 
 import { SENHA_MIN } from "../utils";
 import "./GerenciarUsuarios.css";
 
-const ROLES = ["recepcao", "faturamento", "ti"];
+const ROLES = ["recepcao", "faturamento", "ti", "diretoria"];
 
 function formatDataHora(iso) {
   if (!iso) return "—";

@@ -17,11 +17,11 @@ from app.services.painel_service import Periodo, montar_painel
 
 router = APIRouter()
 
-ROLES_VALIDOS = ("recepcao", "faturamento", "ti")
+ROLES_VALIDOS = ("recepcao", "faturamento", "ti", "diretoria")
 class CriarUsuarioInput(BaseModel):
     username: str
     password: str
-    role: str  # "recepcao" | "faturamento" | "ti"
+    role: str  # "recepcao" | "faturamento" | "ti" | "diretoria"
 
 
 class ResetarSenhaInput(BaseModel):

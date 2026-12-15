@@ -69,7 +69,7 @@ async def _do_sistema(session: AsyncSession, tipo: str, valor: str) -> list[dict
             "data": local.date(), "hora": local.time().replace(second=0, microsecond=0),
             "nome": nome or "", "cpf": cpf or None, "cns": cns or None, "nascimento": nasc,
             "fonte": "sistema", "origem": "Sistema", "pelo_nome": False,
-            "chave_sem_cpf": ("P", pid),
+            "chave_sem_cpf": ("P", pid), "paciente_id": pid,
         })
     return resultado
 
@@ -139,12 +139,18 @@ def _agrupar(linhas: list[dict]) -> list[dict]:
     pessoas = []
     for chave, itens in grupos.items():
         entradas = _juntar(itens)
-        nomes = Counter(i["nome"] for i in itens if i["nome"])
+        # Nome que mais aparece; no empate, o do cadastro do sistema (com
+        # acento, o oficial), e não o que vier primeiro na ordem das datas.
+        do_sistema = {i["nome"] for i in itens if i["fonte"] == "sistema"}
+        contagem = Counter(i["nome"] for i in itens if i["nome"])
+        nomes = Counter(dict(sorted(contagem.items(), key=lambda kv: (-kv[1], kv[0] not in do_sistema))))
         nasc = Counter(i["nascimento"] for i in itens if i["nascimento"])
         cns = Counter(i["cns"] for i in itens if i["cns"])
         pessoas.append({
             "nome": nomes.most_common(1)[0][0] if nomes else "",
             "outros_nomes": [n for n, _ in nomes.most_common()[1:4]],
+            # cadastros do sistema dessa pessoa (vazio se só está nas planilhas) -- pra auditoria
+            "paciente_ids": sorted({i["paciente_id"] for i in itens if i.get("paciente_id")}),
             "cpf": chave[1] if chave[0] == "C" else None,
             "cns": cns.most_common(1)[0][0] if cns else None,
             "nascimento": nasc.most_common(1)[0][0].isoformat() if nasc else None,
