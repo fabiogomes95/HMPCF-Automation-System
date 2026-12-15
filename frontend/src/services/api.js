@@ -165,6 +165,10 @@ export function resumoPlanilhas() { return api.get("/entradas/planilhas"); }
 export function situacaoImportacao() { return api.get("/entradas/planilhas/importacao"); }
 export function reimportarPlanilhas() { return api.post("/entradas/planilhas/importacao"); }
 
+// Telas da diretoria (celular) -- só consulta; a busca de paciente vai pra auditoria
+export function painelDiretoria(periodo) { return api.get("/diretoria/painel", { params: { periodo } }); }
+export function pacientesDiretoria(q) { return api.get("/diretoria/pacientes", { params: { q } }); }
+
 // ── Alterar própria senha ─────────────────────────────────────────────────────
 // Aba BPA › Migração: confere a planilha da recepção (arquivo .xlsx cru no
 // corpo) e, com aplicar=true, cadastra/lança o que faltou. Leitura leva ~20 s.

@@ -10,6 +10,7 @@ import GerenciarUsuarios from "./pages/GerenciarUsuarios";
 import Correcao from "./pages/Correcao";
 import AlterarSenha from "./pages/AlterarSenha";
 import Login from "./pages/Login";
+import Diretoria from "./pages/diretoria/Diretoria";
 import { getMe, logout } from "./services/auth";
 import { setOnUnauthorized } from "./services/api";
 import { AVISO_AUTORIA } from "./autoria";
@@ -141,6 +142,11 @@ export default function App() {
         }}
       />
     );
+  }
+
+  // Diretoria: app próprio feito pro celular, sem o menu do sistema.
+  if (usuario.role === "diretoria") {
+    return <Diretoria usuario={usuario} onSair={handleSair} />;
   }
 
   // Tela salva de outro login (ex.: TI -> faturamento no mesmo navegador) cai

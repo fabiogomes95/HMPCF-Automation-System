@@ -1,0 +1,13 @@
+{
+  "name": "HMPCF — Hospital Municipal Pres. Café Filho",
+  "short_name": "HMPCF",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f5f7",
+  "theme_color": "#0b5e7e",
+  "icons": [
+    { "src": "/img/brasao-extremoz.png", "sizes": "1600x1600", "type": "image/png", "purpose": "any" }
+  ]
+}

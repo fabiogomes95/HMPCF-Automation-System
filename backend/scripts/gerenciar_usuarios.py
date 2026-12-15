@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.models.usuario import Usuario  # noqa: E402
 
-ROLES_CONHECIDOS = {"recepcao", "coordenacao", "bpa"}
+ROLES_CONHECIDOS = {"recepcao", "faturamento", "ti", "diretoria"}
 
 
 def _engine():
@@ -100,7 +100,7 @@ def main() -> None:
 
     p_criar = sub.add_parser("criar", help="Cria uma nova conta")
     p_criar.add_argument("--username", required=True)
-    p_criar.add_argument("--role", required=True, help="ex: recepcao, coordenacao, bpa")
+    p_criar.add_argument("--role", required=True, help="recepcao, faturamento, ti ou diretoria")
 
     p_reset = sub.add_parser("resetar-senha", help="Troca a senha de uma conta existente")
     p_reset.add_argument("--username", required=True)

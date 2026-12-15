@@ -46,14 +46,26 @@ async def get_current_user(
     cai no fluxo de login normal."""
     auth = AuthService(session)
     try:
-        return await auth.validar_sessao(session_token)
+        usuario = await auth.validar_sessao(session_token)
     except UnauthorizedError:
         if not _auto_login_elegivel(request):
             raise
         usuario = await auth.usuario_para_auto_login(settings.AUTO_LOGIN_USERNAME)
         if usuario is None:
             raise
-        return usuario
+    barrar_diretoria_fora_da_area(usuario, request.url.path)
+    return usuario
+
+
+# Diretoria: login pessoal do diretor, acessado também de fora do hospital
+# (Tailscale). Só consulta, e só as rotas feitas pra ela -- lista do que PODE,
+# não do que não pode: rota nova do sistema já nasce fechada pra diretoria.
+PREFIXOS_DIRETORIA = ("/api/v1/auth/", "/api/v1/diretoria/")
+
+
+def barrar_diretoria_fora_da_area(usuario: Usuario, caminho: str) -> None:
+    if usuario.role == "diretoria" and not caminho.startswith(PREFIXOS_DIRETORIA):
+        raise ForbiddenError("A diretoria acessa só as telas da diretoria")
 
 
 # Tipo anotado para exigir sessão válida num endpoint.
@@ -77,3 +89,13 @@ async def get_faturamento_user(usuario: CurrentUser) -> Usuario:
 
 
 FaturamentoUser = Annotated[Usuario, Depends(get_faturamento_user)]
+
+
+async def get_diretoria_user(usuario: CurrentUser) -> Usuario:
+    # TI entra também, pra conferir as telas da diretoria.
+    if usuario.role not in ("diretoria", "ti"):
+        raise ForbiddenError("Acesso restrito à diretoria e à TI")
+    return usuario
+
+
+DiretoriaUser = Annotated[Usuario, Depends(get_diretoria_user)]

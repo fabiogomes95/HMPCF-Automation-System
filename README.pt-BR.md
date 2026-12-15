@@ -6,7 +6,7 @@
 > digital, painel gerencial e faturamento SUS (BPA), num sistema só.
 
 **FastAPI + PostgreSQL 16 + React/Vite** no servidor da recepção, com menu por
-perfil (recepção, faturamento, TI), e o **BPA local** em cada notebook do
+perfil (recepção, faturamento, TI, diretoria), e o **BPA local** em cada notebook do
 faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 
 ---
@@ -19,10 +19,12 @@ faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 | **Painel** (TI) | atendimentos do dia/plantão/mês, movimento por hora, perfil, qualidade do cadastro e **saúde do backup** — só números agregados | servidor, `GET /api/v1/ti/painel` |
 | **Auditoria e usuários** (TI) | quem criou/editou/apagou o quê e quem consultou cada paciente (LGPD); gestão de contas | servidor |
 | **Entradas** (faturamento, TI) | em que dias o paciente deu entrada e quantas vezes — no sistema e nas **planilhas manuais desde ago/2021** — pra achar o boletim impresso (guardado por data) | servidor, `GET /api/v1/entradas` |
+| **Diretoria** (celular) | app só de consulta pro diretor, dentro e fora do hospital (Tailscale): **Hoje** (dia, plantão, mês, por hora), **Pacientes** (a busca das Entradas, CPF/SUS mascarados, toda consulta na auditoria) e **Volume** (por dia/mês, comparação com o mês anterior, faixa etária, bairros) | servidor, `/api/v1/diretoria` — guia: [`docs/DIRETORIA.md`](docs/DIRETORIA.md) |
 | **BPA** (faturamento) | Digitação (médicos), Enfermeiros, **Nutrição do mês**, Migração pro Firebird, Conferência, Buscar prontuário → arquivos BPA-I pra importar no BPA Magnético | telas no servidor, trabalho no notebook (`bpa/`) |
 
 Perfis: **recepção** (Recepção, Histórico, Planilha) · **faturamento** (BPA —
-abre nela —, Entradas, Recepção, Histórico, Planilha, Correção) · **TI** (tudo).
+abre nela —, Entradas, Recepção, Histórico, Planilha, Correção) · **TI** (tudo) ·
+**diretoria** (só o app da diretoria; o servidor barra qualquer outra rota).
 
 ---
 
@@ -179,6 +181,7 @@ perfil TI (403 para os outros).
 | `recepcao` | `GET /recepcao` · `/recentes` · `/pacientes/agrupado` · `/paciente/{id}` · `/planilha` · `/planilha/plantao` · `GET/PUT /recepcao/{id}` · `POST /recepcao` · `DELETE /recepcao/{id}/repetido` (duplicata real, até 15 min) |
 | `ti` | `GET/POST /ti/usuarios` · `PATCH /ti/usuarios/{id}/senha` · `PATCH /ti/usuarios/{id}/ativo` · `DELETE /ti/atendimentos/{id}` · `GET /ti/painel` — **TI** |
 | `entradas` | `GET /entradas?q=&fonte=ambos\|sistema\|planilhas` · `GET /entradas/planilhas` — faturamento e TI |
+| `diretoria` | `GET /diretoria/painel?periodo=` (painel sem backup/BPA/qualidade) · `GET /diretoria/pacientes?q=` (registra consulta na auditoria) — diretoria e TI |
 | `auditoria` | `GET /auditoria` (`paciente_documento=` CPF/CNS: todos os acessos a esse paciente) **TI** |
 | infra | `GET /health` |
 
@@ -227,7 +230,8 @@ cópia em `C:\HMPCF\legado` no servidor.
 
 ## Segurança
 
-- Rede local do hospital, não exposto à internet.
+- Rede local do hospital, não exposto à internet. De fora, só pelo Tailscale
+  (VPN), só os aparelhos autorizados — ver [`docs/DIRETORIA.md`](docs/DIRETORIA.md).
 - Sessão por cookie httpOnly e perfis; ações de TI barradas no servidor; toda
   escrita vai pra auditoria.
 - PostgreSQL: `postgres` só local; pela rede só `bpa_leitura` (leitura +
