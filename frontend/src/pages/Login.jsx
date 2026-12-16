@@ -32,7 +32,7 @@ export default function Login({ onLogin }) {
     <div className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
         <span className="login-brand">HMPCF</span>
-        <h1>Recepção</h1>
+        <h1>Acesso ao sistema</h1>
 
         <label className="login-field">
           Usuário
@@ -61,7 +61,7 @@ export default function Login({ onLogin }) {
             checked={manterConectado}
             onChange={(e) => setManterConectado(e.target.checked)}
           />
-          Manter conectado neste computador
+          Manter conectado neste aparelho
         </label>
 
         {erro && <p className="login-erro">{erro}</p>}
