@@ -1,314 +1,169 @@
-.planilha {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 20px 16px 40px;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 13px;
-  color: #1e293b;
-}
-
-/* ── Cabeçalho e filtros ──────────────────────────────────────────────── */
-.planilha-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-
-.planilha-titulo {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.planilha-titulo h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-  color: #1e293b;
-  letter-spacing: 0.5px;
-}
-
-.planilha-total {
-  font-size: 12px;
-  color: #94a3b8;
-}
+/* Planilha de atendimentos: o resto vem de estilos/padrao.css.
+   Colunas na mesma ordem do Excel da recepção (o botão ⧉ copia a linha). */
 
 .planilha-filtros {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 170px 190px 170px 220px;
+  gap: var(--esp-3);
 }
 
-.planilha-filtro-campo {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #64748b;
-}
-
-.planilha-filtro-campo input,
-.planilha-filtro-campo select {
-  padding: 6px 10px;
-  font-size: 12px;
-  font-family: inherit;
-  border: 1px solid #cbd5e1;
-  border-radius: 3px;
-  background: #fff;
-  color: #1e293b;
-}
-
-.planilha-filtro-campo input:focus,
-.planilha-filtro-campo select:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px #bfdbfe;
-}
-
-/* ── Estado vazio / carregando / erro ─────────────────────────────────── */
-.planilha-loading,
-.planilha-vazio {
-  text-align: center;
-  padding: 36px 12px;
-  color: #94a3b8;
-  font-style: italic;
-}
-
-.planilha-erro {
-  text-align: center;
-  padding: 20px 12px;
-  color: #991b1b;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 4px;
-}
-
-/* ── Grupos por plantão ───────────────────────────────────────────────── */
+/* ── Plantão ─────────────────────────────────────────────────────────── */
 .planilha-grupo {
-  margin-bottom: 18px;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  overflow: hidden;
+  margin-bottom: var(--esp-5);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-card);
+  overflow: clip; /* clip (não hidden): mantém o cabeçalho da tabela fixo ao rolar */
 }
 
 .planilha-plantao {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-estrutura);
+  color: var(--cor-estrutura-texto);
+  font-size: var(--texto-md);
+  font-variant-numeric: tabular-nums;
+}
+.planilha-plantao-titulo { display: flex; align-items: center; gap: var(--esp-2); color: #fff; font-weight: var(--peso-forte); }
+.planilha-plantao-turno {
+  padding: 2px var(--esp-2);
+  border-radius: var(--raio-total);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.planilha-plantao-acoes { display: flex; align-items: center; gap: var(--esp-3); }
+.planilha-plantao-contador { font-size: var(--texto-sm); }
+
+.btn-ordem-automatica {
+  height: 26px;
+  padding: 0 var(--esp-2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--raio-sm);
+  background: transparent;
   color: #fff;
-  background: #1e293b;
+  font: inherit;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-forte);
+  cursor: pointer;
 }
+.btn-ordem-automatica:hover { background: rgba(255, 255, 255, 0.12); }
 
-.planilha-plantao-diurno {
-  background: #1d4ed8;
-}
-
-.planilha-plantao-noturno {
-  background: #1e293b;
-}
-
-.planilha-plantao-contador {
-  font-weight: 600;
-  font-size: 11px;
-  opacity: 0.85;
-}
-
-/* ── Tabela ───────────────────────────────────────────────────────────── */
-.planilha-tabela-scroll {
-  overflow-x: auto;
+/* ── Tabela ──────────────────────────────────────────────────────────── */
+.planilha-tabela-scroll { overflow-x: auto; }
+@media (min-width: 1300px) {
+  /* Cabe inteira: sem rolagem lateral, o cabeçalho gruda embaixo do menu */
+  .planilha-tabela-scroll { overflow-x: visible; }
+  .planilha-tabela th { position: sticky; top: var(--altura-menu); z-index: 1; }
 }
 
 .planilha-tabela {
   width: 100%;
-  min-width: 1100px;
-  border-collapse: collapse;
+  min-width: 1240px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
 }
-
-.planilha-tabela thead tr {
-  background: #f1f5f9;
-}
-
 .planilha-tabela th {
-  padding: 7px 10px;
+  padding: var(--esp-2) var(--esp-2);
+  background: var(--cor-superficie-2);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-forte);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   text-align: left;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: #64748b;
-  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
 }
-
 .planilha-tabela td {
-  padding: 6px 10px;
-  font-size: 12px;
-  color: #334155;
-  border-bottom: 1px solid #f1f5f9;
+  padding: 6px var(--esp-2);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
   white-space: nowrap;
+  vertical-align: middle;
 }
+.planilha-tabela tbody tr:last-child td { border-bottom: 0; }
+.planilha-tabela tbody tr:hover td { background: var(--cor-superficie-2); }
 
-.planilha-tabela tbody tr:nth-child(even) {
-  background: #fafafa;
-}
+.cel-num { text-align: right; }
+.planilha-tabela td.cel-nome { font-weight: var(--peso-forte); white-space: normal; min-width: 180px; }
+.planilha-tabela td.cel-endereco { white-space: normal; min-width: 200px; color: var(--cor-texto-2); }
+.planilha-tabela td.cel-cidade { white-space: normal; min-width: 100px; }
+.cel-aba { font-size: var(--texto-xs); font-weight: var(--peso-forte); }
 
-.cel-nome {
-  font-weight: 600;
-  white-space: normal;
-}
-
-.cel-endereco {
-  white-space: normal;
-}
-
-.cel-aba {
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 11px;
-}
-
-.cel-copiar {
-  text-align: center;
-  padding: 4px !important;
-}
-
-.btn-copiar-linha {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid #cbd5e1;
-  border-radius: 3px;
-  background: #fff;
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.btn-copiar-linha:hover {
-  background: #eff6ff;
-  border-color: #2563eb;
-  color: #2563eb;
-}
-
-.linha-duplicata td {
-  background: #fdecea !important;
-}
-
-.badge-duplicata {
-  display: inline-block;
-  margin-left: 0.4rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #c62828;
-  letter-spacing: 0.04em;
-}
-
+/* Botões pequenos da linha: neutros */
+.cel-copiar { width: 34px; text-align: center; padding: 4px !important; }
+.btn-copiar-linha,
 .btn-excluir-duplicata {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
-  border: 1px solid #ef9a9a;
-  border-radius: 3px;
-  background: #fdecea;
-  color: #c62828;
-  font-size: 13px;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-sm);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-2);
+  font-size: var(--texto-sm);
   line-height: 1;
   cursor: pointer;
-  font-weight: bold;
 }
+.btn-copiar-linha:hover { border-color: var(--cor-marca); color: var(--cor-marca); background: var(--cor-marca-suave); }
+.btn-excluir-duplicata { color: var(--cor-erro); border-color: var(--cor-erro-borda); }
+.btn-excluir-duplicata:hover { background: var(--cor-erro-fundo); }
 
-.btn-excluir-duplicata:hover {
-  background: #ef9a9a;
-  color: #fff;
-}
+/* Exceção: linha repetida */
+.linha-duplicata td,
+.planilha-tabela tbody tr.linha-duplicata:hover td { background: var(--cor-erro-fundo); }
+.badge-duplicata { margin-left: var(--esp-2); }
 
-.planilha-msg-ok {
-  background: #e8f5e9;
-  color: #2e7d32;
-  border: 1px solid #a5d6a7;
-  border-radius: 4px;
-  padding: 0.4rem 0.75rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
-}
-
-.cel-registro-edit {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.cel-registro-edit input {
-  width: 52px;
-  padding: 0.15rem 0.3rem;
-  border: 1px solid #1976d2;
-  border-radius: 3px;
-  font-size: 0.88rem;
-  text-align: center;
-}
-
-.btn-salvar-registro {
-  padding: 0.15rem 0.4rem;
-  border: 1px solid #1976d2;
-  border-radius: 3px;
-  background: #1976d2;
-  color: #fff;
-  font-size: 0.78rem;
-  cursor: pointer;
-}
-
-.btn-salvar-registro:hover { background: #1565c0; }
-
-.btn-cancelar-registro {
-  padding: 0.15rem 0.4rem;
-  border: 1px solid #bbb;
-  border-radius: 3px;
-  background: #fff;
-  font-size: 0.78rem;
-  cursor: pointer;
-}
-
+/* Registro e hora editáveis no clique (só na planilha) */
 .registro-editavel {
-  cursor: pointer;
-  text-decoration: underline dotted;
-}
-
-/* ── Ajustes manuais (ordem/hora) -- só visual ────────────────────────── */
-.planilha-plantao-acoes {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.btn-ordem-automatica {
-  padding: 2px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 3px;
-  background: transparent;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted var(--cor-texto-3);
+  text-underline-offset: 3px;
   cursor: pointer;
 }
+.registro-editavel:focus-visible { outline: none; box-shadow: var(--foco); border-radius: 2px; }
+.hora-ajustada { color: var(--cor-alerta); font-weight: var(--peso-forte); }
 
-.btn-ordem-automatica:hover { background: rgba(255, 255, 255, 0.15); }
-
-.cel-mover {
-  padding: 2px !important;
-  text-align: center;
-  white-space: nowrap;
+.cel-registro-edit { display: inline-flex; align-items: center; gap: 4px; }
+.cel-registro-edit input {
+  width: 64px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--cor-marca);
+  border-radius: var(--raio-sm);
+  font: inherit;
+  text-align: right;
 }
+.cel-registro-edit input:focus { outline: none; box-shadow: var(--foco); }
+.cel-hora-edit input { width: 96px; text-align: left; }
+.btn-salvar-registro,
+.btn-cancelar-registro {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-sm);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-2);
+  cursor: pointer;
+}
+.btn-salvar-registro { background: var(--cor-marca); border-color: var(--cor-marca); color: var(--cor-sobre-marca); }
+.btn-salvar-registro:hover { background: var(--cor-marca-forte); }
 
+/* Subir/descer na ordem do plantão */
+.cel-mover { width: 28px; padding: 2px !important; text-align: center; }
 .cel-mover button {
   display: block;
   width: 22px;
@@ -317,24 +172,35 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #64748b;
+  color: var(--cor-texto-3);
   font-size: 9px;
   line-height: 14px;
   cursor: pointer;
 }
-
-.cel-mover button:hover:not(:disabled) { color: #2563eb; }
+.cel-mover button:hover:not(:disabled) { color: var(--cor-marca); }
 .cel-mover button:disabled { visibility: hidden; }
 
-.cel-hora-edit input { width: 84px; }
+/* Menos ruído: ferramentas da linha e sublinhado só na linha apontada
+   (ou com foco pelo teclado). O ✕ do repetido fica sempre visível: é exceção. */
+@media (hover: hover) {
+  .planilha-tabela tbody tr:not(:hover):not(:focus-within) .btn-copiar-linha,
+  .planilha-tabela tbody tr:not(:hover):not(:focus-within) .cel-mover button { opacity: 0; }
+  .planilha-tabela tbody tr:not(:hover):not(:focus-within) .registro-editavel { text-decoration-color: transparent; }
+}
 
-.hora-ajustada {
-  color: #b45309;
-  font-weight: 600;
+@media (max-width: 900px) {
+  .planilha-filtros { grid-template-columns: 1fr 1fr; width: 100%; }
 }
 
 @media print {
   .no-print { display: none !important; }
+  .planilha { max-width: none; padding: 0; }
+  .planilha-grupo { box-shadow: none; border-radius: 0; }
+  .planilha-plantao { background: none; color: #000; border-bottom: 1px solid #000; }
+  .planilha-plantao-titulo, .btn-ordem-automatica { color: #000; }
+  .planilha-tabela { min-width: 0; }
+  .planilha-tabela th { position: static; background: none; color: #000; }
   .registro-editavel { text-decoration: none; }
   .hora-ajustada { color: inherit; font-weight: inherit; }
+  .linha-duplicata td { background: none; }
 }

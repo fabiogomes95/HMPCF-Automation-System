@@ -8,6 +8,7 @@ import "./PlanilhaAtendimentos.css";
 import { confirmar } from "../components/ui/Confirmar";
 import { avisar } from "../components/ui/Avisos";
 import CampoNumero from "../components/ui/CampoNumero";
+import EstadoVazio from "../components/ui/EstadoVazio";
 
 const LABEL_PROCEDENCIA = {
   SAMU: "SAMU",
@@ -98,9 +99,10 @@ function calcularIdadeEm(dtnascBR, dataReferencia) {
     meses += 12;
   }
 
+  // Ano: só o número. Bebê: "5M" (meses) ou "12D" (dias), senão "5" parecia 5 anos.
   if (anos > 0) return `${anos}`;
-  if (meses > 0) return `${meses}`;
-  return `${dias}`;
+  if (meses > 0) return `${meses}M`;
+  return `${dias}D`;
 }
 
 // Copia texto pro clipboard. `navigator.clipboard` só existe em contexto
@@ -474,28 +476,21 @@ export default function PlanilhaAtendimentos() {
   }
 
   return (
-    <div className="planilha">
-      <div className="planilha-header no-print">
-        <div className="planilha-titulo">
-          <h2>Planilha de Atendimentos</h2>
-          {!loading && (
-            <span className="planilha-total">
-              {totalVisivel} de {total} atendimento{total !== 1 ? "s" : ""}
-            </span>
-          )}
+    <div className="pg pg-larga planilha">
+      <div className="pg-topo no-print">
+        <div>
+          <h2 className="pg-titulo">Planilha de atendimentos</h2>
+          <p className="pg-subtitulo">
+            {loading ? "Carregando…" : `${totalVisivel.toLocaleString("pt-BR")} de ${total.toLocaleString("pt-BR")} atendimento${total !== 1 ? "s" : ""}`}
+          </p>
         </div>
 
         <div className="planilha-filtros">
-          <label className="planilha-filtro-campo">
+          <label className="pg-campo">
             Mês
-            <input
-              type="month"
-              value={mes}
-              onChange={e => setMes(e.target.value)}
-            />
+            <input type="month" value={mes} onChange={e => setMes(e.target.value)} />
           </label>
-
-          <label className="planilha-filtro-campo">
+          <label className="pg-campo">
             Turno
             <select value={turnoFiltro} onChange={e => setTurnoFiltro(e.target.value)}>
               <option value="TODOS">Todos</option>
@@ -503,8 +498,7 @@ export default function PlanilhaAtendimentos() {
               <option value="NOTURNO">Noturno (19h-06h59)</option>
             </select>
           </label>
-
-          <label className="planilha-filtro-campo">
+          <label className="pg-campo">
             Dia
             <select value={diaFiltro} onChange={e => setDiaFiltro(e.target.value)}>
               <option value="TODOS">Todos</option>
@@ -513,38 +507,43 @@ export default function PlanilhaAtendimentos() {
               ))}
             </select>
           </label>
-
-          <label className="planilha-filtro-campo">
+          <label className="pg-campo">
             Paciente
             <input
-              type="text"
+              type="search"
               placeholder="Nome ou CPF"
               value={pacienteFiltro}
               onChange={e => {
                 setPacienteFiltro(e.target.value);
                 if (e.target.value.trim()) setDiaFiltro("TODOS");
               }}
-              style={{ padding: "0.25rem 0.4rem", fontSize: "0.88rem", border: "1px solid #ccc", borderRadius: "4px" }}
             />
           </label>
         </div>
       </div>
 
-      <div className="planilha-tabela-wrap">
-        {loading && <div className="planilha-loading">Carregando...</div>}
-        {erro && <div className="planilha-erro">{erro}</div>}
+      <div className={`planilha-tabela-wrap${loading && grupos.length ? " pg-carregando" : ""}`}>
+        {erro && <div className="pg-mensagem pg-mensagem-erro">{erro}</div>}
 
-        {!loading && !erro && grupos.length === 0 && (
-          <div className="planilha-vazio">Nenhum atendimento encontrado para este filtro.</div>
+        {!erro && grupos.length === 0 && (
+          <div className="pg-tabela-caixa">
+            <EstadoVazio
+              titulo={loading ? "Carregando…" : "Nenhum atendimento neste filtro"}
+              texto={loading ? "" : "Troque o dia, o turno ou o mês, ou limpe o filtro de paciente."}
+            />
+          </div>
         )}
 
-        {!loading && !erro && grupos.map(grupo => {
+        {!erro && grupos.map(grupo => {
           const ajuste = ajusteDo(grupo);
           const podeMover = !termoPaciente; // com filtro de paciente o plantão aparece pela metade
           return (
           <div className="planilha-grupo" key={`${grupo.dia_referencia}-${grupo.turno}`}>
             <div className={`planilha-plantao planilha-plantao-${grupo.turno.toLowerCase()}`}>
-              PLANTÃO {grupo.turno} — {formatDiaReferencia(grupo.dia_referencia)}
+              <span className="planilha-plantao-titulo">
+                <span className="planilha-plantao-turno">{grupo.turno === "DIURNO" ? "Diurno" : "Noturno"}</span>
+                {formatDiaReferencia(grupo.dia_referencia)}
+              </span>
               <span className="planilha-plantao-acoes">
                 {ajuste.ordem.length > 0 && (
                   <button
@@ -562,21 +561,21 @@ export default function PlanilhaAtendimentos() {
             <table className="planilha-tabela">
               <thead>
                 <tr>
-                  <th style={{ width: 36 }} className="no-print"></th>
-                  {podeMover && <th style={{ width: 30 }} className="no-print" title="Mudar a posição na planilha"></th>}
-                  <th style={{ width: 60 }}>Registro</th>
+                  <th className="no-print" aria-label="Copiar linha"></th>
+                  {podeMover && <th className="no-print" title="Mudar a posição na planilha" aria-label="Mover"></th>}
+                  <th className="cel-num">Reg.</th>
                   <th>Nome</th>
-                  <th style={{ width: 90 }}>Nascimento</th>
-                  <th style={{ width: 90 }}>Idade</th>
-                  <th style={{ width: 50 }}>Sexo</th>
-                  <th style={{ width: 70 }}>Cor</th>
-                  <th style={{ width: 100 }}>Cidade</th>
-                  <th style={{ width: 60 }}>Hora</th>
-                  <th style={{ width: 120 }}>CPF</th>
-                  <th style={{ width: 150 }}>SUS</th>
-                  <th style={{ width: 70 }}>Aba</th>
+                  <th>Nascimento</th>
+                  <th>Idade</th>
+                  <th>Sexo</th>
+                  <th>Cor</th>
+                  <th>Cidade</th>
+                  <th>Hora</th>
+                  <th>CPF</th>
+                  <th>SUS</th>
+                  <th>Aba</th>
                   <th>Endereço</th>
-                  <th style={{ width: 120 }}>Telefone</th>
+                  <th>Telefone</th>
                 </tr>
               </thead>
               <tbody>
@@ -629,7 +628,7 @@ export default function PlanilhaAtendimentos() {
                           <button type="button" onClick={() => handleMover(grupo, indice, 1)} disabled={indice === grupo.items.length - 1} title="Descer">▼</button>
                         </td>
                       )}
-                      <td>
+                      <td className="cel-num">
                         {editRegId === item.atendimento_id ? (
                           <span className="cel-registro-edit no-print">
                             <CampoNumero
@@ -638,27 +637,28 @@ export default function PlanilhaAtendimentos() {
                               onKeyDown={e => { if (e.key === "Enter") handleSalvarRegistro(item); if (e.key === "Escape") setEditRegId(null); }}
                               autoFocus
                             />
-                            <button className="btn-salvar-registro" onClick={() => handleSalvarRegistro(item)}>✓</button>
-                            <button className="btn-cancelar-registro" onClick={() => setEditRegId(null)}>✕</button>
+                            <button className="btn-salvar-registro" onClick={() => handleSalvarRegistro(item)} aria-label="Salvar registro">✓</button>
+                            <button className="btn-cancelar-registro" onClick={() => setEditRegId(null)} aria-label="Cancelar">✕</button>
                           </span>
                         ) : (
-                          <span
+                          <button
+                            type="button"
                             className="registro-editavel"
-                            title="Clique para editar"
+                            title="Clique para editar o registro"
                             onClick={() => { setEditRegId(item.atendimento_id); setEditRegVal(item.registro != null ? String(item.registro) : ""); }}
                           >
                             {item.registro ?? "—"}
-                          </span>
+                          </button>
                         )}
                       </td>
                       <td className="cel-nome">
                         {item.nome || "—"}
                         {duplicata && (
                           <span
-                            className="badge-duplicata no-print"
+                            className="pg-selo pg-selo-erro badge-duplicata no-print"
                             title={`Registrado de novo às ${formatHora(item.repetido.data_atendimento)} — fica o registro mais novo`}
                           >
-                            REPETIDO
+                            Repetido
                           </span>
                         )}
                       </td>
@@ -666,7 +666,7 @@ export default function PlanilhaAtendimentos() {
                       <td>{dtnascBR ? calcularIdadeEm(dtnascBR, new Date(item.data_atendimento)) : "—"}</td>
                       <td>{item.sexo || "—"}</td>
                       <td>{formatRaca(item.raca)}</td>
-                      <td>{item.cidade || "—"}</td>
+                      <td className="cel-cidade">{item.cidade || "—"}</td>
                       <td>
                         {editHoraId === item.atendimento_id ? (
                           <span className="cel-registro-edit cel-hora-edit no-print">
@@ -677,11 +677,12 @@ export default function PlanilhaAtendimentos() {
                               onKeyDown={e => { if (e.key === "Enter") handleSalvarHora(grupo, item); if (e.key === "Escape") setEditHoraId(null); }}
                               autoFocus
                             />
-                            <button className="btn-salvar-registro" onClick={() => handleSalvarHora(grupo, item)}>✓</button>
-                            <button className="btn-cancelar-registro" onClick={() => setEditHoraId(null)}>✕</button>
+                            <button className="btn-salvar-registro" onClick={() => handleSalvarHora(grupo, item)} aria-label="Salvar hora">✓</button>
+                            <button className="btn-cancelar-registro" onClick={() => setEditHoraId(null)} aria-label="Cancelar">✕</button>
                           </span>
                         ) : (
-                          <span
+                          <button
+                            type="button"
                             className={`registro-editavel${horaAjustada ? " hora-ajustada" : ""}`}
                             title={horaAjustada
                               ? `Hora ajustada na planilha (no sistema: ${horaSistema}). Clique para mudar; apague para voltar.`
@@ -689,7 +690,7 @@ export default function PlanilhaAtendimentos() {
                             onClick={() => { setEditHoraId(item.atendimento_id); setEditHoraVal(hora); }}
                           >
                             {hora}
-                          </span>
+                          </button>
                         )}
                       </td>
                       <td>{item.num_cpf ? formatCPF(item.num_cpf) : "—"}</td>
