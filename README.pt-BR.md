@@ -15,7 +15,9 @@ faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 
 | Módulo | O que faz | Onde roda |
 |---|---|---|
-| **Recepção** | cadastro de pacientes, atendimento com boletim A4, histórico, planilha mensal por plantão, correção | servidor (`backend/` + `frontend/`) |
+| **Recepção** | cadastro de pacientes e atendimento com boletim A4 — **Imprimir** é o botão principal e também registra o atendimento (clique duplo não duplica) | servidor (`backend/` + `frontend/`) |
+| **Planilha** | planilha do mês por plantão, igual à manual: ordem e hora ajustáveis, idade na data (bebê em meses/dias, `5M`/`12D`), repetidos marcados, copiar linha pro Excel | servidor |
+| **Correção** (TI) | corrigir/lançar/excluir atendimento (nunca o paciente) e limpar repetidos do mês | servidor |
 | **Painel** (TI) | atendimentos do dia/plantão/mês, movimento por hora, perfil, qualidade do cadastro e **saúde do backup** — só números agregados | servidor, `GET /api/v1/ti/painel` |
 | **Auditoria e usuários** (TI) | quem criou/editou/apagou o quê e quem consultou cada paciente (LGPD); gestão de contas | servidor |
 | **Entradas** (faturamento, TI) | em que dias o paciente deu entrada e quantas vezes — no sistema e nas **planilhas manuais desde ago/2021** — pra achar o boletim impresso (guardado por data) | servidor, `GET /api/v1/entradas` |
@@ -23,8 +25,16 @@ faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 | **BPA** (faturamento) | Digitação (médicos), Enfermeiros, **Nutrição do mês**, Migração pro Firebird, Conferência, Buscar prontuário → arquivos BPA-I pra importar no BPA Magnético | telas no servidor, trabalho no notebook (`bpa/`) |
 
 Perfis: **recepção** (Recepção, Histórico, Planilha) · **faturamento** (BPA —
-abre nela —, Entradas, Recepção, Histórico, Planilha, Correção) · **TI** (tudo) ·
+abre nela —, Entradas, Recepção, Histórico, Planilha) · **TI** (tudo; Correção,
+Auditoria e Usuários ficam no fim do menu, e Trocar senha no menu do nome) ·
 **diretoria** (só o app da diretoria; o servidor barra qualquer outra rota).
+
+<!-- Prints das telas (só com dados de demonstração, nunca de paciente real):
+![Recepção](docs/img/recepcao.png)
+![Planilha](docs/img/planilha.png)
+![BPA — Digitação](docs/img/bpa-digitacao.png)
+![Diretoria no celular](docs/img/diretoria.png)
+-->
 
 ---
 
@@ -62,8 +72,29 @@ Detalhes das camadas: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 | Frontend | React 18 · Vite 5 · axios |
 | BPA local | Python 3.12+ · FastAPI · firebirdsql · psycopg2 · openpyxl |
 | Banco | PostgreSQL 16 nativo no Windows (sem Docker) |
-| Serviços | nssm (`HMPCF-Backend-Svc`, `HMPCF-Backup-Svc`) · Tarefa `HMPCF-BPA` nos notebooks |
+| Serviços | nssm (`HMPCF-Backend-Svc`, `HMPCF-Backend-TLS`, `HMPCF-Backup-Svc`) · Tarefa `HMPCF-BPA` nos notebooks |
 | Testes | pytest (backend com Postgres, BPA com Firebird simulado) · GitHub Actions a cada push |
+
+---
+
+## Padrão visual
+
+Todas as telas seguem um padrão só (dez/2026):
+
+- **Cores e medidas num lugar:** `frontend/src/tokens.css` (cores, fonte, tamanhos,
+  cantos, espaçamentos). Tela nenhuma usa cor solta — trocar o tema é mudar ali.
+- **Regra 60/30/10:** 60% fundo claro e cartões brancos · 30% estrutura (menu
+  azul-marinho, bordas, textos secundários) · 10% destaque, só o **azul-petróleo
+  `#0b5e7e`**, no botão principal de cada tela e na aba ativa.
+- **Destaque por exceção:** vermelho, âmbar e verde só pra erro, alerta e sucesso
+  (ex.: "Repetido", "Inativo", procedência diferente de Normal). O normal não ganha selo.
+- **Peças comuns:** `estilos/padrao.css` (título, cartão, campos, botões, tabela com
+  cabeçalho fixo e números alinhados) e `components/ui/` — `confirmar()` (modal no
+  lugar do `window.confirm`, Esc/Enter), `avisar()` (aviso no canto), `EstadoVazio`,
+  `CampoNumero` (sem setinhas).
+- **Contraste conferido** (WCAG) nas cores de texto. O boletim A4 continua com
+  cara de papel: é o que sai na impressão.
+- Celular: só o app da diretoria foi pensado pra ele; as outras telas ainda não.
 
 ---
 
@@ -74,6 +105,7 @@ Detalhes das camadas: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 | O quê | Como |
 |---|---|
 | Sistema (porta 8001) | serviço `HMPCF-Backend-Svc` — liga com o Windows e religa se cair |
+| HTTPS pelo Tailscale (porta 8443) | serviço `HMPCF-Backend-TLS` — o mesmo sistema com certificado do Tailscale, pro app da diretoria no celular; renovação automática a cada 4 semanas ([`docs/DIRETORIA.md`](docs/DIRETORIA.md)) |
 | Banco | serviço `postgresql-x64-16` |
 | Backup | serviço `HMPCF-Backup-Svc`: todo dia às 23:00 (ou na hora, criando `C:\HMPCF\backups\RODAR_AGORA`) → `pg_dump` → criptografia AES → `C:\HMPCF\backups` (30 dias) + `C:\HMPCF\backups_nuvem`, que o Google Drive sincroniza |
 | Conferir o backup | faixa no topo da aba **Painel** (vermelha se atrasar ou não chegar na nuvem) |
@@ -82,7 +114,8 @@ Acesso: `http://192.168.1.29:8001`. O terminal da recepção entra sozinho
 (auto-login local); os outros PCs usam login e senha.
 
 **Atualizar o servidor:** `git pull`, `npm run build` em `frontend/` (telas —
-valem na hora, F5) e, se mudou o backend, reiniciar o `HMPCF-Backend-Svc`.
+valem na hora, F5) e, se mudou o backend, reiniciar o `HMPCF-Backend-Svc` (e o
+`HMPCF-Backend-TLS`).
 Mudou modelo do banco: `alembic upgrade head` antes de reiniciar.
 
 > Reiniciar o backend às vezes trava em *StopPending* (nssm). Nesse caso:
@@ -133,7 +166,7 @@ cd frontend && npm install
 ```bash
 cd backend  && .venv\Scripts\uvicorn app.main:app --reload --port 8001
 cd frontend && npm run dev          # telas com proxy /api -> backend
-cd frontend && npm run build:bpa    # telas do BPA local (bpa/ui, versionado: os notebooks não têm Node)
+cd frontend && npm run build:bpa    # página própria do BPA local (bpa/ui) -- fora de uso: os notebooks usam as telas do servidor
 ```
 
 Servidor novo ou restauração depois de pane:
@@ -178,10 +211,10 @@ perfil TI (403 para os outros).
 |---|---|
 | `auth` | `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` · `POST /auth/change-password` |
 | `pacientes` | `GET /pacientes` (`q`) · `GET /pacientes/busca` · `GET/PUT /pacientes/{id}` · `POST /pacientes` · `DELETE /pacientes/{id}` **TI** |
-| `recepcao` | `GET /recepcao` · `/recentes` · `/pacientes/agrupado` · `/paciente/{id}` · `/planilha` · `/planilha/plantao` · `GET/PUT /recepcao/{id}` · `POST /recepcao` · `DELETE /recepcao/{id}/repetido` (duplicata real, até 15 min) |
+| `recepcao` | `GET /recepcao` · `/recentes` · `/pacientes/agrupado` · `/paciente/{id}` · `/planilha` · `/planilha/plantao` · `GET/PUT /planilha/ajustes` (ordem e hora da planilha) · `GET/PUT /recepcao/{id}` · `POST /recepcao` · `DELETE /recepcao/{id}/repetido` (duplicata real, até 15 min) · `POST /conferencia-planilha` (BPA › Migração) |
 | `ti` | `GET/POST /ti/usuarios` · `PATCH /ti/usuarios/{id}/senha` · `PATCH /ti/usuarios/{id}/ativo` · `DELETE /ti/atendimentos/{id}` · `GET /ti/painel` — **TI** |
-| `entradas` | `GET /entradas?q=&fonte=ambos\|sistema\|planilhas` · `GET /entradas/planilhas` — faturamento e TI |
-| `diretoria` | `GET /diretoria/painel?periodo=` (painel sem backup/BPA/qualidade) · `GET /diretoria/pacientes?q=` (registra consulta na auditoria) — diretoria e TI |
+| `entradas` | `GET /entradas?q=&fonte=ambos\|sistema\|planilhas` · `GET /entradas/planilhas` — faturamento e TI · `GET/POST /entradas/planilhas/importacao` (reimportar) **TI** |
+| `diretoria` | `GET /diretoria/painel?periodo=` (painel sem backup/BPA/qualidade) · `GET /diretoria/pacientes?q=` (registra consulta na auditoria) · `/diretoria/push/*` (avisos no celular) — diretoria e TI |
 | `auditoria` | `GET /auditoria` (`paciente_documento=` CPF/CNS: todos os acessos a esse paciente) **TI** |
 | infra | `GET /health` |
 
@@ -198,7 +231,9 @@ cd backend && .venv\Scripts\python -m pytest -q    # banco hmpcf_test, nunca o d
 cd bpa     && .venv\Scripts\python -m pytest -q    # Firebird simulado
 ```
 
-Rodam no GitHub Actions a cada push. O frontend ainda não tem suíte.
+Rodam no GitHub Actions a cada push. O frontend ainda não tem suíte versionada:
+as telas são conferidas num navegador automático (Playwright) contra um banco de
+demonstração com dados inventados, antes de cada `npm run build`.
 
 ---
 
@@ -216,7 +251,7 @@ bpa/                BPA local dos notebooks
   bpa_gerador.py    layout BPA-I (DATASUS), validado byte a byte
   nutricao.py       leitura da planilha da nutrição
   conferencia.py    digitado x importado no BPA Magnético
-  ui/               telas do BPA compiladas (versionado)
+  ui/               página própria do BPA compilada (fora de uso)
   instalar.ps1      instala/atualiza + liga com o Windows + atalho
 scripts/servidor/   backup (serviço, criptografia, nuvem)
 docs/               arquitetura, recuperação do servidor, pendências, histórico
@@ -235,6 +270,9 @@ cópia em `C:\HMPCF\legado` no servidor.
   (VPN), só os aparelhos autorizados — ver [`docs/DIRETORIA.md`](docs/DIRETORIA.md).
 - Sessão por cookie httpOnly e perfis; ações de TI barradas no servidor; toda
   escrita vai pra auditoria.
+- O terminal da recepção entra sozinho só porque o pedido nasce nele mesmo
+  (loopback). Por isso **nunca** um proxy local na frente do backend (nginx,
+  `tailscale serve`/`funnel`): o pedido de fora pareceria local e entraria sem senha.
 - PostgreSQL: `postgres` só local; pela rede só `bpa_leitura` (leitura +
   gravar a cópia dos lotes).
 - O BPA local só aceita chamadas do sistema do hospital (origem conferida).

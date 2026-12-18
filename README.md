@@ -21,8 +21,9 @@ One web interface with a role-based menu:
 | Role | Sees |
 |---|---|
 | `recepcao` | Reception, History, Sheet (the fixed reception terminal logs in automatically) |
-| `faturamento` | BPA (opens first), Reception, History, Sheet, Corrections |
-| `ti` | Everything, including Dashboard, Audit and Users |
+| `faturamento` | BPA (opens first), Entries, Reception, History, Sheet |
+| `ti` | Everything, including Dashboard, Corrections, Audit and Users |
+| `diretoria` | A read-only mobile app for the hospital director (via Tailscale VPN, HTTPS) |
 
 ## Highlights
 
@@ -33,6 +34,9 @@ One web interface with a role-based menu:
   Drive; restore-tested; health shown on the dashboard.
 - Schema versioned with Alembic; disaster-recovery guide in `docs/`.
 - Tests (pytest) for backend and BPA run on every push (GitHub Actions).
+- One design system for every screen (`frontend/src/tokens.css`): 60/30/10 color
+  rule with a single accent color, highlight-by-exception badges, WCAG-checked
+  contrast, shared modal/toast/empty-state components.
 
 ## Repository layout
 

@@ -1,3 +1,16 @@
+"""Atendimentos da recepção: registrar, corrigir, listar e montar a Planilha.
+
+Regras que valem pro sistema todo (a tela só mostra o que vem daqui):
+- Plantão: diurno 07:00-18:59, noturno 19:00-06:59, pelo horário de Brasília.
+  O noturno pertence ao dia em que COMEÇOU (03:00 de 01/09 = noturno de 31/08).
+- Paciente: CPF é o documento principal; o CNS (cartão SUS) é complemento e
+  nunca vai pro BPA-I. Sem CPF o paciente ainda é atendido.
+- Excluir apaga só o ATENDIMENTO, nunca o paciente (o cadastro é de todos os
+  atendimentos dele e das planilhas antigas).
+- Repetido: o mesmo paciente registrado de novo em poucos minutos (correção na
+  recepção). Fica o último, o anterior é marcado -- ver _repetidos().
+- Registro (nº do boletim): a recepção digita; o sistema não numera sozinho.
+- Toda escrita vai pra auditoria (quem, quando, o quê)."""
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Optional
 from zoneinfo import ZoneInfo

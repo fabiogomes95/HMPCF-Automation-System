@@ -13,6 +13,10 @@ from app.services.auth_service import AuthService
 # Uso: async def endpoint(session: DBSession) -> ...
 DBSession = Annotated[AsyncSession, Depends(get_db)]
 
+# Auto-login do terminal da recepção: só pedido que nasce NESTE PC (loopback).
+# Por isso nada de proxy local na frente do backend (nginx, `tailscale serve`/
+# `funnel`): o pedido de fora chegaria como 127.0.0.1 e entraria sem senha. O
+# HTTPS do Tailscale é o próprio uvicorn com certificado (HMPCF-Backend-TLS).
 _HOSTS_LOOPBACK = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
 # Sec-Fetch-Site que o navegador manda em toda fetch/XHR moderna: "same-origin"
 # quando quem chamou é a própria aplicação, ausente/"none" quando não é
