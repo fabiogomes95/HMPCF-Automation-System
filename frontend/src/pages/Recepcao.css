@@ -163,7 +163,8 @@ body {
   background: transparent;
   color: var(--cor-texto-2);
 }
-.btn-limpar:hover { background: var(--cor-superficie); border-color: var(--cor-borda); color: var(--cor-texto); }
+.btn-limpar:hover { background: var(--cor-marca-suave); border-color: var(--cor-marca-borda); color: var(--cor-marca); }
+.btn-limpar:active { background: var(--cor-marca-borda); }
 
 .btn-atendimento:disabled {
   opacity: 0.6;

@@ -187,10 +187,12 @@ function SaudeBackup({ backup, lotes }) {
   if (!backup) return null;
   const ok = backup.situacao === "ok";
   const ex = backup.execucao;
-  let detalhe = `último ${quandoFoi(backup.ultimo)}`;
-  if (backup.situacao === "atrasado") detalhe += ` · há ${Math.round(backup.horas)} h — o backup das 23:00 não rodou`;
-  else if (ok && ex?.nuvem) detalhe += " · copiado no Google Drive";
-  if (!ok && ex?.problema) detalhe += ` · ${ex.problema}`;
+  // "último" só quando há backup registrado (sem backup não mostra "último —")
+  const partes = backup.ultimo ? [`último ${quandoFoi(backup.ultimo)}`] : [];
+  if (backup.situacao === "atrasado") partes.push(`há ${Math.round(backup.horas)} h — o backup das 23:00 não rodou`);
+  else if (ok && ex?.nuvem) partes.push("copiado no Google Drive");
+  if (!ok && ex?.problema) partes.push(ex.problema);
+  const detalhe = partes.join(" · ");
   return (
     <div className={`pn-saude ${ok ? "ok" : "ruim"}`} role="status">
       <span className="pn-saude-item">

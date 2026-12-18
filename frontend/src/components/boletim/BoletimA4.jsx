@@ -246,11 +246,11 @@ export default function BoletimA4({
 
         {/* ─── Linha 11: Bairro / Cidade / UF ─── */}
         <div className="row spacer-row">
-          <div className="field" style={{ flex: 3 }}>
+          <div className="field" style={{ flex: 2 }}>
             <label>BAIRRO:</label>
             <input type="text" name="bairro_pcnte" value={form.bairro_pcnte || ""} onChange={onFieldChange} />
           </div>
-          <div className="field" style={{ flex: 1.5 }}>
+          <div className="field" style={{ flex: 2.2 }}>
             <label>CIDADE:</label>
             <input type="text" name="cidade" value={form.cidade || ""} onChange={onFieldChange} />
           </div>

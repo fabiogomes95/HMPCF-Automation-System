@@ -550,7 +550,8 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
           )}
         </div>
         <div className="header-right">
-          {pacienteId && <span className="badge-ok">✓ Paciente</span>}
+          {/* um selo verde só: com mensagem de sucesso ela já diz o estado do paciente */}
+          {pacienteId && !(msg && msgOk) && <span className="badge-ok">✓ Paciente</span>}
           {loading && <span className="badge-loading">⏳</span>}
           {msg && (
             <span className={`msg-badge ${msgOk ? "msg-badge-ok" : "msg-badge-erro"}`}>

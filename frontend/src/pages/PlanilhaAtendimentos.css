@@ -90,7 +90,11 @@
   vertical-align: middle;
 }
 .planilha-tabela tbody tr:last-child td { border-bottom: 0; }
-.planilha-tabela tbody tr:hover td { background: var(--cor-superficie-2); }
+/* zebra sutil e hover nítido pra seguir a linha nas 13 colunas (só na tela) */
+@media screen {
+  .planilha-tabela tbody tr:nth-child(even) td { background: var(--cor-superficie-2); }
+  .planilha-tabela tbody tr:hover td { background: var(--cor-marca-suave); }
+}
 
 .cel-num { text-align: right; }
 .planilha-tabela td.cel-nome { font-weight: var(--peso-forte); white-space: normal; min-width: 180px; }
@@ -120,7 +124,7 @@
 .btn-excluir-duplicata:hover { background: var(--cor-erro-fundo); }
 
 /* Exceção: linha repetida */
-.linha-duplicata td,
+.planilha-tabela tbody tr.linha-duplicata td,
 .planilha-tabela tbody tr.linha-duplicata:hover td { background: var(--cor-erro-fundo); }
 .badge-duplicata { margin-left: var(--esp-2); }
 
@@ -220,5 +224,5 @@
   .planilha-tabela th { position: static; background: none; color: #000; }
   .registro-editavel { text-decoration: none; }
   .hora-ajustada { color: inherit; font-weight: inherit; }
-  .linha-duplicata td { background: none; }
+  .planilha-tabela tbody tr.linha-duplicata td { background: none; }
 }

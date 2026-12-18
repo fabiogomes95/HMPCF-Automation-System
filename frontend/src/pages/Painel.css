@@ -70,7 +70,7 @@
   cursor: pointer;
 }
 .pn-periodos button:hover { background: var(--pn-fundo); color: var(--pn-texto); }
-.pn-periodos button.ativo { background: var(--cor-estrutura); color: #fff; }
+.pn-periodos button.ativo { background: var(--cor-marca); color: var(--cor-sobre-marca); }
 
 .pn-erro {
   background: var(--cor-erro-fundo);
