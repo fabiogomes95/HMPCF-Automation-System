@@ -246,7 +246,7 @@ function AbaHoje({ recarga }) {
         <div className="dr-numero-linha">
           <span className="dr-numero-grande">{fmt(d.hoje)}</span>
           {media != null
-            ? <Variacao atual={d.hoje} anterior={media} sufixo={`vs ${diaSemana}s`} />
+            ? <Variacao atual={d.hoje} anterior={media} sufixo="vs média" />
             : <Variacao atual={d.hoje} anterior={d.ontem_mesma_hora} sufixo="vs ontem" />}
         </div>
         {media != null && (
