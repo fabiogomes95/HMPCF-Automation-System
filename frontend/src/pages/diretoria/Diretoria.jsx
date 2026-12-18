@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
-import { mensagemErro, painelDiretoria, pacientesDiretoria } from "../../services/api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { mensagemErro, painelDiretoria, pacientesDiretoria, pushTeste } from "../../services/api";
+import { ativarPush, desativarPush, situacaoPush } from "../../services/push";
+import ResumoMes from "./ResumoMes";
+import { Barras, DIAS_SEMANA, Icone, ListaBarras, MESES, dataBR, fmt, pct, useVoltarFecha } from "./pecas";
 import "./Diretoria.css";
 
 // Telas da diretoria (celular, dentro e fora do hospital via Tailscale).
@@ -11,12 +14,8 @@ const ABAS = [
   { id: "pacientes", rotulo: "Pacientes", titulo: "Pacientes" },
   { id: "volume", rotulo: "Volume", titulo: "Volume de atendimentos" },
 ];
-const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const DIAS_SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const ATUALIZA_MS = 60000;
-
-const fmt = (n) => (n ?? 0).toLocaleString("pt-BR");
-const dataBR = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+const VELHO_MS = 30000; // voltou pro app depois disso: busca de novo
 
 function idade(nascimentoIso) {
   if (!nascimentoIso) return null;
@@ -37,18 +36,9 @@ function criterio(q) {
   return null;
 }
 
-// ── Peças ────────────────────────────────────────────────────────────────────
+const hhmm = (d) => d.toTimeString().slice(0, 5);
 
-function Icone({ nome }) {
-  const p = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
-    strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
-  if (nome === "hoje") return <svg {...p}><path d="M3 12h4l3 8 4-16 3 8h4" /></svg>;
-  if (nome === "pacientes") return <svg {...p}><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>;
-  if (nome === "volume") return <svg {...p}><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M22 20H2" /></svg>;
-  if (nome === "sair") return <svg {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>;
-  if (nome === "voltar") return <svg {...p}><path d="M15 18l-6-6 6-6" /></svg>;
-  return null;
-}
+// ── Peças ────────────────────────────────────────────────────────────────────
 
 function Variacao({ atual, anterior, sufixo }) {
   if (!anterior) return <span className="dr-var dr-var-neutro">sem base de comparação</span>;
@@ -58,35 +48,6 @@ function Variacao({ atual, anterior, sufixo }) {
     <span className={`dr-var ${neutro ? "dr-var-neutro" : d > 0 ? "dr-var-sobe" : "dr-var-desce"}`}>
       {neutro ? "=" : d > 0 ? "▲" : "▼"} {Math.abs(d).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% {sufixo}
     </span>
-  );
-}
-
-function Barras({ itens, destaque, altura = 96 }) {
-  const max = Math.max(1, ...itens.map((i) => i.valor));
-  return (
-    <div className="dr-barras" style={{ height: altura }} role="img"
-      aria-label={itens.map((i) => `${i.titulo}: ${fmt(i.valor)}`).join("; ")}>
-      {itens.map((i, n) => (
-        <div key={n} title={`${i.titulo}: ${fmt(i.valor)}`}
-          className={`dr-barra${n === destaque ? " dr-barra-destaque" : ""}${i.apagada ? " dr-barra-apagada" : ""}`}
-          style={{ height: `${Math.max(2, (i.valor / max) * 100)}%` }} />
-      ))}
-    </div>
-  );
-}
-
-function ListaBarras({ itens }) {
-  const max = Math.max(1, ...itens.map((i) => i.total));
-  return (
-    <div className="dr-lista-barras">
-      {itens.map((i) => (
-        <div key={i.rotulo} className="dr-lb-linha">
-          <span className="dr-lb-rotulo">{i.rotulo}</span>
-          <span className="dr-lb-trilho"><span style={{ width: `${(i.total / max) * 100}%` }} /></span>
-          <span className="dr-lb-valor">{fmt(i.total)}</span>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -102,32 +63,167 @@ function Carregando({ erro, onTentar }) {
   return <p className="dr-sub">Carregando…</p>;
 }
 
-function usePainel(periodo, atualizar) {
+// Dados na tela, mas a última atualização falhou: avisa que são antigos.
+function FaixaSemConexao({ erro, atualizadoEm, onTentar }) {
+  if (!erro || !atualizadoEm) return null;
+  return (
+    <div className="dr-faixa" role="status">
+      <span>Sem conexão. Mostrando os dados das {hhmm(atualizadoEm)}.</span>
+      <button onClick={onTentar}>Tentar</button>
+    </div>
+  );
+}
+
+// Busca o painel; atualiza sozinho a cada minuto (se `automatico`), ao voltar
+// pro app e quando `recarga` muda (botão atualizar / puxar pra baixo).
+function usePainel(periodo, automatico, recarga) {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
+  const atualizadoEm = useRef(null);
+
   const carregar = useCallback(async () => {
+    setCarregando(true);
     try {
       const res = await painelDiretoria(periodo);
+      atualizadoEm.current = new Date();
       setDados(res.data);
       setErro("");
     } catch (err) {
       setErro(mensagemErro(err, "Não foi possível carregar. Confira a conexão (Tailscale ligado?)."));
+    } finally {
+      setCarregando(false);
     }
   }, [periodo]);
+
   useEffect(() => {
     setDados(null);
+    atualizadoEm.current = null;
     carregar();
-    if (!atualizar) return undefined;
-    const t = setInterval(carregar, ATUALIZA_MS);
+    if (!automatico) return undefined;
+    const t = setInterval(() => { if (document.visibilityState === "visible") carregar(); }, ATUALIZA_MS);
     return () => clearInterval(t);
-  }, [carregar, atualizar]);
-  return { dados, erro, carregar };
+  }, [carregar, automatico]);
+
+  // No iPhone o app fica "congelado" em segundo plano: ao voltar, os números
+  // podem ter horas. Busca de novo assim que a tela aparece.
+  useEffect(() => {
+    function aoVoltar() {
+      const ultimo = atualizadoEm.current;
+      if (document.visibilityState === "visible" && (!ultimo || Date.now() - ultimo > VELHO_MS)) carregar();
+    }
+    document.addEventListener("visibilitychange", aoVoltar);
+    window.addEventListener("pageshow", aoVoltar);
+    return () => {
+      document.removeEventListener("visibilitychange", aoVoltar);
+      window.removeEventListener("pageshow", aoVoltar);
+    };
+  }, [carregar]);
+
+  useEffect(() => { if (recarga) carregar(); }, [recarga]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return { dados, erro, carregar, carregando, atualizadoEm: atualizadoEm.current };
+}
+
+// Puxar a tela pra baixo no topo = atualizar (o app da tela inicial do iPhone
+// não tem o "puxar pra atualizar" do Safari).
+function usePuxarParaAtualizar(onAtualizar, ativo) {
+  const [puxado, setPuxado] = useState(0);
+  const inicio = useRef(null);
+  const puxadoRef = useRef(0);
+  useEffect(() => {
+    if (!ativo) return undefined;
+    const LIMITE = 70;
+    function comeca(e) { inicio.current = window.scrollY <= 0 ? e.touches[0].clientY : null; }
+    function move(e) {
+      if (inicio.current === null) return;
+      const d = Math.max(0, Math.min(110, (e.touches[0].clientY - inicio.current) * 0.6));
+      puxadoRef.current = d;
+      setPuxado(d);
+    }
+    function solta() {
+      if (inicio.current !== null && puxadoRef.current >= LIMITE) onAtualizar();
+      inicio.current = null;
+      puxadoRef.current = 0;
+      setPuxado(0);
+    }
+    window.addEventListener("touchstart", comeca, { passive: true });
+    window.addEventListener("touchmove", move, { passive: true });
+    window.addEventListener("touchend", solta);
+    window.addEventListener("touchcancel", solta);
+    return () => {
+      window.removeEventListener("touchstart", comeca);
+      window.removeEventListener("touchmove", move);
+      window.removeEventListener("touchend", solta);
+      window.removeEventListener("touchcancel", solta);
+    };
+  }, [onAtualizar, ativo]);
+  return puxado;
+}
+
+function ForaDoMunicipio({ fora, total, titulo }) {
+  return (
+    <section className="dr-cartao">
+      <div className="dr-cartao-topo">
+        <h2>{titulo}</h2>
+        <span className="dr-sub">{pct(fora.total, total)} do total</span>
+      </div>
+      <span className="dr-numero">{fmt(fora.total)}</span>
+      {fora.total > 0 ? <ListaBarras itens={fora.cidades} /> : <p className="dr-sub">Nenhum atendimento de outro município.</p>}
+      {fora.cidade_nao_informada > 0 && (
+        <span className="dr-sub">{fmt(fora.cidade_nao_informada)} sem cidade no cadastro (não entram na conta).</span>
+      )}
+    </section>
+  );
 }
 
 // ── Aba Hoje ─────────────────────────────────────────────────────────────────
 
-function AbaHoje() {
-  const { dados, erro, carregar } = usePainel("hoje", true);
+function Notificacoes() {
+  const [estado, setEstado] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    situacaoPush().then(setEstado).catch(() => setEstado({ disponivel: false }));
+  }, []);
+  if (!estado?.disponivel) return null;
+
+  async function alternar() {
+    setOcupado(true);
+    setMsg("");
+    try {
+      if (estado.ativo) {
+        await desativarPush();
+        setEstado({ ...estado, ativo: false });
+      } else if (await ativarPush()) {
+        setEstado({ ...estado, ativo: true });
+        await pushTeste();
+        setMsg("Pronto. Mandamos uma notificação de teste.");
+      } else {
+        setMsg("O iPhone não deixou. Libere em Ajustes › Notificações › HMPCF.");
+      }
+    } catch (err) {
+      setMsg(mensagemErro(err, "Não foi possível mudar as notificações agora."));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <section className="dr-cartao">
+      <h2>Notificações</h2>
+      <span className="dr-sub">Avisa no celular quando o movimento do dia passar bem da média do mesmo dia da semana.</span>
+      <button className={estado.ativo ? "dr-botao-sec" : "dr-botao dr-botao-largo"} disabled={ocupado} onClick={alternar}>
+        {ocupado ? "…" : estado.ativo ? "Desligar notificações" : "Ligar notificações"}
+      </button>
+      {msg && <span className="dr-sub">{msg}</span>}
+    </section>
+  );
+}
+
+function AbaHoje({ recarga }) {
+  const { dados, erro, carregar, atualizadoEm } = usePainel("hoje", true, recarga);
   if (!dados) return <Carregando erro={erro} onTentar={carregar} />;
   const d = dados.destaques;
   const agora = new Date(dados.gerado_em);
@@ -135,20 +231,30 @@ function AbaHoje() {
   const inicioPlantao = d.plantao_inicio ? d.plantao_inicio.slice(11, 16) : "";
   const turno = d.plantao_turno === "DIURNO" ? "diurno" : "noturno";
   const totalProc = dados.procedencias.reduce((s, p) => s + p.total, 0);
+  const diaSemana = DIAS_SEMANA[agora.getDay()];
+  const media = d.dia_semana?.media;
 
   return (
     <>
+      <FaixaSemConexao erro={erro} atualizadoEm={atualizadoEm} onTentar={carregar} />
       <p className="dr-sub">
-        {DIAS_SEMANA[agora.getDay()]}, {agora.getDate()} de {MESES[agora.getMonth()]} · atualizado às{" "}
-        {agora.toTimeString().slice(0, 5)}
+        {diaSemana}, {agora.getDate()} de {MESES[agora.getMonth()]} · atualizado às {hhmm(agora)}
       </p>
 
       <section className="dr-cartao">
         <span className="dr-rotulo">Atendimentos hoje</span>
         <div className="dr-numero-linha">
           <span className="dr-numero-grande">{fmt(d.hoje)}</span>
-          <Variacao atual={d.hoje} anterior={d.ontem_mesma_hora} sufixo="vs ontem" />
+          {media != null
+            ? <Variacao atual={d.hoje} anterior={media} sufixo={`vs ${diaSemana}s`} />
+            : <Variacao atual={d.hoje} anterior={d.ontem_mesma_hora} sufixo="vs ontem" />}
         </div>
+        {media != null && (
+          <span className="dr-sub">
+            Média até esta hora nas últimas {d.dia_semana.semanas} {diaSemana}s:{" "}
+            {media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}
+          </span>
+        )}
         <span className="dr-sub">Ontem, até esta hora: {fmt(d.ontem_mesma_hora)}</span>
       </section>
 
@@ -166,17 +272,21 @@ function AbaHoje() {
       </div>
 
       <section className="dr-cartao">
-        <div className="dr-cartao-topo"><h2>Movimento por hora</h2><span className="dr-sub">hoje</span></div>
+        <div className="dr-cartao-topo"><h2>Movimento por hora</h2><span className="dr-sub">toque numa barra</span></div>
         <Barras destaque={horaAgora} itens={dados.horas.map((h) => ({
           titulo: `${String(h.hora).padStart(2, "0")}h`, valor: h.media, apagada: h.hora > horaAgora,
         }))} />
         <div className="dr-eixo"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span></div>
       </section>
 
+      {d.hoje > 0 && <ForaDoMunicipio fora={dados.fora_municipio} total={d.hoje} titulo="De fora de Extremoz hoje" />}
+
       <section className="dr-cartao">
         <h2>Procedência hoje</h2>
         {totalProc ? <ListaBarras itens={dados.procedencias.slice(0, 6)} /> : <p className="dr-sub">Nenhum atendimento ainda.</p>}
       </section>
+
+      <Notificacoes />
     </>
   );
 }
@@ -232,7 +342,22 @@ function AbaPacientes() {
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState("");
   const [aberta, setAberta] = useState(null);
+  const rolagem = useRef(0);
   const tipo = criterio(q.trim());
+
+  // Deslizar da borda (voltar do iPhone) fecha a ficha e volta pra lista,
+  // na mesma posição da rolagem.
+  const fechar = useCallback(() => {
+    setAberta(null);
+    requestAnimationFrame(() => window.scrollTo(0, rolagem.current));
+  }, []);
+  useVoltarFecha(!!aberta, fechar);
+
+  function abrir(p) {
+    rolagem.current = window.scrollY;
+    setAberta(p);
+    window.scrollTo(0, 0);
+  }
 
   async function buscar(e) {
     e.preventDefault();
@@ -240,6 +365,7 @@ function AbaPacientes() {
       setErro("Digite pelo menos 3 letras do nome, o CPF (11 números) ou o SUS (15).");
       return;
     }
+    document.activeElement?.blur(); // fecha o teclado e mostra o resultado
     setBuscando(true);
     setErro("");
     try {
@@ -253,7 +379,7 @@ function AbaPacientes() {
     }
   }
 
-  if (aberta) return <Ficha pessoa={aberta} onVoltar={() => setAberta(null)} />;
+  if (aberta) return <Ficha pessoa={aberta} onVoltar={fechar} />;
 
   return (
     <>
@@ -291,7 +417,7 @@ function AbaPacientes() {
             const fontes = new Set(p.entradas.flatMap((e) => e.fontes));
             const anos = idade(p.nascimento);
             return (
-              <button key={i} className="dr-resultado" onClick={() => setAberta(p)}>
+              <button key={i} className="dr-resultado" onClick={() => abrir(p)}>
                 <span className="dr-resultado-texto">
                   <strong>{p.nome}</strong>
                   <span className="dr-sub">
@@ -316,9 +442,9 @@ function AbaPacientes() {
 
 // ── Aba Volume ───────────────────────────────────────────────────────────────
 
-function AbaVolume() {
+function AbaVolume({ recarga, onResumo }) {
   const [modo, setModo] = useState("30d");
-  const { dados, erro, carregar } = usePainel(modo, false);
+  const { dados, erro, carregar, atualizadoEm } = usePainel(modo, false, recarga);
   const porMes = modo === "12m";
 
   return (
@@ -333,6 +459,7 @@ function AbaVolume() {
 
       {!dados ? <Carregando erro={erro} onTentar={carregar} /> : (
         <>
+          <FaixaSemConexao erro={erro} atualizadoEm={atualizadoEm} onTentar={carregar} />
           <section className="dr-cartao">
             <div className="dr-cartao-topo">
               <h2>{porMes ? "Últimos 12 meses" : "Últimos 30 dias"}</h2>
@@ -340,23 +467,38 @@ function AbaVolume() {
             </div>
             <Barras altura={120} destaque={dados.serie.length - 1} itens={dados.serie.map((s) => {
               const [a, m, d] = s.chave.split("-");
-              return { titulo: porMes ? `${MESES[+m - 1]}/${a}` : `${+d}/${+m}`, valor: s.total };
+              return porMes
+                ? { titulo: `${MESES[+m - 1]}/${a}`, valor: s.total, fantasma: s.ano_anterior, tituloFantasma: `${MESES[+m - 1]}/${+a - 1}` }
+                : { titulo: `${+d}/${+m}`, valor: s.total };
             })} />
             <div className="dr-eixo">
               {porMes
-                ? dados.serie.map((s) => <span key={s.chave}>{MESES[+s.chave.split("-")[1] - 1]}</span>)
+                ? dados.serie.map((s) => <span key={s.chave}>{MESES[+s.chave.split("-")[1] - 1][0]}</span>)
                 : [0, Math.floor(dados.serie.length / 2), dados.serie.length - 1].map((n) => {
                   const [, m, d] = (dados.serie[n]?.chave || "--").split("-");
                   return <span key={n}>{+d}/{+m}</span>;
                 })}
             </div>
+            {porMes && (
+              <div className="dr-legenda">
+                <span><i className="dr-leg-atual" /> últimos 12 meses</span>
+                <span><i className="dr-leg-fantasma" /> mesmo mês, ano anterior</span>
+              </div>
+            )}
             <div className="dr-grade-2 dr-resumo">
               <div><span className="dr-sub">Atendimentos</span><strong>{fmt(dados.resumo.total)}</strong></div>
-              <div><span className="dr-sub">Pacientes diferentes</span><strong>{fmt(dados.resumo.pacientes_unicos)}</strong></div>
+              <div>
+                <span className="dr-sub">Pacientes diferentes{dados.resumo.pacientes_unicos_so_sistema && " (só sistema)"}</span>
+                <strong>{fmt(dados.resumo.pacientes_unicos)}</strong>
+              </div>
             </div>
+            {porMes && <span className="dr-sub">Antes do sistema, os números vêm das planilhas da recepção.</span>}
           </section>
 
-          <Comparacao d={dados.destaques} />
+          <Comparacao d={dados.destaques} geradoEm={dados.gerado_em} />
+
+          <ForaDoMunicipio fora={dados.fora_municipio} total={dados.resumo.total}
+            titulo={porMes ? "De fora de Extremoz (12 meses)" : "De fora de Extremoz (30 dias)"} />
 
           <section className="dr-cartao">
             <h2>Faixa etária</h2>
@@ -372,35 +514,39 @@ function AbaVolume() {
             <h2>Procedência</h2>
             <ListaBarras itens={dados.procedencias.slice(0, 6)} />
           </section>
+
+          <button className="dr-botao dr-botao-largo" onClick={onResumo}>
+            <Icone nome="documento" /> Resumo do mês (PDF)
+          </button>
         </>
       )}
     </>
   );
 }
 
-function Comparacao({ d }) {
-  const hoje = new Date();
-  const mesAtual = MESES[hoje.getMonth()];
-  const mesAnterior = MESES[(hoje.getMonth() + 11) % 12];
-  const max = Math.max(1, d.mes, d.mes_anterior_parcial);
-  const dif = d.mes - d.mes_anterior_parcial;
+export function Comparacao({ d, geradoEm }) {
+  const hoje = new Date(geradoEm); // relógio do servidor, não o do celular
+  const ano = hoje.getFullYear();
+  const linhas = [
+    { rotulo: `${MESES[hoje.getMonth()]}/${ano}`, valor: d.mes, classe: "" },
+    { rotulo: `${MESES[(hoje.getMonth() + 11) % 12]}/${hoje.getMonth() === 0 ? ano - 1 : ano}`, valor: d.mes_anterior_parcial, classe: "dr-comp-anterior" },
+    { rotulo: `${MESES[hoje.getMonth()]}/${ano - 1}`, valor: d.mes_ano_anterior_parcial, classe: "dr-comp-ano" },
+  ];
+  const max = Math.max(1, ...linhas.map((l) => l.valor || 0));
   return (
     <section className="dr-cartao">
-      <h2>Comparação com o mês anterior</h2>
-      <div className="dr-grade-2">
-        <div className="dr-comp"><span className="dr-sub">{mesAtual} (até dia {hoje.getDate()})</span><strong>{fmt(d.mes)}</strong></div>
-        <div className="dr-comp"><span className="dr-sub">{mesAnterior} (até dia {hoje.getDate()})</span><strong className="dr-mudo">{fmt(d.mes_anterior_parcial)}</strong></div>
+      <h2>Este mês comparado</h2>
+      <span className="dr-sub">Todos contados do dia 1 até o dia {hoje.getDate()}, na mesma hora.</span>
+      <div className="dr-comp-linhas">
+        {linhas.map((l, i) => (
+          <div key={l.rotulo} className={`dr-comp-linha ${l.classe}`}>
+            <span className="dr-comp-rotulo">{l.rotulo}</span>
+            <span className="dr-comp-trilho"><span style={{ width: `${((l.valor || 0) / max) * 100}%` }} /></span>
+            <span className="dr-comp-valor">{fmt(l.valor)}</span>
+            {i > 0 && <Variacao atual={d.mes} anterior={l.valor} sufixo="" />}
+          </div>
+        ))}
       </div>
-      <div className="dr-comp-barras">
-        <span><span style={{ width: `${(d.mes / max) * 100}%` }} /></span>
-        <span className="dr-comp-anterior"><span style={{ width: `${(d.mes_anterior_parcial / max) * 100}%` }} /></span>
-      </div>
-      {d.mes_anterior_parcial > 0 && (
-        <span className="dr-comp-texto">
-          {dif === 0 ? "Mesmo número de atendimentos" : `${dif > 0 ? "▲" : "▼"} ${fmt(Math.abs(dif))} atendimentos a ${dif > 0 ? "mais" : "menos"}`}
-          {d.mes_variacao_pct !== null && dif !== 0 && ` (${d.mes_variacao_pct > 0 ? "+" : ""}${d.mes_variacao_pct.toLocaleString("pt-BR")}%)`}
-        </span>
-      )}
     </section>
   );
 }
@@ -412,11 +558,30 @@ export default function Diretoria({ usuario, onSair }) {
     const salva = sessionStorage.getItem("hmpcf_diretoria_aba");
     return ABAS.some((a) => a.id === salva) ? salva : "hoje";
   });
+  const [recarga, setRecarga] = useState(0);
+  const [girando, setGirando] = useState(false);
+  const [resumo, setResumo] = useState(false);
+  const fecharResumo = useCallback(() => setResumo(false), []);
+  useVoltarFecha(resumo, fecharResumo);
+
+  useEffect(() => {
+    const anterior = document.title;
+    document.title = "HMPCF — Diretoria";
+    return () => { document.title = anterior; };
+  }, []);
+
   function setAba(id) {
     sessionStorage.setItem("hmpcf_diretoria_aba", id);
     setAbaState(id);
     window.scrollTo(0, 0);
   }
+  const atualizar = useCallback(() => {
+    setRecarga((n) => n + 1);
+    setGirando(true);
+    setTimeout(() => setGirando(false), 700);
+  }, []);
+  const podeAtualizar = aba !== "pacientes" && !resumo;
+  const puxado = usePuxarParaAtualizar(atualizar, podeAtualizar);
   const atual = ABAS.find((a) => a.id === aba);
 
   return (
@@ -424,23 +589,42 @@ export default function Diretoria({ usuario, onSair }) {
       <header className="dr-topo">
         <div>
           <span className="dr-hospital">Hosp. Mun. Pres. Café Filho</span>
-          <h1>{atual.titulo}</h1>
+          <h1>{resumo ? "Resumo do mês" : atual.titulo}</h1>
         </div>
-        <button className="dr-sair" onClick={onSair} aria-label={`Sair (${usuario.username})`} title="Sair">
-          <Icone nome="sair" />
-        </button>
+        <div className="dr-topo-botoes">
+          {podeAtualizar && (
+            <button className={`dr-sair${girando ? " dr-girando" : ""}`} onClick={atualizar} aria-label="Atualizar" title="Atualizar">
+              <Icone nome="atualizar" />
+            </button>
+          )}
+          <button className="dr-sair" onClick={onSair} aria-label={`Sair (${usuario.username})`} title="Sair">
+            <Icone nome="sair" />
+          </button>
+        </div>
       </header>
 
+      {puxado > 0 && (
+        <div className="dr-puxar" style={{ height: puxado }} aria-hidden="true">
+          <span style={{ transform: `rotate(${puxado * 3}deg)`, opacity: Math.min(1, puxado / 70) }}>
+            <Icone nome="atualizar" />
+          </span>
+        </div>
+      )}
+
       <main className="dr-conteudo">
-        {aba === "hoje" && <AbaHoje />}
-        {aba === "pacientes" && <AbaPacientes />}
-        {aba === "volume" && <AbaVolume />}
+        {resumo ? <ResumoMes onVoltar={fecharResumo} /> : (
+          <>
+            {aba === "hoje" && <AbaHoje recarga={recarga} />}
+            {aba === "pacientes" && <AbaPacientes />}
+            {aba === "volume" && <AbaVolume recarga={recarga} onResumo={() => { setResumo(true); window.scrollTo(0, 0); }} />}
+          </>
+        )}
       </main>
 
       <nav className="dr-abas" aria-label="Seções">
         {ABAS.map((a) => (
-          <button key={a.id} className={aba === a.id ? "ativo" : ""} aria-current={aba === a.id ? "page" : undefined}
-            onClick={() => setAba(a.id)}>
+          <button key={a.id} className={aba === a.id && !resumo ? "ativo" : ""} aria-current={aba === a.id ? "page" : undefined}
+            onClick={() => { if (resumo) fecharResumo(); setAba(a.id); }}>
             <span className="dr-abas-icone"><Icone nome={a.id} /></span>
             {a.rotulo}
           </button>

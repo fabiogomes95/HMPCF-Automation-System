@@ -43,6 +43,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 31 | Senha de criptografia do backup guardada fora do servidor; `C:\HMPCF\backups_nuvem` sincronizada no Google Drive (24/09/2026) | `docs/RECUPERACAO_SERVIDOR.md` |
 | 32 | Firewall do servidor só com o necessário: 8001 (sistema) e 5432 (BPA); WinRM (5985) e a regra do Streamlit (8502) fechados | firewall do Windows |
 | 33 | Aba **Entradas** (faturamento/TI): dias e quantidade de entradas do paciente no sistema e nas planilhas manuais desde ago/2021 (311 mil entradas, tabela `atendimentos_planilha`, Alembic `0002`) | `backend/app/services/entradas_service.py`, `backend/scripts/importar_planilhas_recepcao.py` |
+| 35 | App da diretoria v2: média do mesmo dia da semana, mesmo mês do ano anterior (com planilhas), de fora de Extremoz, resumo do mês em PDF, sessão de 30 dias, aviso de sem conexão, puxar pra atualizar, gesto de voltar, notificações (Web Push) e HTTPS pelo Tailscale (18/12/2026) | `backend/app/services/diretoria_service.py`, `backend/app/services/push_service.py`, `scripts/servidor/instalar_https_tailscale.ps1`, `docs/DIRETORIA.md` |
 | 34 | Perfil **diretoria** + app mobile (Hoje, Pacientes, Volume): só consulta, só as rotas `/auth` e `/diretoria`, CPF/SUS mascarados, busca registrada na auditoria; acesso de fora pelo Tailscale (15/12/2026) | `backend/app/services/diretoria_service.py`, `frontend/src/pages/diretoria/`, `docs/DIRETORIA.md` |
 | 29 | Guia de recuperação do servidor (montar tudo do zero a partir do backup) | `docs/RECUPERACAO_SERVIDOR.md` |
 

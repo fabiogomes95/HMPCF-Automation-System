@@ -172,6 +172,9 @@ async def montar_painel(session: AsyncSession, periodo: Periodo) -> dict:
         for n in range((hoje - inicio).days + 1):
             serie.setdefault((inicio + timedelta(days=n)).isoformat(), 0)
 
+    # De fora do município (pesa na pactuação com os outros municípios).
+    fora = Counter({c: v for c, v in cidades.items() if c not in (_cidade(settings.MUNICIPIO_SEDE), "Não informado")})
+
     top_cidades = cidades.most_common(5)
     outras = total - sum(v for _, v in top_cidades)
     if outras > 0:
@@ -208,6 +211,11 @@ async def montar_painel(session: AsyncSession, periodo: Periodo) -> dict:
         "bairros": [{"rotulo": k, "total": v} for k, v in bairros.most_common(8)],
         "cidades": [{"rotulo": k, "total": v} for k, v in top_cidades],
         "procedencias": [{"rotulo": k, "total": v} for k, v in procedencias.most_common()],
+        "fora_municipio": {
+            "total": sum(fora.values()),
+            "cidade_nao_informada": cidades.get("Não informado", 0),
+            "cidades": [{"rotulo": k, "total": v} for k, v in fora.most_common(5)],
+        },
         "qualidade": {"sem_cpf": sem_cpf, "sem_telefone": sem_tel, "sem_bairro": sem_bairro},
         "backup": situacao_backup(Path(settings.BACKUP_DIR), agora),
         "lotes_bpa": await lotes_bpa(session),
