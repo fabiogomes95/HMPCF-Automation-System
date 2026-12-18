@@ -80,12 +80,6 @@ export function atualizarPaciente(id, dados) {
   return api.put(`/pacientes/${id}`, desnormalizePaciente(dados));
 }
 
-export function listarAtendimentos(page = 1, q = "") {
-  const params = { page, page_size: 20 };
-  if (q && q.trim()) params.q = q.trim();
-  return api.get("/recepcao/", { params });
-}
-
 export function buscarPacientesAgrupados(q, page = 1, pageSize = 20) {
   return api.get("/recepcao/pacientes/agrupado", { params: { q, page, page_size: pageSize } });
 }
@@ -109,14 +103,6 @@ export function buscarAjustesPlanilha(ano, mes) {
 }
 export function salvarAjustesPlanilha(dia, turno, ordem, horas) {
   return api.put("/recepcao/planilha/ajustes", { ordem, horas }, { params: { dia, turno } });
-}
-
-export function criarRecepcao(dados) {
-  return api.post("/recepcao/", dados);
-}
-
-export function atualizarRecepcao(id, dados) {
-  return api.put(`/recepcao/${id}`, dados);
 }
 
 export function criarAtendimento({ paciente_id, data_atendimento, hora_atendimento, registro, procedencia }) {

@@ -87,11 +87,6 @@ export const fmtNum = (n) => (n ?? 0).toLocaleString("pt-BR");
 // Documento como foi gravado no lote: CPF, ou "ID:n" (paciente sem CPF, digitado pelo cadastro)
 export const fmtDoc = (d) => (d && d.startsWith("ID:") ? "sem documento" : fmtCpf(d));
 
-export function hojeBR() {
-  const d = new Date();
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-}
-
 // "22092026" digitado -> "22/09/2026" enquanto digita
 export function mascaraData(v) {
   const n = v.replace(/\D/g, "").slice(0, 8);

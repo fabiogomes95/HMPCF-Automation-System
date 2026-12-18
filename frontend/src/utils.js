@@ -121,10 +121,6 @@ export function validarCNS(cns) {
   return sum % 11 === 0;
 }
 
-export function formatRegistro(num) {
-  return String(num != null ? num : 0).padStart(2, "0");
-}
-
 export function calcularTurno(hora) {
   if (!hora) return "DIURNO";
   const h = parseInt(hora.split(":")[0], 10);
@@ -171,18 +167,6 @@ export function dataOperacional(dataStr, hora) {
   );
   d.setDate(d.getDate() - 1);
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-}
-
-const racasIBGE = [
-  { cod: "01", label: "BRANCA" },
-  { cod: "02", label: "PRETA" },
-  { cod: "03", label: "PARDA" },
-  { cod: "04", label: "AMARELA" },
-  { cod: "05", label: "INDÍGENA" },
-];
-
-export function getRacas() {
-  return racasIBGE;
 }
 
 // Mínimo pra senha NOVA -- manter igual a SENHA_MIN em backend/app/services/auth_service.py

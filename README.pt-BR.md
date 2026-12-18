@@ -193,6 +193,7 @@ do BPA — rotas em `bpa/bpa_local/api/rotas.py`.
 ## Testes
 
 ```bash
+cd backend && .venv\Scripts\pip install -r requirements-dev.txt   # pytest e httpx (o servidor não precisa)
 cd backend && .venv\Scripts\python -m pytest -q    # banco hmpcf_test, nunca o de produção
 cd bpa     && .venv\Scripts\python -m pytest -q    # Firebird simulado
 ```

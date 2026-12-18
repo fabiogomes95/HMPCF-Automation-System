@@ -100,13 +100,6 @@ export default function App() {
     setTela("recepcao");
   }
 
-
-
-
-
-
-
-
   function abrirEdicao(dadosEdicao) {
     setEdicao(dadosEdicao);
     setTela("recepcao");
