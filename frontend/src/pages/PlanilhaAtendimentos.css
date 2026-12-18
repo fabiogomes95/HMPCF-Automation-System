@@ -183,12 +183,17 @@
 .cel-mover button:disabled { visibility: hidden; }
 
 /* Menos ruído: ferramentas da linha e sublinhado só na linha apontada
-   (ou com foco pelo teclado). O ✕ do repetido fica sempre visível: é exceção. */
-@media (hover: hover) {
-  /* .copiar-fixo: último gravado e novos ainda não copiados (ver PlanilhaAtendimentos.jsx) */
-  .planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)):not(.copiar-fixo) .btn-copiar-linha,
-  .planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)) .cel-mover button { opacity: 0; }
-  .planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)) .registro-editavel { text-decoration-color: transparent; }
+   (ou com foco pelo teclado). O ✕ do repetido fica sempre visível: é exceção.
+   Vale também na tela de toque (pedido do Fabio): lá o ⧉ escondido continua
+   no lugar e copia se tocado; o ▲▼ some de vez pra não reordenar sem querer. */
+/* .copiar-fixo: último gravado e novos ainda não copiados (ver PlanilhaAtendimentos.jsx) */
+.planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)):not(.copiar-fixo) .btn-copiar-linha,
+.planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)) .cel-mover button { opacity: 0; }
+.planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)) .registro-editavel { text-decoration-color: transparent; }
+
+@media (hover: none) {
+  .planilha-tabela .cel-mover,
+  .planilha-tabela th[aria-label="Mover"] { display: none; }
 }
 
 @media (max-width: 900px) {
