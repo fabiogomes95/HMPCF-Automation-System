@@ -595,26 +595,28 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
           />
         </div>
 
-        <BoletimA4
-          form={form}
-          idade={idade}
-          atdInfo={atdInfo}
-          onDataChange={handleAtdDataChange}
-          onHoraChange={handleAtdHoraChange}
-          onRegistroChange={handleAtdRegistroChange}
-          onCPFChange={handleCPFChange}
-          onCNSChange={handleCNSChange}
-          onDtnascChange={handleDtnascChange}
-          onTelChange={handleTelChange}
-          onRacaChange={handleRacaChange}
-          onSexoChange={handleSexoChange}
-          onFieldChange={handleChange}
-          cpfRef={cpfRef}
-          erroCpf={erroCpf}
-          erroCns={erroCns}
-          erroDtnasc={erroDtnasc}
-          onFamilia={handleFamilia}
-        />
+        <div className="recepcao-boletim">
+          <BoletimA4
+            form={form}
+            idade={idade}
+            atdInfo={atdInfo}
+            onDataChange={handleAtdDataChange}
+            onHoraChange={handleAtdHoraChange}
+            onRegistroChange={handleAtdRegistroChange}
+            onCPFChange={handleCPFChange}
+            onCNSChange={handleCNSChange}
+            onDtnascChange={handleDtnascChange}
+            onTelChange={handleTelChange}
+            onRacaChange={handleRacaChange}
+            onSexoChange={handleSexoChange}
+            onFieldChange={handleChange}
+            cpfRef={cpfRef}
+            erroCpf={erroCpf}
+            erroCns={erroCns}
+            erroDtnasc={erroDtnasc}
+            onFamilia={handleFamilia}
+          />
+        </div>
       </div>
     </div>
   );

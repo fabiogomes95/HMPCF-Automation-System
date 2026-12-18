@@ -99,6 +99,23 @@
   color: var(--cor-texto-3);
 }
 
+/* Celular/tela estreita: as abas não cabem -- a barra rola pro lado em vez de
+   alargar a página (o que fazia o celular afastar o zoom e espremer toda tela
+   no canto esquerdo). A lista do nome vira "fixed" pra não ser cortada pela rolagem. */
+@media screen and (max-width: 900px) {
+  .app-nav {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: 6px 10px;
+  }
+  .app-nav::-webkit-scrollbar { display: none; }
+  .app-nav-brand { margin-right: 8px; }
+  .app-nav-btn { padding: 5px 10px; }
+  .app-nav-usuario { margin-left: 12px; }
+  .app-nav-lista { position: fixed; top: calc(var(--altura-menu) + 4px); right: 8px; }
+}
+
 @media print {
   .app-nav { display: none !important; }
   .app-rodape { display: none !important; }

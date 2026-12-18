@@ -193,6 +193,16 @@
 
 @media (max-width: 900px) {
   .planilha-filtros { grid-template-columns: 1fr 1fr; width: 100%; }
+  /* campos de data/lista do Android não encolhem sozinhos e vazavam pra direita */
+  .planilha-filtros > *, .planilha-filtros input, .planilha-filtros select { min-width: 0; width: 100%; box-sizing: border-box; }
+}
+
+/* Celular: ninguém copia pro Excel nem reordena plantão pelo telefone --
+   some a coluna dos botões (o ✕ do repetido continua). */
+@media screen and (max-width: 720px) {
+  .planilha-tabela .btn-copiar-linha,
+  .planilha-tabela .cel-mover,
+  .planilha-tabela th[aria-label="Mover"] { display: none; }
 }
 
 @media print {
