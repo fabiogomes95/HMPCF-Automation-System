@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import "./Auditoria.css";
+import EstadoVazio from "../components/ui/EstadoVazio";
 
 const LABEL_ACAO = {
   criar: "Criou", atualizar: "Editou", remover: "Removeu",
@@ -58,96 +59,110 @@ export default function Auditoria() {
     return () => { ativo = false; clearTimeout(t); };
   }, [page, filtroRecurso, filtroAcao, filtroUsuario, filtroPaciente, desde, ate]);
 
-  const logsFiltrados = logs;
-
   const totalPaginas = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="auditoria">
-      <div className="auditoria-header">
-        <h2>Auditoria</h2>
-        <span className="auditoria-total">{total} registro{total !== 1 ? "s" : ""}</span>
+    <div className="pg">
+      <div className="pg-topo">
+        <div>
+          <h2 className="pg-titulo">Auditoria</h2>
+          <p className="pg-subtitulo">
+            {total.toLocaleString("pt-BR")} registro{total !== 1 ? "s" : ""} · quem criou, editou, removeu ou consultou dados
+          </p>
+        </div>
       </div>
 
-      <div className="auditoria-filtros">
-        <label>
-          Recurso
-          <select value={filtroRecurso} onChange={e => { setFiltroRecurso(e.target.value); setPage(1); }}>
-            <option value="TODOS">Todos</option>
-            <option value="paciente">Paciente</option>
-            <option value="atendimento">Atendimento</option>
-            <option value="usuario">Usuário</option>
-          </select>
-        </label>
-        <label>
-          Ação
-          <select value={filtroAcao} onChange={e => { setFiltroAcao(e.target.value); setPage(1); }}>
-            <option value="TODOS">Todas</option>
-            <option value="criar">Criou</option>
-            <option value="atualizar">Editou</option>
-            <option value="remover">Removeu</option>
-            <option value="consultar">Consultou</option>
-            <option value="buscar_doc">Buscou por CPF/SUS</option>
-          </select>
-        </label>
-        <label title="Tudo sobre esse paciente: quem consultou, cadastrou, editou e os atendimentos dele">
-          Paciente (CPF ou SUS)
-          <input value={filtroPaciente} placeholder="acessos a este paciente" onChange={e => { setFiltroPaciente(e.target.value); setPage(1); }} />
-        </label>
-        <label>
-          Usuário
-          <input value={filtroUsuario} placeholder="login" onChange={e => { setFiltroUsuario(e.target.value); setPage(1); }} />
-        </label>
-        <label>
-          De
-          <input type="date" value={desde} onChange={e => { setDesde(e.target.value); setPage(1); }} />
-        </label>
-        <label>
-          Até
-          <input type="date" value={ate} onChange={e => { setAte(e.target.value); setPage(1); }} />
-        </label>
+      <div className="pg-card aud-filtros">
+        <div className="pg-campos">
+          <label className="pg-campo">
+            Recurso
+            <select value={filtroRecurso} onChange={e => { setFiltroRecurso(e.target.value); setPage(1); }}>
+              <option value="TODOS">Todos</option>
+              <option value="paciente">Paciente</option>
+              <option value="atendimento">Atendimento</option>
+              <option value="usuario">Usuário</option>
+            </select>
+          </label>
+          <label className="pg-campo">
+            Ação
+            <select value={filtroAcao} onChange={e => { setFiltroAcao(e.target.value); setPage(1); }}>
+              <option value="TODOS">Todas</option>
+              <option value="criar">Criou</option>
+              <option value="atualizar">Editou</option>
+              <option value="remover">Removeu</option>
+              <option value="consultar">Consultou</option>
+              <option value="buscar_doc">Buscou por CPF/SUS</option>
+            </select>
+          </label>
+          <label className="pg-campo" title="Tudo sobre esse paciente: quem consultou, cadastrou, editou e os atendimentos dele">
+            Paciente (CPF ou SUS)
+            <input value={filtroPaciente} placeholder="Acessos a este paciente" inputMode="numeric" onChange={e => { setFiltroPaciente(e.target.value); setPage(1); }} />
+          </label>
+          <label className="pg-campo">
+            Usuário
+            <input value={filtroUsuario} placeholder="Login" onChange={e => { setFiltroUsuario(e.target.value); setPage(1); }} />
+          </label>
+          <label className="pg-campo">
+            De
+            <input type="date" value={desde} onChange={e => { setDesde(e.target.value); setPage(1); }} />
+          </label>
+          <label className="pg-campo">
+            Até
+            <input type="date" value={ate} onChange={e => { setAte(e.target.value); setPage(1); }} />
+          </label>
+        </div>
       </div>
 
-      {loading && <div className="auditoria-loading">Carregando...</div>}
-      {erro    && <div className="auditoria-erro">{erro}</div>}
+      {erro && <div className="pg-mensagem pg-mensagem-erro">{erro}</div>}
 
-      {!loading && !erro && (
+      {!erro && (
         <>
-          <table className="auditoria-tabela">
-            <thead>
-              <tr>
-                <th>Data / Hora</th>
-                <th>Usuário</th>
-                <th>Ação</th>
-                <th>Recurso</th>
-                <th>ID</th>
-                <th>Campos alterados</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logsFiltrados.length === 0 && (
-                <tr><td colSpan={6} className="auditoria-vazio">Nenhum registro encontrado.</td></tr>
-              )}
-              {logsFiltrados.map((log, i) => (
-                <tr key={i} className={`acao-${log.acao}`}>
-                  <td className="cel-data">{formatDataHora(log.criado_em)}</td>
-                  <td className="cel-usuario">{log.usuario_username}</td>
-                  <td className="cel-acao">{LABEL_ACAO[log.acao] ?? log.acao}</td>
-                  <td>{LABEL_RECURSO[log.recurso] ?? log.recurso} #{log.recurso_id}</td>
-                  <td>{log.recurso_id}</td>
-                  <td className="cel-campos">
-                    {log.campos_alterados?.length ? log.campos_alterados.join(", ") : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <div className="auditoria-paginacao">
-            <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}>← Anterior</button>
-            <span>Página {page} de {totalPaginas}</span>
-            <button disabled={page >= totalPaginas} onClick={() => setPage(p => p + 1)}>Próxima →</button>
+          <div className={`pg-tabela-caixa${loading ? " pg-carregando" : ""}`}>
+            {logs.length === 0 ? (
+              <EstadoVazio
+                titulo={loading ? "Carregando…" : "Nenhum registro encontrado"}
+                texto={loading ? "" : "Mude ou limpe os filtros para ver mais registros."}
+              />
+            ) : (
+              <table className="pg-tabela">
+                <thead>
+                  <tr>
+                    <th>Data e hora</th>
+                    <th>Usuário</th>
+                    <th>Ação</th>
+                    <th>Registro</th>
+                    <th>Campos alterados</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {logs.map((log, i) => (
+                    <tr key={i}>
+                      <td className="pg-mudo aud-data">{formatDataHora(log.criado_em)}</td>
+                      <td className="pg-forte">{log.usuario_username}</td>
+                      <td>
+                        {/* Destaque por exceção: só a remoção chama atenção */}
+                        <span className={`pg-selo aud-acao${log.acao === "remover" ? " pg-selo-erro" : ""}`}>
+                          {LABEL_ACAO[log.acao] ?? log.acao}
+                        </span>
+                      </td>
+                      <td>{LABEL_RECURSO[log.recurso] ?? log.recurso} <span className="pg-mudo">#{log.recurso_id}</span></td>
+                      <td className="pg-mudo aud-campos">
+                        {log.campos_alterados?.length ? log.campos_alterados.join(", ") : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
+
+          {totalPaginas > 1 && (
+            <div className="pg-paginacao">
+              <button className="pg-botao pg-botao-pequeno" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>← Anterior</button>
+              <span>Página {page} de {totalPaginas}</span>
+              <button className="pg-botao pg-botao-pequeno" disabled={page >= totalPaginas} onClick={() => setPage(p => p + 1)}>Próxima →</button>
+            </div>
+          )}
         </>
       )}
     </div>

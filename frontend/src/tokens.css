@@ -86,4 +86,5 @@
   --sombra-flutuante: 0 8px 24px rgba(15, 23, 42, 0.16);  /* modal, aviso */
   --foco: 0 0 0 3px rgba(11, 94, 126, 0.35);              /* anel de foco do teclado */
   --largura-max: 1280px;
+  --altura-menu: 42px;             /* menu do topo (App.css); cabeçalho de tabela gruda logo abaixo */
 }

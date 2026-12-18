@@ -1,0 +1,212 @@
+/*
+ * Padrão visual das telas do sistema (Etapa 6). Só usa tokens de tokens.css.
+ * Peças: .pg (página), .pg-topo (título + ações), .pg-card, .pg-campo,
+ * .pg-botao, .pg-tabela, .pg-selo, .pg-paginacao.
+ * Tela que migra para o padrão troca as classes próprias por estas e apaga
+ * o CSS antigo dela; o que for realmente só daquela tela continua no CSS dela.
+ */
+
+/* Página */
+.pg {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: var(--esp-5) var(--esp-5) var(--esp-6);
+  font-family: var(--fonte);
+  color: var(--cor-texto);
+}
+.pg-estreita { max-width: 520px; }
+
+.pg-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+  flex-wrap: wrap;
+}
+.pg-titulo {
+  margin: 0;
+  font-size: var(--texto-2xl);
+  font-weight: var(--peso-titulo);
+  line-height: 1.2;
+}
+.pg-subtitulo {
+  margin: var(--esp-1) 0 0;
+  font-size: var(--texto-md);
+  color: var(--cor-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card */
+.pg-card {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-card);
+  padding: var(--esp-5);
+}
+.pg-card + .pg-card { margin-top: var(--esp-4); }
+.pg-card-titulo {
+  margin: 0 0 var(--esp-4);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-titulo);
+}
+
+/* Campos de formulário: rótulo em cima, mesma altura para input e select */
+.pg-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--esp-3) var(--esp-4);
+  align-items: end;
+}
+.pg-campos-coluna { grid-template-columns: 1fr; }
+.pg-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  color: var(--cor-texto-2);
+}
+.pg-campo input,
+.pg-campo select,
+.pg-input {
+  height: 38px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-md);
+  font-weight: var(--peso-normal);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.pg-campo input::placeholder,
+.pg-input::placeholder { color: var(--cor-texto-3); }
+.pg-campo input:focus,
+.pg-campo select:focus,
+.pg-input:focus {
+  outline: none;
+  border-color: var(--cor-marca);
+  box-shadow: var(--foco);
+}
+.pg-dica { font-size: var(--texto-xs); font-weight: var(--peso-normal); color: var(--cor-texto-2); }
+
+/* Botões: um primário por tela; o resto secundário; perigo só para excluir */
+.pg-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  height: 38px;
+  padding: 0 var(--esp-4);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-md);
+  font-weight: var(--peso-forte);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pg-botao:hover:not(:disabled) { background: var(--cor-superficie-2); }
+.pg-botao:focus-visible { outline: none; box-shadow: var(--foco); }
+.pg-botao:disabled { opacity: 0.5; cursor: default; }
+.pg-botao-primario { background: var(--cor-marca); border-color: var(--cor-marca); color: var(--cor-sobre-marca); }
+.pg-botao-primario:hover:not(:disabled) { background: var(--cor-marca-forte); }
+.pg-botao-perigo { color: var(--cor-erro); }
+.pg-botao-perigo:hover:not(:disabled) { background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); }
+.pg-botao-pequeno { height: 30px; padding: 0 var(--esp-3); font-size: var(--texto-sm); }
+.pg-acoes { display: flex; gap: var(--esp-2); flex-wrap: wrap; align-items: center; }
+
+/* Tabela: cabeçalho fixo abaixo do menu ao rolar, números alinhados */
+.pg-tabela-caixa {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-card);
+}
+.pg-tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--texto-md);
+  font-variant-numeric: tabular-nums;
+}
+.pg-tabela th {
+  position: sticky;
+  top: var(--altura-menu);
+  z-index: 1;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-superficie-2);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-forte);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  white-space: nowrap;
+}
+.pg-tabela th:first-child { border-top-left-radius: var(--raio-lg); }
+.pg-tabela th:last-child { border-top-right-radius: var(--raio-lg); }
+.pg-tabela td {
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: middle;
+}
+.pg-tabela tbody tr:last-child td { border-bottom: 0; }
+.pg-tabela tbody tr:hover td { background: var(--cor-superficie-2); }
+.pg-tabela .pg-mudo { color: var(--cor-texto-2); }
+.pg-tabela .pg-forte { font-weight: var(--peso-forte); }
+.pg-carregando { opacity: 0.55; transition: opacity 0.15s; }
+
+/* Selo: discreto por padrão; cor só para exceção */
+.pg-selo {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--esp-2);
+  border-radius: var(--raio-total);
+  background: var(--cor-superficie-2);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-texto-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-forte);
+  white-space: nowrap;
+}
+.pg-selo-erro { background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); color: var(--cor-erro); }
+.pg-selo-alerta { background: var(--cor-alerta-fundo); border-color: var(--cor-alerta-borda); color: var(--cor-alerta); }
+.pg-selo-marca { background: var(--cor-marca-suave); border-color: var(--cor-marca-borda); color: var(--cor-marca); }
+
+/* Mensagem fixa na tela (erro de carregamento etc.) -- aviso passageiro é avisar() */
+.pg-mensagem {
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid;
+  border-radius: var(--raio-md);
+  font-size: var(--texto-md);
+  margin-bottom: var(--esp-4);
+}
+.pg-mensagem-erro { background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); color: var(--cor-erro); }
+
+/* Paginação */
+.pg-paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+  font-size: var(--texto-md);
+  color: var(--cor-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Celular / tela estreita */
+@media (max-width: 720px) {
+  .pg { padding: var(--esp-4) var(--esp-3) var(--esp-5); }
+  .pg-tabela-caixa { overflow-x: auto; }
+  .pg-tabela th { position: static; }
+}

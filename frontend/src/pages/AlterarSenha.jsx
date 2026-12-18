@@ -30,41 +30,34 @@ export default function AlterarSenha() {
   }
 
   return (
-    <div className="as">
-      <h2>Alterar senha</h2>
-      <form className="as-form" onSubmit={handleSubmit}>
-        <label>
-          Senha atual
-          <input
-            type="password"
-            value={senhaAtual}
-            onChange={e => setSenhaAtual(e.target.value)}
-            autoFocus
-            required
-          />
-        </label>
-        <label>
-          Nova senha
-          <input
-            type="password"
-            value={senhaNova}
-            onChange={e => setSenhaNova(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Confirmar nova senha
-          <input
-            type="password"
-            value={confirmar}
-            onChange={e => setConfirmar(e.target.value)}
-            required
-          />
-        </label>
-
-        <button type="submit" disabled={salvando}>
-          {salvando ? "Salvando…" : "Salvar"}
-        </button>
+    <div className="pg pg-estreita">
+      <div className="pg-topo">
+        <div>
+          <h2 className="pg-titulo">Alterar senha</h2>
+          <p className="pg-subtitulo">Troca a senha do login que está usando agora.</p>
+        </div>
+      </div>
+      <form className="pg-card" onSubmit={handleSubmit}>
+        <div className="pg-campos pg-campos-coluna">
+          <label className="pg-campo">
+            Senha atual
+            <input type="password" value={senhaAtual} onChange={e => setSenhaAtual(e.target.value)} autoComplete="current-password" autoFocus required />
+          </label>
+          <label className="pg-campo">
+            Nova senha
+            <input type="password" value={senhaNova} onChange={e => setSenhaNova(e.target.value)} autoComplete="new-password" required />
+            <span className="pg-dica">Pelo menos {SENHA_MIN} caracteres.</span>
+          </label>
+          <label className="pg-campo">
+            Confirmar nova senha
+            <input type="password" value={confirmar} onChange={e => setConfirmar(e.target.value)} autoComplete="new-password" required />
+          </label>
+        </div>
+        <div className="pg-acoes as-acoes">
+          <button type="submit" className="pg-botao pg-botao-primario" disabled={salvando}>
+            {salvando ? "Salvando…" : "Salvar nova senha"}
+          </button>
+        </div>
       </form>
     </div>
   );
