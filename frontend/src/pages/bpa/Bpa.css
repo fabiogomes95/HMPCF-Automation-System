@@ -1,31 +1,33 @@
-/* Telas do BPA (aba BPA do faturamento). Mesma paleta do Painel/App. */
+/* Telas do BPA (aba BPA do faturamento). As --bp-* agora só apontam para os
+   tokens únicos (tokens.css): mesma cor de destaque (azul-petróleo) do resto do
+   sistema. A tela vem do servidor; a parte do Firebird roda no notebook. */
 .bpa {
-  --bp-fundo: #f1f5f9;
-  --bp-cartao: #ffffff;
-  --bp-borda: #e2e8f0;
-  --bp-grade: #eef2f6;
-  --bp-texto: #0f172a;
-  --bp-texto-2: #475569;
-  --bp-texto-3: #94a3b8;
-  --bp-azul: #2563eb;
-  --bp-azul-h: #1d4ed8;
-  --bp-azul-claro: #eff6ff;
-  --bp-azul-borda: #bfdbfe;
-  --bp-ok: #15803d;
-  --bp-ok-bg: #f0fdf4;
-  --bp-ok-borda: #bbf7d0;
-  --bp-alerta: #b45309;
-  --bp-alerta-bg: #fffbeb;
-  --bp-alerta-borda: #fde68a;
-  --bp-erro: #b91c1c;
-  --bp-erro-bg: #fef2f2;
-  --bp-erro-borda: #fecaca;
+  --bp-fundo: var(--cor-fundo);
+  --bp-cartao: var(--cor-superficie);
+  --bp-borda: var(--cor-borda);
+  --bp-grade: var(--cor-superficie-2);
+  --bp-texto: var(--cor-texto);
+  --bp-texto-2: var(--cor-texto-2);
+  --bp-texto-3: var(--cor-texto-3);   /* antes #94a3b8: não passava no contraste */
+  --bp-azul: var(--cor-marca);
+  --bp-azul-h: var(--cor-marca-forte);
+  --bp-azul-claro: var(--cor-marca-suave);
+  --bp-azul-borda: var(--cor-marca-borda);
+  --bp-ok: var(--cor-ok);
+  --bp-ok-bg: var(--cor-ok-fundo);
+  --bp-ok-borda: var(--cor-ok-borda);
+  --bp-alerta: var(--cor-alerta);
+  --bp-alerta-bg: var(--cor-alerta-fundo);
+  --bp-alerta-borda: var(--cor-alerta-borda);
+  --bp-erro: var(--cor-erro);
+  --bp-erro-bg: var(--cor-erro-fundo);
+  --bp-erro-borda: var(--cor-erro-borda);
 
   min-height: calc(100vh - 40px);
   background: var(--bp-fundo);
   color: var(--bp-texto);
   padding: 22px 28px 40px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--fonte);
   font-variant-numeric: tabular-nums;
 }
 .bpa * { box-sizing: border-box; }
@@ -77,29 +79,32 @@
 /* ── Campos e botões ──────────────────────────────────────────────────── */
 .bp-rot { display: block; font-size: 12.5px; font-weight: 600; color: var(--bp-texto-2); margin: 12px 0 5px; }
 .bp-campo {
-  width: 100%; border: 1px solid var(--bp-borda); border-radius: 8px; padding: 9px 11px;
-  font: inherit; font-size: 14px; color: var(--bp-texto); background: #fff;
+  width: 100%; border: 1px solid var(--cor-borda-forte); border-radius: 8px; padding: 9px 11px;
+  font: inherit; font-size: 14px; color: var(--bp-texto); background: var(--bp-cartao);
 }
-.bp-campo:focus { outline: none; border-color: var(--bp-azul); box-shadow: 0 0 0 3px var(--bp-azul-claro); }
+.bp-campo:focus { outline: none; border-color: var(--bp-azul); box-shadow: var(--foco); }
 .bp-campo:disabled { background: var(--bp-fundo); color: var(--bp-texto-3); }
 .bp-campo.curto { max-width: 170px; }
 .bp-linha { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .bp-linha > div { min-width: 0; }
 
 .bp-btn {
-  border: 0; background: var(--bp-azul); color: #fff; font: inherit; font-size: 14px; font-weight: 600;
+  border: 0; background: var(--bp-azul); color: var(--cor-sobre-marca); font: inherit; font-size: 14px; font-weight: 600;
   padding: 10px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap;
 }
 .bp-btn:hover { background: var(--bp-azul-h); }
 .bp-btn:disabled { opacity: 0.55; cursor: default; }
-.bp-btn.verde { background: var(--bp-ok); }
-.bp-btn.verde:hover { background: #166534; }
-.bp-btn.perigo { background: var(--bp-erro); }
-.bp-btn.contorno { background: #fff; color: var(--bp-azul); border: 1px solid var(--bp-azul-borda); }
+.bp-btn:focus-visible, .bp-btn-sec:focus-visible, .bp-aba:focus-visible { outline: none; box-shadow: var(--foco); }
+/* "verde" era a ação final (gerar arquivo, migrar, aplicar): agora usa a mesma
+   cor de destaque única. Classe mantida para não mexer nas telas. */
+.bp-btn.verde { background: var(--bp-azul); }
+.bp-btn.verde:hover { background: var(--bp-azul-h); }
+.bp-btn.perigo { background: var(--bp-erro); } /* grava direto na produção */
+.bp-btn.contorno { background: var(--bp-cartao); color: var(--bp-azul); border: 1px solid var(--bp-azul-borda); }
 .bp-btn.contorno:hover { background: var(--bp-azul-claro); }
 .bp-btn.largo { width: 100%; margin-top: 14px; }
 .bp-btn-sec {
-  border: 1px solid var(--bp-borda); background: #fff; color: var(--bp-texto); font: inherit;
+  border: 1px solid var(--cor-borda-forte); background: var(--bp-cartao); color: var(--bp-texto); font: inherit;
   font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap;
 }
 .bp-btn-sec:hover { background: var(--bp-fundo); }
@@ -107,10 +112,10 @@
 
 /* ── Avisos e etiquetas ───────────────────────────────────────────────── */
 .bp-aviso { border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 12px; line-height: 1.45; }
-.bp-aviso.ok { background: var(--bp-ok-bg); border: 1px solid var(--bp-ok-borda); color: #14532d; }
-.bp-aviso.alerta { background: var(--bp-alerta-bg); border: 1px solid var(--bp-alerta-borda); color: #78350f; }
-.bp-aviso.erro { background: var(--bp-erro-bg); border: 1px solid var(--bp-erro-borda); color: #7f1d1d; }
-.bp-aviso.info { background: var(--bp-azul-claro); border: 1px solid var(--bp-azul-borda); color: #1e3a8a; }
+.bp-aviso.ok { background: var(--bp-ok-bg); border: 1px solid var(--bp-ok-borda); color: var(--bp-ok); }
+.bp-aviso.alerta { background: var(--bp-alerta-bg); border: 1px solid var(--bp-alerta-borda); color: var(--bp-alerta); }
+.bp-aviso.erro { background: var(--bp-erro-bg); border: 1px solid var(--bp-erro-borda); color: var(--bp-erro); }
+.bp-aviso.info { background: var(--bp-azul-claro); border: 1px solid var(--bp-azul-borda); color: var(--cor-marca-forte); }
 .bp-aviso small { display: block; color: inherit; opacity: 0.8; margin-top: 2px; }
 .bp-tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .bp-tag.ok { background: var(--bp-ok-bg); color: var(--bp-ok); border: 1px solid var(--bp-ok-borda); }
@@ -119,7 +124,7 @@
 .bp-tag.neutro { background: var(--bp-fundo); color: var(--bp-texto-2); border: 1px solid var(--bp-borda); }
 .bp-tecla {
   font-size: 11px; color: var(--bp-texto-2); border: 1px solid var(--bp-borda); border-bottom-width: 2px;
-  border-radius: 4px; padding: 0 5px; background: #fff; white-space: nowrap;
+  border-radius: 4px; padding: 0 5px; background: var(--bp-cartao); white-space: nowrap;
 }
 .bp-vazio { color: var(--bp-texto-2); font-size: 13px; padding: 14px 4px; }
 
@@ -180,7 +185,7 @@
 .bp-barra.erro span { background: var(--bp-erro); }
 .bp-barra-info { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--bp-texto-2); }
 .bp-log {
-  background: #0f172a; color: #cbd5e1; font: 12px ui-monospace, Consolas, monospace; border-radius: 10px;
+  background: var(--cor-estrutura); color: var(--cor-estrutura-texto); font: 12px ui-monospace, Consolas, monospace; border-radius: 10px;
   padding: 10px 12px; line-height: 1.6; margin-top: 10px; max-height: 260px; overflow-y: auto; white-space: pre-wrap;
 }
 

@@ -4,6 +4,7 @@
 // Mesmas telas da aba BPA do sistema (pages/bpa/).
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./tokens.css"; // as cores do BPA (--bp-*) apontam para estes tokens
 import Bpa from "./pages/bpa/Bpa";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
