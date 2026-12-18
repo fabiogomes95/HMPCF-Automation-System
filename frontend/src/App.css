@@ -3,57 +3,100 @@
   align-items: center;
   gap: 4px;
   padding: 6px 16px;
-  background: #1e293b;
-  border-bottom: 2px solid #0f172a;
+  background: var(--cor-estrutura);
+  border-bottom: 1px solid var(--cor-estrutura-forte);
   position: sticky;
   top: 0;
   z-index: 100;
   box-sizing: border-box;
   height: var(--altura-menu); /* tabelas usam essa altura pro cabeçalho fixo */
+  font-family: var(--fonte);
 }
 
 .app-nav-brand {
-  font-weight: 700;
-  font-size: 12px;
-  color: #64748b;
-  letter-spacing: 2px;
+  font-weight: var(--peso-titulo);
+  font-size: var(--texto-sm);
+  color: var(--cor-sobre-marca);
+  letter-spacing: 1.5px;
   margin-right: 16px;
-  font-family: 'Courier New', monospace;
+}
+
+.app-nav-item { display: contents; }
+
+/* Separa as ferramentas da TI (Correção, Auditoria, Usuários) do dia a dia */
+.app-nav-divisor {
+  width: 1px;
+  height: 18px;
+  margin: 0 8px;
+  background: var(--cor-estrutura-texto);
+  opacity: 0.4;
 }
 
 .app-nav-btn {
-  padding: 5px 16px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 5px 14px;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-forte);
   background: transparent;
-  color: #94a3b8;
+  color: var(--cor-estrutura-texto);
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--raio-sm);
   cursor: pointer;
-  letter-spacing: 0.5px;
   font-family: inherit;
+  white-space: nowrap;
 }
 
 .app-nav-btn:hover {
-  background: #334155;
-  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cor-sobre-marca);
 }
+
+.app-nav-btn:focus-visible { outline: none; box-shadow: var(--foco); }
 
 .app-nav-btn.ativo {
-  background: #2563eb;
-  color: #fff;
-  border-color: #1d4ed8;
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
 }
 
-.app-nav-sair {
+.app-nav-usuario {
   margin-left: auto;
 }
+
+.app-nav-menu { position: relative; }
+
+.app-nav-lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 170px;
+  padding: 4px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  box-shadow: var(--sombra-flutuante);
+  display: flex;
+  flex-direction: column;
+}
+
+.app-nav-lista button {
+  text-align: left;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  background: transparent;
+  border: none;
+  border-radius: var(--raio-sm);
+  cursor: pointer;
+}
+
+.app-nav-lista button:hover,
+.app-nav-lista button:focus-visible { background: var(--cor-superficie-2); outline: none; }
 
 .app-rodape {
   padding: 18px 16px 14px;
   text-align: center;
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-3);
 }
 
 @media print {

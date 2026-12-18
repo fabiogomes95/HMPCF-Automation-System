@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Recepcao from "./pages/Recepcao";
 import Historico from "./pages/Historico";
 import PlanilhaAtendimentos from "./pages/PlanilhaAtendimentos";
@@ -20,19 +20,22 @@ import "./App.css";
 
 // Abas do menu e quais papéis enxergam cada uma. O backend também bloqueia
 // o que é só da TI (TIUser) -- esconder aqui é conveniência, não segurança.
+// grupo "ti": ferramentas de administração, no fim do menu depois de um divisor.
+// "senha" não vira aba: fica no menu do nome do usuário (canto direito).
 const TELAS = [
   { id: "recepcao",  rotulo: "Recepção",  papeis: ["recepcao", "ti", "faturamento"] },
   { id: "historico", rotulo: "Histórico", papeis: ["recepcao", "ti", "faturamento"] },
   { id: "planilha",  rotulo: "Planilha",  papeis: ["recepcao", "ti", "faturamento"] },
-  { id: "painel",    rotulo: "Painel",    papeis: ["ti"] },
-  { id: "auditoria", rotulo: "Auditoria", papeis: ["ti"] },
-  { id: "usuarios",  rotulo: "Usuários",  papeis: ["ti"] },
-  { id: "correcao",  rotulo: "Correção",  papeis: ["ti", "faturamento"] },
   // BPA fala com o BPA local do notebook (Firebird/BPA Magnético) -- em PC sem BPA mostra "desligado"
   { id: "bpa",       rotulo: "BPA",       papeis: ["faturamento", "ti"] },
   // Em que dias o paciente veio (sistema + planilhas manuais desde 2021) — achar o boletim impresso
   { id: "entradas",  rotulo: "Entradas",  papeis: ["faturamento", "ti"] },
-  { id: "senha",     rotulo: "Senha",     papeis: ["ti"] },
+  { id: "painel",    rotulo: "Painel",    papeis: ["ti"] },
+  // Correção: só a TI (exclui atendimento, lança manual, remove repetidos)
+  { id: "correcao",  rotulo: "Correção",  papeis: ["ti"], grupo: "ti" },
+  { id: "auditoria", rotulo: "Auditoria", papeis: ["ti"], grupo: "ti" },
+  { id: "usuarios",  rotulo: "Usuários",  papeis: ["ti"], grupo: "ti" },
+  { id: "senha",     rotulo: "Trocar senha", papeis: ["ti"], noMenuDoUsuario: true },
 ];
 
 // Abas que vêm primeiro no menu de cada papel (a 1ª é a que abre ao entrar) --
@@ -149,23 +152,33 @@ export default function App() {
   const telasPermitidas = TELAS.filter((t) => t.papeis.includes(usuario.role))
     .sort((a, b) => ordem(a) - ordem(b));
   const telaAtual = telasPermitidas.some((t) => t.id === tela) ? tela : telasPermitidas[0]?.id;
+  const abas = telasPermitidas.filter((t) => !t.noMenuDoUsuario);
+  const doUsuario = telasPermitidas.filter((t) => t.noMenuDoUsuario);
+  const abrirTela = (id) => (id === "recepcao" ? navRecepcao() : setTela(id));
 
   return (
     <>
       <nav className="app-nav no-print">
         <span className="app-nav-brand">HMPCF</span>
-        {telasPermitidas.map((t) => (
-          <button
-            key={t.id}
-            className={`app-nav-btn${telaAtual === t.id ? " ativo" : ""}`}
-            onClick={t.id === "recepcao" ? navRecepcao : () => setTela(t.id)}
-          >
-            {t.rotulo}
-          </button>
+        {abas.map((t, i) => (
+          <span key={t.id} className="app-nav-item">
+            {t.grupo === "ti" && abas[i - 1]?.grupo !== "ti" && <span className="app-nav-divisor" aria-hidden="true" />}
+            <button
+              className={`app-nav-btn${telaAtual === t.id ? " ativo" : ""}`}
+              aria-current={telaAtual === t.id ? "page" : undefined}
+              onClick={() => abrirTela(t.id)}
+            >
+              {t.rotulo}
+            </button>
+          </span>
         ))}
-        <button className="app-nav-btn app-nav-sair" onClick={handleSair}>
-          Sair ({usuario.username})
-        </button>
+        <MenuUsuario
+          nome={usuario.username}
+          itens={doUsuario}
+          ativo={telaAtual}
+          onAbrir={abrirTela}
+          onSair={handleSair}
+        />
       </nav>
 
       {telaAtual === "recepcao" && (
@@ -195,5 +208,51 @@ export default function App() {
       <ConfirmacaoHost />
       <AvisosHost />
     </>
+  );
+}
+
+// Nome do usuário no canto direito: abre Trocar senha (quando o papel pode) e Sair.
+function MenuUsuario({ nome, itens, ativo, onAbrir, onSair }) {
+  const [aberto, setAberto] = useState(false);
+  const caixaRef = useRef(null);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e) => { if (!caixaRef.current?.contains(e.target)) setAberto(false); };
+    const esc = (e) => { if (e.key === "Escape") setAberto(false); };
+    document.addEventListener("mousedown", fora);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", fora); document.removeEventListener("keydown", esc); };
+  }, [aberto]);
+
+  // Sem itens extras (recepção, faturamento): só o botão Sair, como sempre foi.
+  if (!itens.length) {
+    return (
+      <button className="app-nav-btn app-nav-usuario" onClick={onSair}>
+        Sair ({nome})
+      </button>
+    );
+  }
+  const escolher = (fn) => { setAberto(false); fn(); };
+  return (
+    <div className="app-nav-usuario app-nav-menu" ref={caixaRef}>
+      <button
+        className={`app-nav-btn${itens.some((t) => t.id === ativo) ? " ativo" : ""}`}
+        aria-haspopup="menu"
+        aria-expanded={aberto}
+        onClick={() => setAberto((v) => !v)}
+      >
+        {nome} ▾
+      </button>
+      {aberto && (
+        <div className="app-nav-lista" role="menu">
+          {itens.map((t) => (
+            <button key={t.id} role="menuitem" onClick={() => escolher(() => onAbrir(t.id))}>
+              {t.rotulo}
+            </button>
+          ))}
+          <button role="menuitem" onClick={() => escolher(onSair)}>Sair</button>
+        </div>
+      )}
+    </div>
   );
 }
