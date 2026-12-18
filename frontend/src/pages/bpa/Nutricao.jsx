@@ -190,8 +190,8 @@ export default function Nutricao() {
           {erro && <div className="bp-aviso erro">{erro}</div>}
 
           {lido && !lendo && (
-            <div className="bp-kpis estreito">
-              <div className="bp-kpi"><strong>{fmtNum(c.ok + c.corrigido + c.sem_doc + c.nao_achado)}</strong><span>Pacientes</span></div>
+            <div className="bp-kpis estreito dois">
+              <div className="bp-kpi inteiro"><strong>{fmtNum(c.ok + c.corrigido + c.sem_doc + c.nao_achado)}</strong><span>Pacientes</span></div>
               <div className="bp-kpi"><strong className="ok">{fmtNum(c.ok)}</strong><span>CPF ok</span></div>
               <div className="bp-kpi"><strong className="alerta">{fmtNum(c.corrigido)}</strong><span>Corrigidos</span></div>
               <div className="bp-kpi"><strong>{fmtNum(c.sem_doc)}</strong><span>Sem doc.</span></div>
@@ -224,7 +224,9 @@ export default function Nutricao() {
             )}
             {naoAchados.length > 0 && (
               <div className="bp-aviso erro">
-                {fmtNum(naoAchados.length)} paciente(s) não achados no BPA Magnético ficam de fora.
+                {naoAchados.length === 1
+                  ? "1 paciente não achado no BPA Magnético fica de fora."
+                  : `${fmtNum(naoAchados.length)} pacientes não achados no BPA Magnético ficam de fora.`}{" "}
                 Migre esses pacientes (aba Migração) e escolha a planilha de novo.
               </div>
             )}
@@ -259,7 +261,8 @@ export default function Nutricao() {
       </div>
 
       <section className="bp-cartao">
-        <h2>3. Dias de {mesAba || "…"}</h2>
+        {/* numeração segue os cartões visíveis: o "2." só aparece com a planilha lida */}
+        <h2>{lido && !lendo ? "3." : "2."} {mesAba ? `Dias de ${mesAba}` : "Dias do mês"}</h2>
         <p className="bp-desc">
           Clique na nutricionista para trocar ou juntar outra no dia. Clique no dia para ver os pacientes.
         </p>

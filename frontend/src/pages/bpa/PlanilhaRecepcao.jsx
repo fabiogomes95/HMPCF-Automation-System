@@ -62,7 +62,7 @@ export default function PlanilhaRecepcao() {
     <section className="bp-cartao" style={{ marginTop: 16 }}>
       <h2>Planilha da recepção → sistema</h2>
       <p className="bp-desc">
-        Para quando o sistema ficou fora e a recepção anotou só na planilha. Escolha o .xlsx das meninas: o
+        Para quando o sistema ficou fora e a recepção anotou só na planilha. Escolha o .xlsx da recepção: o
         servidor compara com o sistema e mostra quem está na planilha e não foi lançado. Nada é gravado até
         clicar em <b>Lançar</b>. Paciente que já existe ganha só a entrada; paciente novo é cadastrado com os
         dados da planilha. Linha só com o nome não entra; paciente novo sem nascimento ou sexo fica pendente

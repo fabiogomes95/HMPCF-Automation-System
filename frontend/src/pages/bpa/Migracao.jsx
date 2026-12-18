@@ -147,7 +147,7 @@ export default function Migracao({ migracaoAuto, aoTerminar }) {
 
   return (
     <>
-    <div className="bp-grade bp-grade-meio">
+    <div className="bp-grade bp-grade-meio bp-grade-igual">
       <div className="bp-coluna">
         <CartaoAutomatica m={migracaoAuto} />
 

@@ -75,6 +75,8 @@
 .bp-grade { display: grid; gap: 16px; align-items: start; }
 .bp-grade-lado { grid-template-columns: 340px minmax(0, 1fr); }
 .bp-grade-meio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* cartão da direita acompanha a altura da coluna da esquerda (sem buraco embaixo) */
+.bp-grade-igual { align-items: stretch; }
 .bp-coluna { display: grid; gap: 16px; }
 .bp-cartao { background: var(--bp-cartao); border: 1px solid var(--bp-borda); border-radius: 14px; padding: 18px 20px; min-width: 0; }
 .bp-cartao h2 { margin: 0 0 3px; font-size: 15px; }
@@ -183,6 +185,9 @@
 .bp-kpis.estreito { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bp-kpis.estreito .bp-kpi { padding: 10px; }
 .bp-kpis.estreito .bp-kpi strong { font-size: 20px; }
+/* total na linha de cima, os 4 detalhes em 2×2 (Nutrição) */
+.bp-kpis.dois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bp-kpi.inteiro { grid-column: 1 / -1; }
 
 /* ── Progresso / registro ─────────────────────────────────────────────── */
 .bp-barra { height: 8px; background: var(--bp-grade); border-radius: 4px; overflow: hidden; margin: 14px 0 6px; }

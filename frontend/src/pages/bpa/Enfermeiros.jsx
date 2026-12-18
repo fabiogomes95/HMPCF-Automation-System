@@ -140,7 +140,9 @@ export default function Enfermeiros({ profissionais }) {
           </div>
         )}
         <button className="bp-btn largo" onClick={dividir} disabled={dividindo || !cpfsMedicos || !nMarcados}>
-          {dividindo ? "Dividindo…" : `Dividir os ${fmtNum(cpfsMedicos)} CPFs entre ${nMarcados} enfermeiro(s)`}
+          {dividindo ? "Dividindo…"
+            : cpfsMedicos && nMarcados ? `Dividir os ${fmtNum(cpfsMedicos)} CPFs entre ${nMarcados} enfermeiro(s)`
+            : "Dividir CPFs"}
         </button>
         {erro && <div className="bp-aviso erro">{erro}</div>}
       </section>
