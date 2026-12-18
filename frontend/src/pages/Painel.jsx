@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { buscarPainel, mensagemErro } from "../services/api";
 import "./Painel.css";
+import { formatNumero } from "../utils";
 
 // Painel gerencial (só TI) -- substitui o antigo dashboard Streamlit. Só números
 // agregados; nenhum dado pessoal vem do backend (ver painel_service.py).
@@ -16,7 +17,7 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const ATUALIZA_MS = 60000;
 
-const fmt = (n) => (n ?? 0).toLocaleString("pt-BR");
+const fmt = formatNumero;
 const pct = (parte, total) => (total ? Math.round((parte / total) * 1000) / 10 : 0);
 
 function rotuloSerie(chave, porMes, mesAtual) {

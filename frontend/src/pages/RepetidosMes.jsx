@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { buscarPlanilhaMensal, excluirAtendimentoRepetido, mensagemErro } from "../services/api";
-import { dataLocalISO, isoParaBR } from "../utils";
+import { dataLocalISO, isoParaBR, parseDateFromDB, formatDataHora } from "../utils";
 import "./RepetidosMes.css";
 import EstadoVazio from "../components/ui/EstadoVazio";
 import { confirmar } from "../components/ui/Confirmar";
@@ -10,20 +10,7 @@ function mesAtual() {
   return dataLocalISO().slice(0, 7);
 }
 
-function formatarDtnasc(dtnasc) {
-  if (!dtnasc || dtnasc.length !== 8) return "—";
-  return `${dtnasc.slice(6, 8)}/${dtnasc.slice(4, 6)}/${dtnasc.slice(0, 4)}`;
-}
-
-function formatarDataHora(iso) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return (
-    d.toLocaleDateString("pt-BR") +
-    " " +
-    d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-  );
-}
+const formatarDtnasc = (dtnasc) => parseDateFromDB(dtnasc) || "—";
 
 export default function RepetidosMes() {
   const [mes, setMes]               = useState(mesAtual);
@@ -120,8 +107,8 @@ export default function RepetidosMes() {
                   <tr key={r.atendimento_id}>
                     <td className="pg-forte">{r.nome || "—"}</td>
                     <td>{formatarDtnasc(r.dtnasc)}</td>
-                    <td>{formatarDataHora(r.data_atendimento)} <span className="pg-mudo">· reg. {r.registro ?? "—"}</span></td>
-                    <td>{formatarDataHora(r.fica.data_atendimento)} <span className="pg-mudo">· reg. {r.fica.registro ?? "—"}</span></td>
+                    <td>{formatDataHora(r.data_atendimento)} <span className="pg-mudo">· reg. {r.registro ?? "—"}</span></td>
+                    <td>{formatDataHora(r.fica.data_atendimento)} <span className="pg-mudo">· reg. {r.fica.registro ?? "—"}</span></td>
                     <td className="rep-num">{Math.round((new Date(r.fica.data_atendimento) - new Date(r.data_atendimento)) / 60000)} min</td>
                     <td className="pg-mudo rep-plantao">{r.turno} {isoParaBR(r.dia_referencia)}</td>
                     <td>

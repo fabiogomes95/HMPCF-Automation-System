@@ -155,6 +155,23 @@ export function isoParaBR(iso) {
   return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 }
 
+// Data e hora de um instante (ISO com fuso, vindo da API) no horário local:
+// "18/12/2026 13:52". Vazio vira "—".
+export function formatDataHora(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return `${d.toLocaleDateString("pt-BR")} ${horaDe(iso)}`;
+}
+
+// Só a hora local "HH:MM" de um instante ISO.
+export function horaDe(iso) {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+// 1234 → "1.234"
+export const formatNumero = (n) => (n ?? 0).toLocaleString("pt-BR");
+
 export function dataOperacional(dataStr, hora) {
   if (!dataStr || !hora) return dataStr || "";
   const turno = calcularTurno(hora);

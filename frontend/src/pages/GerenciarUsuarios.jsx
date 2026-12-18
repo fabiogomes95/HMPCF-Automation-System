@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { listarUsuarios, criarUsuario, resetarSenhaUsuario, toggleAtivoUsuario, mensagemErro } from "../services/api";
-import { SENHA_MIN } from "../utils";
+import { SENHA_MIN, formatDataHora } from "../utils";
 import "./GerenciarUsuarios.css";
 import EstadoVazio from "../components/ui/EstadoVazio";
 import { avisar } from "../components/ui/Avisos";
@@ -9,12 +9,6 @@ import { confirmar } from "../components/ui/Confirmar";
 const ROLES = ["recepcao", "faturamento", "ti", "diretoria"];
 // Nome que aparece na tela; o valor gravado continua o de ROLES.
 const ROTULO_PERFIL = { recepcao: "Recepção", faturamento: "Faturamento", ti: "TI", diretoria: "Diretoria" };
-
-function formatDataHora(iso) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-}
 
 export default function GerenciarUsuarios() {
   const [usuarios, setUsuarios] = useState([]);

@@ -9,7 +9,7 @@ import {
   excluirAtendimento,
   mensagemErro,
 } from "../services/api";
-import { dataLocalISO, horaLocal, isoParaBR, formatCPF, formatCNS } from "../utils";
+import { dataLocalISO, horaLocal, isoParaBR, formatCPF, formatCNS, formatDataHora } from "../utils";
 import EstadoVazio from "../components/ui/EstadoVazio";
 import { procedencias } from "../components/boletim/ProcedenciaSelector";
 import "./Correcao.css";
@@ -47,12 +47,6 @@ function PainelNovoPacienteA4({ atd, setAtd, onAbrir, texto }) {
       <button type="button" className="pg-botao pg-botao-primario" onClick={onAbrir}>{texto} →</button>
     </div>
   );
-}
-
-function formatarDataHora(iso) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
 const VAZIO_ATD = () => ({ data: hoje(), hora: hojeHora(), registro: "", procedencia: "NORMAL" });
@@ -243,7 +237,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
 
   async function handleExcluirAtendimento(at) {
     if (!(await confirmar({
-      mensagem: `Excluir o atendimento de ${formatarDataHora(at.data_atendimento)}? Esta ação não pode ser desfeita.`,
+      mensagem: `Excluir o atendimento de ${formatDataHora(at.data_atendimento)}? Esta ação não pode ser desfeita.`,
       botao: "Excluir", perigo: true,
     }))) return;
     try {
@@ -432,7 +426,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
                         </>
                       ) : (
                         <>
-                          <td>{formatarDataHora(at.data_atendimento)}</td>
+                          <td>{formatDataHora(at.data_atendimento)}</td>
                           <td>{at.registro ?? <span className="pg-mudo">—</span>}</td>
                           <td>
                             {/* Destaque por exceção: NORMAL fica sem selo */}
@@ -444,7 +438,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
                             <span className="pg-acoes cor-acoes">
                               <button className="pg-botao pg-botao-pequeno" onClick={() => iniciarEdicao(at)}>Editar</button>
                               {podeExcluir && (
-                                <button className="cor-excluir" onClick={() => handleExcluirAtendimento(at)} aria-label={`Excluir atendimento de ${formatarDataHora(at.data_atendimento)}`}>Excluir</button>
+                                <button className="cor-excluir" onClick={() => handleExcluirAtendimento(at)} aria-label={`Excluir atendimento de ${formatDataHora(at.data_atendimento)}`}>Excluir</button>
                               )}
                             </span>
                           </td>

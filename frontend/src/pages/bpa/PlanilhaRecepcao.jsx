@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { conferirPlanilhaRecepcao, mensagemErro } from "../../services/api";
 import { fmtNum } from "../../services/bpaLocal";
+import { isoParaBR } from "../../utils";
 
 // Aba BPA › Migração › "Planilha da recepção": quando o sistema fica fora e a
 // recepção anota só na planilha, aqui se escolhe o .xlsx das meninas, o
@@ -15,11 +16,7 @@ const SITUACAO = {
   ignorada: { tag: "neutro", texto: "não entra" },
 };
 
-function dataBR(iso) {
-  if (!iso) return "—";
-  const [a, m, d] = iso.split("-");
-  return `${d}/${m}/${a}`;
-}
+const dataBR = (iso) => isoParaBR(iso) || "—";
 
 export default function PlanilhaRecepcao() {
   const [arquivo, setArquivo] = useState(null);

@@ -2,19 +2,13 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import "./Auditoria.css";
 import EstadoVazio from "../components/ui/EstadoVazio";
+import { formatDataHora } from "../utils";
 
 const LABEL_ACAO = {
   criar: "Criou", atualizar: "Editou", remover: "Removeu",
   consultar: "Consultou", buscar_doc: "Buscou por CPF/SUS",
 };
 const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário" };
-
-function formatDataHora(iso) {
-  const d = new Date(iso);
-  const data = d.toLocaleDateString("pt-BR");
-  const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  return `${data} ${hora}`;
-}
 
 export default function Auditoria() {
   const [logs, setLogs]       = useState([]);
