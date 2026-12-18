@@ -81,6 +81,15 @@ def _aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
 
 
+def ttl_sessao_horas(usuario: Usuario, lembrar: bool) -> int:
+    """Validade da sessão nova. A diretoria usa o celular (pode ser perdido),
+    então nunca passa de SESSION_TTL_DIRETORIA_HORAS, mesmo com "lembrar"."""
+    ttl = settings.SESSION_TTL_LEMBRAR_HORAS if lembrar else settings.SESSION_TTL_HOURS
+    if usuario.role == "diretoria":
+        ttl = min(ttl, settings.SESSION_TTL_DIRETORIA_HORAS)
+    return ttl
+
+
 class AuthService:
     """
     Login por sessão em cookie httpOnly. O cookie guarda um token opaco
@@ -122,7 +131,7 @@ class AuthService:
         usuario.last_login_at = agora
         await self._sessoes.delete_expiradas()
 
-        ttl_horas = settings.SESSION_TTL_LEMBRAR_HORAS if lembrar else settings.SESSION_TTL_HOURS
+        ttl_horas = ttl_sessao_horas(usuario, lembrar)
         token = secrets.token_urlsafe(32)
         sessao = Sessao(
             usuario_id=usuario.id,

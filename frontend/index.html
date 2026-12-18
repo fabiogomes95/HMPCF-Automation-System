@@ -7,8 +7,12 @@
     <!-- "Adicionar à tela inicial" no celular da diretoria -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="HMPCF" />
-    <link rel="apple-touch-icon" href="/img/brasao-extremoz.png" />
+    <!-- barra de status do iPhone por cima do topo azul (o topo já desconta a safe-area) -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- 180x180 com fundo branco: o iOS pinta de preto o fundo transparente -->
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="/img/brasao-extremoz.png" />
     <title>HMPCF — Recepção</title>
   </head>

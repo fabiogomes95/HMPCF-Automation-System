@@ -17,3 +17,5 @@ httpx>=0.27.0
 # Mínimos por falha de segurança conhecida (pip-audit, 12/11/2026) -- vêm por dependência
 anyio>=4.14.2
 certifi>=2026.10.18
+# Notificações no celular da diretoria (Web Push) -- ver app/services/push_service.py
+pywebpush>=2.0.0

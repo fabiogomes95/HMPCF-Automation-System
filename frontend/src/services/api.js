@@ -168,6 +168,11 @@ export function reimportarPlanilhas() { return api.post("/entradas/planilhas/imp
 // Telas da diretoria (celular) -- só consulta; a busca de paciente vai pra auditoria
 export function painelDiretoria(periodo) { return api.get("/diretoria/painel", { params: { periodo } }); }
 export function pacientesDiretoria(q) { return api.get("/diretoria/pacientes", { params: { q } }); }
+// Notificações no celular da diretoria (Web Push) -- ver services/push.js
+export function pushChave() { return api.get("/diretoria/push/chave"); }
+export function pushInscrever(sub) { return api.post("/diretoria/push/inscricao", sub); }
+export function pushCancelar(endpoint) { return api.post("/diretoria/push/cancelar", { endpoint }); }
+export function pushTeste() { return api.post("/diretoria/push/teste"); }
 
 // ── Alterar própria senha ─────────────────────────────────────────────────────
 // Aba BPA › Migração: confere a planilha da recepção (arquivo .xlsx cru no

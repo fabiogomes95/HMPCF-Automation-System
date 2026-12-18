@@ -22,6 +22,7 @@ from app.core.exceptions import (
     ValidationError,
 )
 from app.database.session import AsyncSessionLocal, engine
+from app.services import push_service
 from app.services.auditoria_service import AuditoriaService
 
 DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
@@ -45,11 +46,29 @@ async def _limpar_consultas_antigas() -> None:
         await asyncio.sleep(24 * 60 * 60)
 
 
+async def _alerta_movimento() -> None:
+    """Avisa no celular da diretoria quando o dia passa do normal (ver
+    push_service.checar_movimento). Sem chaves VAPID no .env, só dorme."""
+    while True:
+        await asyncio.sleep(15 * 60)
+        if not push_service.ativo():
+            continue
+        try:
+            async with AsyncSessionLocal() as session:
+                if await push_service.checar_movimento(session):
+                    log.info("Push: alerta de movimento enviado")
+                await session.commit()
+        except Exception:
+            log.exception("Push: falha ao checar o movimento (tenta de novo em 15 min)")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     limpeza = asyncio.create_task(_limpar_consultas_antigas())
+    alerta = asyncio.create_task(_alerta_movimento())
     yield
     limpeza.cancel()
+    alerta.cancel()
     await engine.dispose()
 
 
