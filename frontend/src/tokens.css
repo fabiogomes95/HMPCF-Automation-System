@@ -1,0 +1,89 @@
+/*
+ * Tokens do HMPCF: cores, tipografia e medidas num lugar só.
+ *
+ * Regra 60/30/10:
+ *   60% dominante  -> --cor-fundo e --cor-superficie (fundo das telas e cards)
+ *   30% estrutura  -> --cor-estrutura*, --cor-borda, --cor-texto-2 (menu,
+ *                     cabeçalhos de tabela, bordas, títulos secundários)
+ *   10% destaque   -> --cor-marca (azul-petróleo, decidido em 18/12/2026):
+ *                     só o botão principal da tela e o item ativo.
+ * Erro, alerta e sucesso são exceção: aparecem só quando algo pede atenção,
+ * nunca como enfeite de item normal (destaque por exceção).
+ *
+ * As telas passam a usar estes tokens uma por vez (Etapa 6). Os tokens
+ * antigos de cada tela (--bp-, --pn-, --en-, --dr-) somem quando a tela migra.
+ * Tema escuro: quando existir, é só redefinir estas mesmas variáveis num
+ * seletor próprio, sem mexer nas telas.
+ */
+:root {
+  /* 60% -- fundo e superfícies */
+  --cor-fundo: #f1f5f9;
+  --cor-superficie: #ffffff;
+  --cor-superficie-2: #f8fafc;     /* faixa zebrada, área de filtro */
+
+  /* 30% -- estrutura */
+  --cor-estrutura: #1e293b;        /* menu do topo */
+  --cor-estrutura-forte: #0f172a;
+  --cor-estrutura-texto: #cbd5e1;  /* texto sobre a estrutura escura */
+  --cor-borda: #e2e8f0;
+  --cor-borda-forte: #cbd5e1;      /* campo de formulário */
+  --cor-texto: #0f172a;
+  --cor-texto-2: #475569;          /* rótulo, texto auxiliar (7,6:1 no branco) */
+  --cor-texto-3: #64748b;          /* placeholder, legenda: 4,8:1 no branco, mas
+                                      4,3:1 no --cor-fundo -- usar só sobre
+                                      superfície branca. O #94a3b8 antigo dava 2,6:1. */
+
+  /* 10% -- marca / destaque */
+  --cor-marca: #0b5e7e;            /* azul-petróleo (7,2:1 no branco) */
+  --cor-marca-forte: #084a64;      /* hover / pressionado */
+  --cor-marca-suave: #e3f0f5;      /* fundo de item ativo, seleção */
+  --cor-marca-borda: #b6d4e0;
+  --cor-sobre-marca: #ffffff;
+
+  /* Exceções */
+  --cor-erro: #b91c1c;
+  --cor-erro-fundo: #fef2f2;
+  --cor-erro-borda: #fecaca;
+  --cor-alerta: #b45309;
+  --cor-alerta-fundo: #fffbeb;
+  --cor-alerta-borda: #fde68a;
+  --cor-ok: #15803d;
+  --cor-ok-fundo: #f0fdf4;
+  --cor-ok-borda: #bbf7d0;
+
+  /* Gráficos: série única na marca; a 2ª cor só nas divisões em duas partes */
+  --cor-serie: var(--cor-marca);
+  --cor-serie-b: #c2410c;
+  --cor-neutro: #94a3b8;           /* "não informado" (sempre com rótulo ao lado) */
+
+  /* Tipografia */
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --texto-xs: 12px;
+  --texto-sm: 13px;
+  --texto-md: 14px;
+  --texto-lg: 16px;
+  --texto-xl: 20px;
+  --texto-2xl: 24px;
+  --texto-3xl: 32px;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --peso-titulo: 700;
+
+  /* Medidas */
+  --raio-sm: 4px;                  /* selo, campo pequeno */
+  --raio-md: 8px;                  /* botão, campo */
+  --raio-lg: 12px;                 /* card */
+  --raio-total: 999px;             /* pílula */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 24px;
+  --esp-6: 32px;
+  --sombra-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sombra-flutuante: 0 8px 24px rgba(15, 23, 42, 0.16);  /* modal, aviso */
+  --foco: 0 0 0 3px rgba(11, 94, 126, 0.35);              /* anel de foco do teclado */
+  --largura-max: 1280px;
+}
