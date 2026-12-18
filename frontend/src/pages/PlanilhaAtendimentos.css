@@ -113,6 +113,8 @@
   line-height: 1;
   cursor: pointer;
 }
+/* ainda não copiado: realce discreto pra achar de cara */
+.copiar-fixo .btn-copiar-linha { border-color: var(--cor-marca-borda); color: var(--cor-marca); }
 .btn-copiar-linha:hover { border-color: var(--cor-marca); color: var(--cor-marca); background: var(--cor-marca-suave); }
 .btn-excluir-duplicata { color: var(--cor-erro); border-color: var(--cor-erro-borda); }
 .btn-excluir-duplicata:hover { background: var(--cor-erro-fundo); }
@@ -183,9 +185,10 @@
 /* Menos ruído: ferramentas da linha e sublinhado só na linha apontada
    (ou com foco pelo teclado). O ✕ do repetido fica sempre visível: é exceção. */
 @media (hover: hover) {
-  .planilha-tabela tbody tr:not(:hover):not(:focus-within) .btn-copiar-linha,
-  .planilha-tabela tbody tr:not(:hover):not(:focus-within) .cel-mover button { opacity: 0; }
-  .planilha-tabela tbody tr:not(:hover):not(:focus-within) .registro-editavel { text-decoration-color: transparent; }
+  /* .copiar-fixo: último gravado e novos ainda não copiados (ver PlanilhaAtendimentos.jsx) */
+  .planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)):not(.copiar-fixo) .btn-copiar-linha,
+  .planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)) .cel-mover button { opacity: 0; }
+  .planilha-tabela tbody tr:not(:hover):not(:has(:focus-visible)) .registro-editavel { text-decoration-color: transparent; }
 }
 
 @media (max-width: 900px) {

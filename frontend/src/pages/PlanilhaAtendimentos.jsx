@@ -156,6 +156,15 @@ function agruparPorPlantao(items) {
 // linhas). Vendo o mês todo, cada refresh baixa ~6 mil linhas, então fica
 // no intervalo lento.
 const REFRESH_PLANTAO_MS = 4000;
+// Botão ⧉ fica à vista (sem precisar apontar) no último atendimento gravado e
+// nos que chegaram há menos de 5 min e ainda não foram copiados -- quem passa
+// pro Excel vê de cara o que falta copiar. "Já copiado" fica guardado neste PC.
+const COPIAR_FIXO_MS = 5 * 60 * 1000;
+const CHAVE_COPIADOS = "planilha-copiados";
+function lerCopiados() {
+  try { return new Set(JSON.parse(localStorage.getItem(CHAVE_COPIADOS) || "[]")); }
+  catch { return new Set(); }
+}
 const REFRESH_MES_MS = 30000;
 
 function porHorario(a, b) {
@@ -232,6 +241,11 @@ export default function PlanilhaAtendimentos() {
   const [editHoraId, setEditHoraId]   = useState(null);
   const [editHoraVal, setEditHoraVal] = useState("");
   const primeiraCargaRef = useRef(true);
+  const [copiados, setCopiados] = useState(lerCopiados);
+  // Quando cada atendimento apareceu nesta tela (0 = já estava lá ao abrir).
+  const vistoEmRef = useRef(new Map());
+  const baseVistaRef = useRef(false);
+  const [, setRelogio] = useState(0); // redesenha pra os 5 min expirarem
   const manterDiaRef = useRef(false);
   // Sobe a cada gravação: resposta de busca que saiu antes dela é descartada
   // (senão o refresh traria de volta a ordem antiga por alguns segundos).
@@ -385,9 +399,45 @@ export default function PlanilhaAtendimentos() {
   }, [gruposOrdenados, termoPaciente]);
   const totalVisivel = grupos.reduce((soma, g) => soma + g.items.length, 0);
 
+  useEffect(() => { baseVistaRef.current = false; }, [mes]);
+  useEffect(() => {
+    if (!items.length) return;
+    const agora = Date.now();
+    const base = !baseVistaRef.current;
+    for (const it of items) {
+      if (!vistoEmRef.current.has(it.atendimento_id)) vistoEmRef.current.set(it.atendimento_id, base ? 0 : agora);
+    }
+    baseVistaRef.current = true;
+  }, [items]);
+  useEffect(() => {
+    const id = setInterval(() => setRelogio((n) => n + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  const ultimoId = useMemo(
+    () => items.reduce((maior, it) => Math.max(maior, it.atendimento_id), 0),
+    [items],
+  );
+  function copiarFixo(item) {
+    const id = item.atendimento_id;
+    if (id === ultimoId) return true;
+    if (copiados.has(id)) return false;
+    const agora = Date.now();
+    const visto = vistoEmRef.current.get(id) || 0;
+    const idade = agora - new Date(item.data_atendimento).getTime();
+    return (visto > 0 && agora - visto < COPIAR_FIXO_MS) || (idade >= 0 && idade < COPIAR_FIXO_MS);
+  }
+
   async function handleCopiarLinha(item, linha) {
     const ok = await copiarTexto(linha);
     if (!ok) return;
+    setCopiados((atual) => {
+      const novo = new Set(atual);
+      novo.add(item.atendimento_id);
+      const lista = [...novo].slice(-500); // guarda só os últimos
+      try { localStorage.setItem(CHAVE_COPIADOS, JSON.stringify(lista)); } catch { /* sem espaço: só não lembra */ }
+      return new Set(lista);
+    });
     setCopiadoId(item.atendimento_id);
     setTimeout(() => {
       setCopiadoId(id => (id === item.atendimento_id ? null : id));
@@ -602,7 +652,11 @@ export default function PlanilhaAtendimentos() {
                   ];
                   const linhaCopia = campos.join("\t");
                   return (
-                    <tr key={item.atendimento_id} className={duplicata ? "linha-duplicata" : ""}>
+                    <tr
+                      key={item.atendimento_id}
+                      data-atendimento={item.atendimento_id}
+                      className={[duplicata && "linha-duplicata", !duplicata && copiarFixo(item) && "copiar-fixo"].filter(Boolean).join(" ")}
+                    >
                       <td className="cel-copiar no-print">
                         {duplicata ? (
                           <button
