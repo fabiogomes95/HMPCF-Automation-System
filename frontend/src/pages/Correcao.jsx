@@ -9,7 +9,8 @@ import {
   excluirAtendimento,
   mensagemErro,
 } from "../services/api";
-import { dataLocalISO, horaLocal, isoParaBR } from "../utils";
+import { dataLocalISO, horaLocal, isoParaBR, formatCPF, formatCNS } from "../utils";
+import EstadoVazio from "../components/ui/EstadoVazio";
 import { procedencias } from "../components/boletim/ProcedenciaSelector";
 import "./Correcao.css";
 import { confirmar } from "../components/ui/Confirmar";
@@ -18,6 +19,8 @@ import CampoNumero from "../components/ui/CampoNumero";
 
 function hoje() { return dataLocalISO(); }
 function hojeHora() { return horaLocal(); }
+
+const ROTULO_PROCEDENCIA = Object.fromEntries(procedencias.map(p => [p.v, p.label]));
 
 function SelectProcedencia({ value, onChange }) {
   return (
@@ -32,16 +35,16 @@ function SelectProcedencia({ value, onChange }) {
 // Data/hora do atendimento + botão que abre a tela A4 (cadastro completo).
 function PainelNovoPacienteA4({ atd, setAtd, onAbrir, texto }) {
   return (
-    <div className="cor-form-novo">
-      <label>
+    <div className="pg-campos cor-linha-form">
+      <label className="pg-campo">
         Data do atendimento
         <input type="date" value={atd.data} onChange={e => setAtd(p => ({ ...p, data: e.target.value }))} required />
       </label>
-      <label>
+      <label className="pg-campo">
         Hora
         <input type="time" value={atd.hora} onChange={e => setAtd(p => ({ ...p, hora: e.target.value }))} required />
       </label>
-      <button type="button" onClick={onAbrir}>{texto} →</button>
+      <button type="button" className="pg-botao pg-botao-primario" onClick={onAbrir}>{texto} →</button>
     </div>
   );
 }
@@ -268,180 +271,192 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
 
   const nomePaciente = paciente?.nome_pcnte || paciente?.nome || "";
 
+  const docFormatado = (p) => [
+    p.num_cpf ? `CPF ${formatCPF(p.num_cpf)}` : null,
+    p.cns ? `SUS ${formatCNS(p.cns)}` : null,
+  ].filter(Boolean).join(" · ") || "Sem CPF e sem cartão do SUS";
+
   return (
-    <div className="cor">
-      <h2>Correção de Atendimentos</h2>
-
-
-      {/* ── Seletor de modo ── */}
-      <div className="cor-modo">
-        <button
-          className={modoBusca === "doc" ? "ativo" : ""}
-          onClick={() => trocarModo("doc")}
-        >CPF / CNS</button>
-        <button
-          className={modoBusca === "nome" ? "ativo" : ""}
-          onClick={() => trocarModo("nome")}
-        >Nome</button>
+    <div className="pg">
+      <div className="pg-topo">
+        <div>
+          <h2 className="pg-titulo">Correção de atendimentos</h2>
+          <p className="pg-subtitulo">Lança atendimento esquecido, corrige data, hora ou registro{podeExcluir ? " e exclui atendimento lançado errado" : ""}.</p>
+        </div>
       </div>
 
-      {/* ── Busca por documento ── */}
-      {modoBusca === "doc" && (
-        <form className="cor-busca" onSubmit={buscarPorDoc}>
-          <input
-            placeholder="CPF (11 dígitos) ou CNS (15 dígitos)"
-            value={docBusca}
-            onChange={e => setDocBusca(e.target.value)}
-            autoFocus
-          />
-          <button type="submit" disabled={buscando}>{buscando ? "Buscando…" : "Buscar"}</button>
-        </form>
-      )}
-
-      {/* ── Busca por nome ── */}
-      {modoBusca === "nome" && (
-        <div className="cor-busca-nome">
-          <input
-            placeholder="Digite o nome (mín. 3 letras)"
-            value={nomeBusca}
-            onChange={handleNomeBuscaChange}
-            autoFocus
-          />
-          {buscandoNome && <span className="cor-loading-nome">Buscando…</span>}
-          {resultadosNome.length > 0 && (
-            <ul className="cor-lista-nome">
-              {resultadosNome.map(p => (
-                <li key={p.id} onClick={() => selecionarDaLista(p)}>
-                  <strong>{p.nome || p.nome_pcnte}</strong>
-                  <span>{p.num_cpf ? ` CPF: ${p.num_cpf}` : ""}{p.cns ? ` CNS: ${p.cns}` : ""}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {!buscandoNome && !erroBusca && nomeBusca.trim().length >= 3 && resultadosNome.length === 0 && !paciente && (
-            <div className="cor-novo-paciente">
-              <p className="cor-vazio">Nenhum paciente encontrado.</p>
-              <PainelNovoPacienteA4
-                atd={atdA4}
-                setAtd={setAtdA4}
-                onAbrir={() => abrirA4("")}
-                texto="Cadastrar paciente novo na tela A4"
-              />
-            </div>
-          )}
+      <div className="pg-card">
+        {/* Modo de busca: segmentado (um ativo por vez) */}
+        <div className="cor-modo" role="tablist" aria-label="Buscar paciente por">
+          <button role="tab" aria-selected={modoBusca === "doc"} className={modoBusca === "doc" ? "ativo" : ""} onClick={() => trocarModo("doc")}>CPF ou cartão SUS</button>
+          <button role="tab" aria-selected={modoBusca === "nome"} className={modoBusca === "nome" ? "ativo" : ""} onClick={() => trocarModo("nome")}>Nome</button>
         </div>
-      )}
 
-      {erroBusca && <div className="cor-erro">{erroBusca}</div>}
-
-      {/* ── Paciente selecionado ── */}
-      {paciente && (
-        <div className="cor-paciente">
-          <strong>{nomePaciente}</strong>
-          <span className="cor-paciente-doc">
-            CPF: {paciente.num_cpf || "—"} | CNS: {paciente.cns || "—"}
-          </span>
-        </div>
-      )}
-
-      {/* ── Criar atendimento (paciente existente) ── */}
-      {paciente && (
-        <details className="cor-novo-detalhes" open>
-          <summary>Criar novo atendimento</summary>
-          <form className="cor-form-novo" onSubmit={handleCriarAtendimento}>
-            <label>
-              Data
-              <input type="date" value={novoAtd.data} onChange={e => setNovoAtd(p => ({ ...p, data: e.target.value }))} required />
-            </label>
-            <label>
-              Hora
-              <input type="time" value={novoAtd.hora} onChange={e => setNovoAtd(p => ({ ...p, hora: e.target.value }))} required />
-            </label>
-            <label>
-              Nº registro
-              <CampoNumero value={novoAtd.registro} onChange={e => setNovoAtd(p => ({ ...p, registro: e.target.value }))} placeholder="Opcional" />
-            </label>
-            <label>
-              Procedência
-              <SelectProcedencia value={novoAtd.procedencia} onChange={v => setNovoAtd(p => ({ ...p, procedencia: v }))} />
-            </label>
-            <button type="submit" disabled={criando}>{criando ? "Salvando…" : "Criar atendimento"}</button>
+        {modoBusca === "doc" && (
+          <form className="cor-busca" onSubmit={buscarPorDoc}>
+            <input
+              className="pg-input"
+              placeholder="CPF (11 dígitos) ou cartão SUS (15 dígitos)"
+              aria-label="CPF ou cartão SUS"
+              inputMode="numeric"
+              value={docBusca}
+              onChange={e => setDocBusca(e.target.value)}
+              autoFocus
+            />
+            <button type="submit" className="pg-botao pg-botao-primario" disabled={buscando}>{buscando ? "Buscando…" : "Buscar"}</button>
           </form>
-        </details>
-      )}
+        )}
 
-      {/* ── Novo paciente (não encontrado via CPF/CNS) → tela A4 completa ── */}
-      {naoEncontrado && (
-        <div className="cor-novo-paciente">
-          <div className="cor-nao-encontrado">
-            Paciente não encontrado para <strong>{docBusca}</strong>.
+        {modoBusca === "nome" && (
+          <div className="cor-busca-nome">
+            <input
+              className="pg-input"
+              type="search"
+              placeholder="Nome do paciente (pelo menos 3 letras)"
+              aria-label="Nome do paciente"
+              value={nomeBusca}
+              onChange={handleNomeBuscaChange}
+              autoFocus
+            />
+            {buscandoNome && <p className="pg-dica cor-dica">Buscando…</p>}
+            {resultadosNome.length > 0 && (
+              <ul className="cor-lista-nome">
+                {resultadosNome.map(p => (
+                  <li key={p.id}>
+                    <button type="button" onClick={() => selecionarDaLista(p)}>
+                      <span className="pg-forte">{p.nome || p.nome_pcnte}</span>
+                      <span className="pg-mudo">{docFormatado(p)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <PainelNovoPacienteA4
-            atd={atdA4}
-            setAtd={setAtdA4}
-            onAbrir={() => abrirA4(docBusca)}
-            texto="Cadastrar na tela A4"
-          />
+        )}
+      </div>
+
+      {erroBusca && <div className="pg-mensagem pg-mensagem-erro cor-espaco">{erroBusca}</div>}
+
+      {/* Nome sem resultado: oferece cadastrar (nunca em caso de erro -- evita duplicado) */}
+      {modoBusca === "nome" && !buscandoNome && !erroBusca && nomeBusca.trim().length >= 3 && resultadosNome.length === 0 && !paciente && (
+        <div className="pg-card cor-espaco">
+          <h3 className="pg-card-titulo">Nenhum paciente encontrado com esse nome</h3>
+          <p className="pg-dica cor-dica-bloco">Confira a grafia ou busque pelo CPF. Se for mesmo paciente novo, cadastre na tela completa:</p>
+          <PainelNovoPacienteA4 atd={atdA4} setAtd={setAtdA4} onAbrir={() => abrirA4("")} texto="Cadastrar paciente novo" />
         </div>
       )}
 
-      {/* ── Atendimentos existentes ── */}
-      {paciente && atendimentos.length > 0 && (
-        <div className="cor-atendimentos">
-          <h3>Atendimentos registrados</h3>
-          <table className="cor-tabela">
-            <thead>
-              <tr>
-                <th>Data/Hora</th>
-                <th>Registro</th>
-                <th>Procedência</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {atendimentos.map(at => (
-                <tr key={at.id}>
-                  {editId === at.id ? (
-                    <>
-                      <td className="cel-edit-dt">
-                        <input type="date" value={editData} onChange={e => setEditData(e.target.value)} />
-                        <input type="time" value={editHora} onChange={e => setEditHora(e.target.value)} />
-                      </td>
-                      <td>
-                        <CampoNumero value={editRegistro} onChange={e => setEditRegistro(e.target.value)} style={{ width: "80px" }} />
-                      </td>
-                      <td>—</td>
-                      <td>
-                        <button onClick={() => handleSalvarEdicao(at.id)} disabled={salvandoEdit}>{salvandoEdit ? "…" : "Salvar"}</button>
-                        <button onClick={() => setEditId(null)}>Cancelar</button>
-                      </td>
-                    </>
-                  ) : (
-                    <>
-                      <td>{formatarDataHora(at.data_atendimento)}</td>
-                      <td>{at.registro ?? "—"}</td>
-                      <td>{at.procedencia || "—"}</td>
-                      <td>
-                        <button onClick={() => iniciarEdicao(at)}>Editar</button>
-                        {podeExcluir && (
-                          <button className="btn-excluir" onClick={() => handleExcluirAtendimento(at)}>Excluir</button>
-                        )}
-                      </td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {naoEncontrado && (
+        <div className="pg-card cor-espaco">
+          <h3 className="pg-card-titulo">Nenhum paciente com o documento {docBusca}</h3>
+          <p className="pg-dica cor-dica-bloco">Cadastre na tela completa, com a data e hora do atendimento:</p>
+          <PainelNovoPacienteA4 atd={atdA4} setAtd={setAtdA4} onAbrir={() => abrirA4(docBusca)} texto="Cadastrar paciente novo" />
         </div>
       )}
 
-      {paciente && erroAtendimentos && (
-        <div className="cor-erro">Não foi possível carregar os atendimentos deste paciente. Busque de novo para tentar outra vez.</div>
-      )}
+      {paciente && (
+        <div className="cor-grade cor-espaco">
+          {/* Paciente + novo atendimento */}
+          <div className="pg-card">
+            <p className="cor-rotulo">Paciente</p>
+            <p className="cor-nome">{nomePaciente || "—"}</p>
+            <p className="pg-mudo cor-docs">{docFormatado(paciente)}</p>
 
-      {paciente && !erroAtendimentos && atendimentos.length === 0 && (
-        <p className="cor-vazio">Nenhum atendimento registrado para este paciente.</p>
+            <form className="cor-novo" onSubmit={handleCriarAtendimento}>
+              <h3 className="pg-card-titulo">Lançar atendimento</h3>
+              <div className="pg-campos cor-campos-novo">
+                <label className="pg-campo">
+                  Data
+                  <input type="date" value={novoAtd.data} onChange={e => setNovoAtd(p => ({ ...p, data: e.target.value }))} required />
+                </label>
+                <label className="pg-campo">
+                  Hora
+                  <input type="time" value={novoAtd.hora} onChange={e => setNovoAtd(p => ({ ...p, hora: e.target.value }))} required />
+                </label>
+                <label className="pg-campo">
+                  Nº registro
+                  <CampoNumero value={novoAtd.registro} onChange={e => setNovoAtd(p => ({ ...p, registro: e.target.value }))} placeholder="Opcional" />
+                </label>
+                <label className="pg-campo">
+                  Procedência
+                  <SelectProcedencia value={novoAtd.procedencia} onChange={v => setNovoAtd(p => ({ ...p, procedencia: v }))} />
+                </label>
+              </div>
+              <button type="submit" className="pg-botao pg-botao-primario cor-btn-criar" disabled={criando}>{criando ? "Salvando…" : "Lançar atendimento"}</button>
+            </form>
+          </div>
+
+          {/* Atendimentos registrados */}
+          <div className="pg-tabela-caixa">
+            <div className="cor-tabela-topo">
+              <h3 className="pg-card-titulo">Atendimentos registrados</h3>
+              {!erroAtendimentos && atendimentos.length > 0 && (
+                <span className="pg-mudo">{atendimentos.length}{atendimentos.length === 50 ? "+ (mostrando os 50 mais recentes)" : ""}</span>
+              )}
+            </div>
+            {erroAtendimentos ? (
+              <div className="pg-mensagem pg-mensagem-erro cor-msg-tabela">Não foi possível carregar os atendimentos deste paciente. Busque de novo para tentar outra vez.</div>
+            ) : atendimentos.length === 0 ? (
+              <EstadoVazio titulo="Nenhum atendimento registrado" texto="Use “Lançar atendimento” ao lado para registrar." />
+            ) : (
+              <table className="pg-tabela cor-tabela">
+                <thead>
+                  <tr>
+                    <th>Data e hora</th>
+                    <th>Registro</th>
+                    <th>Procedência</th>
+                    <th aria-label="Ações"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {atendimentos.map(at => (
+                    <tr key={at.id} className={editId === at.id ? "cor-editando" : ""}>
+                      {editId === at.id ? (
+                        <>
+                          <td>
+                            <span className="cor-edit-dt">
+                              <input className="pg-input" type="date" aria-label="Data" value={editData} onChange={e => setEditData(e.target.value)} />
+                              <input className="pg-input" type="time" aria-label="Hora" value={editHora} onChange={e => setEditHora(e.target.value)} />
+                            </span>
+                          </td>
+                          <td>
+                            <CampoNumero className="pg-input cor-edit-reg" aria-label="Nº registro" value={editRegistro} onChange={e => setEditRegistro(e.target.value)} />
+                          </td>
+                          <td className="pg-mudo">{ROTULO_PROCEDENCIA[at.procedencia] || at.procedencia || "—"}</td>
+                          <td>
+                            <span className="pg-acoes cor-acoes">
+                              <button className="pg-botao pg-botao-pequeno pg-botao-primario" onClick={() => handleSalvarEdicao(at.id)} disabled={salvandoEdit}>{salvandoEdit ? "Salvando…" : "Salvar"}</button>
+                              <button className="pg-botao pg-botao-pequeno" onClick={() => setEditId(null)}>Cancelar</button>
+                            </span>
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td>{formatarDataHora(at.data_atendimento)}</td>
+                          <td>{at.registro ?? <span className="pg-mudo">—</span>}</td>
+                          <td>
+                            {/* Destaque por exceção: NORMAL fica sem selo */}
+                            {at.procedencia && at.procedencia !== "NORMAL"
+                              ? <span className="pg-selo">{ROTULO_PROCEDENCIA[at.procedencia] || at.procedencia}</span>
+                              : <span className="pg-mudo">Normal</span>}
+                          </td>
+                          <td>
+                            <span className="pg-acoes cor-acoes">
+                              <button className="pg-botao pg-botao-pequeno" onClick={() => iniciarEdicao(at)}>Editar</button>
+                              {podeExcluir && (
+                                <button className="cor-excluir" onClick={() => handleExcluirAtendimento(at)} aria-label={`Excluir atendimento de ${formatarDataHora(at.data_atendimento)}`}>Excluir</button>
+                              )}
+                            </span>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
       )}
 
       {podeExcluir && <RepetidosMes />}

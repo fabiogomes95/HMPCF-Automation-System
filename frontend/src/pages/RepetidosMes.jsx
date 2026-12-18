@@ -2,6 +2,7 @@ import { useState } from "react";
 import { buscarPlanilhaMensal, excluirAtendimentoRepetido, mensagemErro } from "../services/api";
 import { dataLocalISO, isoParaBR } from "../utils";
 import "./RepetidosMes.css";
+import EstadoVazio from "../components/ui/EstadoVazio";
 import { confirmar } from "../components/ui/Confirmar";
 import { avisar } from "../components/ui/Avisos";
 
@@ -77,67 +78,68 @@ export default function RepetidosMes() {
   }
 
   return (
-    <div className="rep">
-      <h3>Repetidos por mês</h3>
-      <p className="rep-sub">
+    <section className="pg-card rep">
+      <h3 className="pg-card-titulo">Repetidos por mês</h3>
+      <p className="pg-mudo rep-sub">
         Mesmo paciente (CPF, SUS ou nome + nascimento) registrado de novo no mesmo plantão logo em seguida
         ou poucos minutos depois — normalmente correção de endereço/cidade. Fica o registro
         mais novo; a lista mostra o anterior, que pode ser removido. Retornos horas depois não aparecem aqui.
       </p>
 
-      <div className="rep-filtro">
-        <input type="month" value={mes} onChange={e => setMes(e.target.value)} />
-        <button onClick={buscar} disabled={buscando}>{buscando ? "Buscando…" : "Buscar"}</button>
+      <div className="pg-acoes rep-filtro">
+        <input className="pg-input" type="month" aria-label="Mês" value={mes} onChange={e => setMes(e.target.value)} />
+        <button className="pg-botao" onClick={buscar} disabled={buscando}>{buscando ? "Buscando…" : "Buscar repetidos"}</button>
       </div>
 
-
       {pesquisado && repetidos.length === 0 && (
-        <p className="rep-vazio">Nenhum repetido encontrado neste mês.</p>
+        <EstadoVazio titulo="Nenhum repetido neste mês" texto="Os plantões deste mês não têm o mesmo paciente registrado duas vezes em seguida." />
       )}
 
       {repetidos.length > 0 && (
         <>
           <div className="rep-topo">
-            <span className="rep-contador">{repetidos.length} repetido{repetidos.length !== 1 ? "s" : ""} encontrado{repetidos.length !== 1 ? "s" : ""}</span>
-            <button className="rep-btn-todos" onClick={removerTodos}>Remover todos</button>
+            <span className="pg-forte">{repetidos.length} repetido{repetidos.length !== 1 ? "s" : ""} encontrado{repetidos.length !== 1 ? "s" : ""}</span>
+            <button className="pg-botao pg-botao-pequeno pg-botao-perigo" onClick={removerTodos}>Remover todos</button>
           </div>
 
-          <table className="rep-tabela">
-            <thead>
-              <tr>
-                <th>Paciente</th>
-                <th>Nascimento</th>
-                <th>Sai (anterior)</th>
-                <th>Fica (mais novo)</th>
-                <th>Intervalo</th>
-                <th>Plantão</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {repetidos.map(r => (
-                <tr key={r.atendimento_id}>
-                  <td className="rep-nome">{r.nome || "—"}</td>
-                  <td>{formatarDtnasc(r.dtnasc)}</td>
-                  <td>{formatarDataHora(r.data_atendimento)} · reg. {r.registro ?? "—"}</td>
-                  <td>{formatarDataHora(r.fica.data_atendimento)} · reg. {r.fica.registro ?? "—"}</td>
-                  <td>{Math.round((new Date(r.fica.data_atendimento) - new Date(r.data_atendimento)) / 60000)} min</td>
-                  <td className="rep-plantao">{r.turno} {isoParaBR(r.dia_referencia)}</td>
-                  <td>
-                    <button
-                      className="rep-btn-remover"
-                      onClick={() => remover(r.atendimento_id)}
-                      disabled={removendo.has(r.atendimento_id)}
-                    >
-                      {removendo.has(r.atendimento_id) ? "…" : "Remover"}
-                    </button>
-                  </td>
+          <div className="pg-tabela-caixa rep-caixa">
+            <table className="pg-tabela rep-tabela">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Nascimento</th>
+                  <th>Sai (anterior)</th>
+                  <th>Fica (mais novo)</th>
+                  <th className="rep-num">Intervalo</th>
+                  <th>Plantão</th>
+                  <th aria-label="Ações"></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {repetidos.map(r => (
+                  <tr key={r.atendimento_id}>
+                    <td className="pg-forte">{r.nome || "—"}</td>
+                    <td>{formatarDtnasc(r.dtnasc)}</td>
+                    <td>{formatarDataHora(r.data_atendimento)} <span className="pg-mudo">· reg. {r.registro ?? "—"}</span></td>
+                    <td>{formatarDataHora(r.fica.data_atendimento)} <span className="pg-mudo">· reg. {r.fica.registro ?? "—"}</span></td>
+                    <td className="rep-num">{Math.round((new Date(r.fica.data_atendimento) - new Date(r.data_atendimento)) / 60000)} min</td>
+                    <td className="pg-mudo rep-plantao">{r.turno} {isoParaBR(r.dia_referencia)}</td>
+                    <td>
+                      <button
+                        className="pg-botao pg-botao-pequeno"
+                        onClick={() => remover(r.atendimento_id)}
+                        disabled={removendo.has(r.atendimento_id)}
+                      >
+                        {removendo.has(r.atendimento_id) ? "Removendo…" : "Remover"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
-    </div>
+    </section>
   );
 }
