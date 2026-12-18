@@ -52,7 +52,8 @@
   --cor-ok-borda: #bbf7d0;
 
   /* Gráficos: série única na marca; a 2ª cor só nas divisões em duas partes */
-  --cor-serie: var(--cor-marca);
+  --cor-serie: #4a8aa6;            /* barras: petróleo suave (3,8:1 no branco); o forte fica pro destaque */
+  --cor-serie-forte: var(--cor-marca); /* barra apontada */
   --cor-serie-b: #c2410c;
   --cor-neutro: #94a3b8;           /* "não informado" (sempre com rótulo ao lado) */
 

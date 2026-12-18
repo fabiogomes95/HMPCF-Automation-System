@@ -357,7 +357,7 @@ export default function Painel() {
             </Cartao>
 
             <Cartao titulo="Procedência">
-              <Barras itens={dados.procedencias} total={r.total} destacar={(i) => i.rotulo === "Não informado"} />
+              <Barras itens={dados.procedencias.map((i) => (i.rotulo === "OBS" ? { ...i, rotulo: "UBS" } : i))} total={r.total} destacar={(i) => i.rotulo === "Não informado"} />
             </Cartao>
 
             <Cartao titulo="Qualidade do cadastro" sub="Atendimentos do período com o dado faltando">

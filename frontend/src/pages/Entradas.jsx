@@ -3,6 +3,7 @@ import {
   buscarEntradas, mensagemErro, reimportarPlanilhas, resumoPlanilhas, situacaoImportacao,
 } from "../services/api";
 import "./Entradas.css";
+import { formatCNS } from "../utils";
 
 // Aba Entradas (faturamento e TI): em que dias o paciente deu entrada e quantas
 // vezes — no sistema e/ou nas planilhas manuais (ago/2021 em diante) — pra achar o
@@ -29,13 +30,23 @@ function fmtCpf(c) {
   return c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : c || "—";
 }
 
-function Pessoa({ p }) {
+// Com vários pacientes no resultado cada um vem fechado (só o resumo) e abre
+// no clique; com um só, já vem aberto. Na impressão saem todos abertos (CSS).
+function Pessoa({ p, abertoInicial, mostrarFonte }) {
+  const [aberto, setAberto] = useState(abertoInicial);
   const porAno = {};
   p.entradas.forEach((e) => { (porAno[e.data.slice(0, 4)] ||= []).push(e); });
   const anos = Object.keys(porAno).sort((a, b) => b - a);
   return (
-    <article className="en-pessoa">
-      <header className="en-pessoa-topo">
+    <article className={`en-pessoa${aberto ? "" : " fechada"}`}>
+      <header
+        className="en-pessoa-topo"
+        role="button"
+        tabIndex={0}
+        aria-expanded={aberto}
+        onClick={() => setAberto((a) => !a)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAberto((a) => !a); } }}
+      >
         <div>
           <h2>{p.nome}</h2>
           {p.outros_nomes.length > 0 && (
@@ -44,16 +55,18 @@ function Pessoa({ p }) {
           <div className="en-docs">
             <span>CPF <b>{fmtCpf(p.cpf)}</b></span>
             <span>Nascimento <b>{fmtData(p.nascimento)}</b></span>
-            {p.cns && <span>SUS <b>{p.cns}</b></span>}
+            {p.cns && <span>SUS <b>{formatCNS(p.cns)}</b></span>}
           </div>
         </div>
         <div className="en-total">
           <strong>{fmt(p.total)}</strong>
           <span>{p.total === 1 ? "entrada" : "entradas"}</span>
           <small>{p.total > 1 ? `de ${fmtData(p.primeira)} a ${fmtData(p.ultima)}` : fmtData(p.ultima)}</small>
+          <span className="en-abrir no-print" aria-hidden="true">{aberto ? "Fechar ▴" : "Ver entradas ▾"}</span>
         </div>
       </header>
 
+      <div className="en-pessoa-corpo">
       {anos.map((ano) => (
         <section key={ano} className="en-ano">
           <h3>{ano} <span>{fmt(porAno[ano].length)}</span></h3>
@@ -63,9 +76,9 @@ function Pessoa({ p }) {
                 <span className="en-data">{fmtData(e.data)} <small>{diaSemana(e.data)}</small></span>
                 <span className="en-hora">{e.hora || "—"}</span>
                 <span className="en-fontes">
-                  {e.fontes.map((f) => (
-                    <span key={f} className={`en-tag en-tag-${f}`}>{f === "sistema" ? "Sistema" : "Planilha"}</span>
-                  ))}
+                  {/* Destaque por exceção: "Sistema" é o normal e não ganha selo;
+                      "Planilha" só quando a busca junta as duas fontes. */}
+                  {mostrarFonte && e.fontes.includes("planilha") && <span className="en-tag en-tag-planilha">Planilha</span>}
                   {e.pelo_nome && <span className="en-tag en-tag-nome" title="Linha da planilha sem CPF — achada pelo nome. Confira.">pelo nome</span>}
                 </span>
                 <span className="en-origem">{e.origens.filter((o) => o !== "Sistema").join(" · ")}</span>
@@ -74,6 +87,7 @@ function Pessoa({ p }) {
           </ul>
         </section>
       ))}
+      </div>
     </article>
   );
 }
@@ -236,7 +250,14 @@ export default function Entradas({ podeImportar = false }) {
                 mais completo ou busque pelo CPF.
               </div>
             )}
-            {resultado.pessoas.map((p, i) => <Pessoa key={`${p.cpf || p.nome}-${i}`} p={p} />)}
+            {resultado.pessoas.map((p, i) => (
+              <Pessoa
+                key={`${ultima.current.q}-${p.cpf || p.nome}-${i}`}
+                p={p}
+                abertoInicial={resultado.pessoas.length === 1}
+                mostrarFonte={resultado.fonte === "ambos"}
+              />
+            ))}
           </>
         )
       )}

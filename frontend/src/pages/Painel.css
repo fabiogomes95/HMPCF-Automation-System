@@ -1,24 +1,25 @@
 /* Painel gerencial (TI). Mesma paleta do app (slate + azul da navegação). */
 .painel {
-  --pn-fundo: #f1f5f9;
-  --pn-cartao: #ffffff;
-  --pn-borda: #e2e8f0;
-  --pn-grade: #eef2f6;
-  --pn-texto: #0f172a;
-  --pn-texto-2: #475569;
-  --pn-texto-3: #94a3b8;
-  --pn-serie: #2563eb;        /* série única dos gráficos */
-  --pn-serie-hover: #1d4ed8;
-  --pn-serie-b: #eb6834;      /* 2ª parte das divisões (validado com o azul) */
-  --pn-neutro: #94a3b8;       /* "Não informado" -- sempre com rótulo ao lado */
-  --pn-sobe: #15803d;
-  --pn-desce: #b91c1c;
+  /* As --pn-* só apontam para os tokens únicos (tokens.css). */
+  --pn-fundo: var(--cor-fundo);
+  --pn-cartao: var(--cor-superficie);
+  --pn-borda: var(--cor-borda);
+  --pn-grade: var(--cor-superficie-2);
+  --pn-texto: var(--cor-texto);
+  --pn-texto-2: var(--cor-texto-2);
+  --pn-texto-3: var(--cor-texto-3);
+  --pn-serie: var(--cor-serie);          /* série única dos gráficos */
+  --pn-serie-hover: var(--cor-serie-forte);
+  --pn-serie-b: var(--cor-serie-b);      /* 2ª parte das divisões */
+  --pn-neutro: var(--cor-neutro);        /* "Não informado" -- sempre com rótulo ao lado */
+  --pn-sobe: var(--cor-ok);
+  --pn-desce: var(--cor-erro);
 
   min-height: calc(100vh - 40px);
   background: var(--pn-fundo);
   color: var(--pn-texto);
   padding: 24px 28px 40px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--fonte);
   font-variant-numeric: tabular-nums;
 }
 
@@ -69,12 +70,12 @@
   cursor: pointer;
 }
 .pn-periodos button:hover { background: var(--pn-fundo); color: var(--pn-texto); }
-.pn-periodos button.ativo { background: var(--pn-texto); color: #fff; }
+.pn-periodos button.ativo { background: var(--cor-estrutura); color: #fff; }
 
 .pn-erro {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--cor-erro-fundo);
+  border: 1px solid var(--cor-erro-borda);
+  color: var(--cor-erro);
   padding: 10px 14px;
   border-radius: 8px;
   margin-bottom: 16px;
@@ -223,10 +224,10 @@
   pointer-events: none;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  box-shadow: var(--sombra-flutuante);
 }
 .pn-tip strong { font-size: 14px; }
-.pn-tip span { color: #cbd5e1; }
+.pn-tip span { color: var(--cor-estrutura-texto); }
 .pn-col:hover .pn-tip,
 .pn-col:focus-visible .pn-tip { display: flex; }
 .pn-col:first-child .pn-tip { left: 0; transform: none; }
@@ -302,7 +303,7 @@
 .pn-saude b { color: var(--pn-texto); font-weight: 600; }
 .pn-saude-item { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pn-saude-ponto { width: 9px; height: 9px; border-radius: 50%; background: var(--pn-sobe); flex: none; }
-.pn-saude.ruim { background: #fef2f2; border-color: #fecaca; }
-.pn-saude.ruim b { color: #991b1b; }
+.pn-saude.ruim { background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); }
+.pn-saude.ruim b { color: var(--cor-erro); }
 .pn-saude.ruim .pn-saude-ponto { background: var(--pn-desce); }
 .pn-saude-lotes { color: var(--pn-texto-3); }
