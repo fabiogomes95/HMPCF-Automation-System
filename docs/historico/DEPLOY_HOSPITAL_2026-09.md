@@ -54,7 +54,7 @@ winver
 4. Durante a instalação:
    - **Installation Directory:** `C:\Program Files\PostgreSQL\16` (padrão)
    - **Data Directory:** `C:\Program Files\PostgreSQL\16\data` (padrão)
-   - **Senha do superusuário (`postgres`):** defina e **ANOTE** — ex: `<senha_do_postgres>`
+   - **Senha do superusuário (`postgres`):** defina e **ANOTE** (senha forte, fora do Git)
    - **Porta:** `5432` (padrão)
    - **Locale:** `Portuguese, Brazil`
    - **Stack Builder:** pode desmarcar
