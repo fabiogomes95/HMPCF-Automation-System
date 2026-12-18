@@ -67,6 +67,11 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   const [idade, setIdade] = useState("");
   const [loading, setLoading] = useState(false);
   const [registrado, setRegistrado] = useState(false);
+  // Contra atendimento em dobro: registradoRef vale na hora (o estado só no
+  // próximo desenho -- um clique duplo no Imprimir ainda via "não registrado")
+  // e gravacaoRef guarda a gravação em andamento, que o 2º clique reaproveita.
+  const registradoRef = useRef(false);
+  const gravacaoRef = useRef(null);
   const [erroCpf, setErroCpf] = useState("");
   const [erroCns, setErroCns] = useState("");
   const [erroDtnasc, setErroDtnasc] = useState("");
@@ -241,6 +246,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     setProcedencia(edicao.procedencia || "NORMAL");
     setMsg("");
     setRegistrado(false);
+    registradoRef.current = false;
     pacienteEncontradoRef.current = false;
     cidadeEditadaRef.current = false;
     estadoEditadaRef.current = false;
@@ -403,7 +409,17 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     return erros;
   }
 
-  async function handleAtendimento() {
+  // Registrar e Imprimir passam por aqui. Clique enquanto grava não cria outro
+  // atendimento: espera e devolve o resultado da mesma gravação.
+  function handleAtendimento() {
+    if (gravacaoRef.current) return gravacaoRef.current;
+    if (!edicao && registradoRef.current) return Promise.resolve(true); // já gravado
+    const gravacao = gravarAtendimento().finally(() => { gravacaoRef.current = null; });
+    gravacaoRef.current = gravacao;
+    return gravacao;
+  }
+
+  async function gravarAtendimento() {
     const erros = validar();
     if (erros.length > 0) {
       setErroDtnasc(erros.find(e => e.campo === "dtnasc")?.msg || "");
@@ -455,6 +471,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
             telefone:     dados.telefone     || "",
           }));
         }
+        registradoRef.current = true;
         setMsg("✓ Registrado!");
         setRegistrado(true);
       }
@@ -489,6 +506,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   function handleLimpar() {
     setRelogioAtivo(true);
     setRegistrado(false);
+    registradoRef.current = false;
     setForm({ ...vazio });
     setPacienteId(null);
     setMsg("");
@@ -509,7 +527,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     // Recepção às vezes esquece de clicar "Registrar Atendimento" e vai
     // direto pro Imprimir -- registra na hora, sem diálogo, só então abre
     // a impressão. Em modo edição o atendimento já existe, não precisa.
-    if (!edicao && !registrado) {
+    if (!edicao && !registradoRef.current) {
       const ok = await handleAtendimento();
       if (!ok) return; // erro já aparece no msg-badge -- não imprime sem registrar
     }
@@ -550,12 +568,12 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
       <div className="recepcao-acoes no-print">
         <button
           onClick={handleAtendimento}
-          className="btn-atendimento"
+          className={`btn-atendimento${registrado ? " feito" : ""}`}
           disabled={loading || registrado}
         >
-          {loading ? "Processando..." : edicao ? "Salvar Alterações" : "Registrar Atendimento"}
+          {loading ? "Processando..." : edicao ? "Salvar Alterações" : registrado ? "✓ Registrado" : "Registrar Atendimento"}
         </button>
-        <button onClick={handleImprimir} className="btn-imprimir">
+        <button onClick={handleImprimir} className="btn-imprimir" aria-busy={loading}>
           Imprimir
         </button>
         {edicao || manual ? (

@@ -134,9 +134,9 @@
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  background: #2563eb;
-  color: #fff;
-  border: none;
+  background: var(--cor-marca-suave);
+  color: var(--cor-marca);
+  border: 1px solid var(--cor-marca-borda);
   border-radius: 3px;
   cursor: pointer;
   white-space: nowrap;
@@ -144,7 +144,8 @@
 }
 
 .btn-familia:hover {
-  background: #1d4ed8;
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
 }
 
 /* ─── Section Title ─── */
@@ -302,58 +303,44 @@ table.tabela-risco td {
   flex-wrap: wrap;
 }
 
+/* Procedência: todos no mesmo estilo neutro; só o marcado ganha cor (destaque
+   por exceção). As classes .btn-samu etc. continuam no JSX, sem cor própria. */
 .btn-proc {
   cursor: pointer;
   padding: 6px 6px;
-  border-radius: 5px;
+  border-radius: var(--raio-sm);
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: 0.2s;
-  font-family: Arial, sans-serif;
+  transition: background 0.15s, border-color 0.15s;
+  font-family: var(--fonte);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-2);
+  border: 1px solid var(--cor-borda-forte);
 }
 
 .btn-proc input {
   cursor: pointer;
+  accent-color: var(--cor-marca);
 }
 
 .btn-proc strong {
   font-size: 13px;
 }
 
-.btn-samu {
-  background-color: #ff6200;
-  color: #fff;
-  border: 1px solid #b37100;
+.btn-proc:hover {
+  border-color: var(--cor-marca-borda);
+  color: var(--cor-texto);
 }
 
-.btn-troca {
-  background-color: #027bd8;
-  color: #fff;
-  border: 1px solid #008ee0;
-}
+.btn-proc:has(input:focus-visible) { box-shadow: var(--foco); }
 
-.btn-obs {
-  background-color: #17a2b8;
-  color: #fff;
-  border: 1px solid #117a8b;
-}
-
-.btn-guarda {
-  background-color: #28a745;
-  color: #fff;
-  border: 1px solid #1e7e34;
-}
-
-.btn-normal {
-  background-color: #6c757d;
-  color: #fff;
-  border: 1px solid #545b62;
-}
+.btn-proc.ativo input { accent-color: var(--cor-sobre-marca); }
 
 .btn-proc.ativo {
-  outline: 3px solid #000;
-  outline-offset: 1px;
+  background: var(--cor-marca);
+  border-color: var(--cor-marca);
+  color: var(--cor-sobre-marca);
 }
 
 /* ─── Print ─── */
