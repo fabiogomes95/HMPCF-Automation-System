@@ -5,7 +5,7 @@ from app.api.deps import CurrentUser, DBSession
 from app.core.config import settings
 from app.schemas.auth import LoginRequest, UsuarioResponse
 from app.services.auditoria_service import AuditoriaService
-from app.services.auth_service import AuthService
+from app.services.auth_service import AuthService, ttl_sessao_horas
 
 
 class AlterarSenhaInput(BaseModel):
@@ -26,14 +26,16 @@ async def login(
     usuario, token = await AuthService(session).autenticar(
         dados.username, dados.password, ip=ip, lembrar=dados.lembrar
     )
-    ttl_horas = settings.SESSION_TTL_LEMBRAR_HORAS if dados.lembrar else settings.SESSION_TTL_HOURS
+    ttl_horas = ttl_sessao_horas(usuario, dados.lembrar)
     response.set_cookie(
         key=settings.SESSION_COOKIE_NAME,
         value=token,
         max_age=ttl_horas * 3600,
         httponly=True,
         samesite="lax",
-        secure=False,  # sistema roda em HTTP puro na LAN do hospital, sem TLS ainda
+        # Na LAN o sistema roda em HTTP; pelo Tailscale com HTTPS (ver
+        # docs/DIRETORIA.md) o cookie só viaja criptografado.
+        secure=request.url.scheme == "https",
     )
     return UsuarioResponse.model_validate(usuario)
 

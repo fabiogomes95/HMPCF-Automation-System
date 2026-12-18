@@ -49,6 +49,25 @@ class Settings(BaseSettings):
     # de recepção fica logado o tempo todo, só desloga se o navegador/PC for
     # reiniciado e o cookie expirar de fato (365 dias cobre isso na prática).
     SESSION_TTL_LEMBRAR_HORAS: int = 24 * 365
+    # Perfil diretoria entra pelo celular, que pode ser perdido: mesmo com
+    # "manter conectado", a sessão vence em 30 dias e pede a senha de novo.
+    SESSION_TTL_DIRETORIA_HORAS: int = 24 * 30
+
+    # Município do hospital -- o resto entra como "de fora" nas telas da diretoria.
+    MUNICIPIO_SEDE: str = "EXTREMOZ"
+
+    # Notificações no celular da diretoria (Web Push). Só ligam com as duas
+    # chaves preenchidas -- gerar com scripts/gerar_chaves_push.py -- e com o
+    # sistema aberto por HTTPS (ver docs/DIRETORIA.md).
+    VAPID_PUBLIC_KEY: str = ""
+    VAPID_PRIVATE_KEY: str = ""
+    VAPID_CONTATO: str = "mailto:ti@extremoz.rn.gov.br"
+    # Avisa quando o dia passa X% da média do mesmo dia da semana (mesma hora),
+    # com pelo menos N atendimentos, uma vez por dia e só neste horário.
+    ALERTA_MOVIMENTO_PCT: int = 30
+    ALERTA_MOVIMENTO_MIN: int = 15
+    ALERTA_HORA_INICIO: int = 7
+    ALERTA_HORA_FIM: int = 22
 
     # Acesso feito na própria máquina (loopback, ex.: terminal fixo da
     # recepção abrindo http://localhost:8001) pula a tela de login e usa

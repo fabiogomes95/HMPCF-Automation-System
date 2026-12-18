@@ -141,3 +141,119 @@ async def test_busca_por_nome_audita_cada_paciente_do_sistema(session: AsyncSess
     # a JOSEFA só está na planilha: não tem cadastro pra registrar
     logs = await _consultas(session, diretor)
     assert [(l.acao, l.recurso_id) for l in logs] == [("consultar", p.id)]
+
+
+# ── Comparações justas e histórico ───────────────────────────────────────────
+
+def _em(dia: date, h: int, m: int = 0) -> datetime:
+    return datetime.combine(dia, time(h, m), tzinfo=FUSO)
+
+
+@pytest.mark.asyncio
+async def test_media_do_mesmo_dia_da_semana_ate_a_mesma_hora(session: AsyncSession, paciente: Paciente):
+    agora = _em(date(2026, 12, 14), 10)  # segunda, 10h
+    # segunda passada: 2 até as 10h e 1 depois; há 2 semanas: 4 até as 10h;
+    # há 3 e 4 semanas: nada no dia inteiro (fica fora da média)
+    for dt in (_em(date(2026, 12, 7), 8), _em(date(2026, 12, 7), 9), _em(date(2026, 12, 7), 15),
+               *[_em(date(2026, 11, 30), 6 + n) for n in range(4)]):
+        session.add(RecepcaoAtendimento(paciente_id=paciente.id, data_atendimento=dt))
+    await session.flush()
+    r = await diretoria_service.media_mesmo_dia_semana(session, agora)
+    assert r == {"media": 3.0, "semanas": 2}
+
+
+@pytest.mark.asyncio
+async def test_serie_mensal_soma_planilhas_antes_do_sistema_sem_contar_2x(session: AsyncSession, paciente: Paciente):
+    agora = _em(date(2026, 3, 10), 12)
+    # sistema começou em 01/02/2026
+    for dt in (_em(date(2026, 2, 1), 8), _em(date(2026, 3, 5), 8), _em(date(2026, 3, 10), 11)):
+        session.add(RecepcaoAtendimento(paciente_id=paciente.id, data_atendimento=dt))
+
+    def planilha(d: date, h: time | None = time(8, 0)) -> AtendimentoPlanilha:
+        return AtendimentoPlanilha(data=d, hora=h, nome="X", nome_busca="X", arquivo="P.xlsx", aba="A", linha=1)
+
+    session.add_all([
+        planilha(date(2026, 1, 20)),                      # antes do sistema: conta
+        planilha(date(2026, 2, 3)),                       # sistema já existia: não conta 2x
+        planilha(date(2025, 3, 2)),                       # mesmo mês do ano anterior, antes do dia 10
+        planilha(date(2025, 3, 10), time(11, 0)),         # dia 10 antes do meio-dia: conta
+        planilha(date(2025, 3, 10), time(13, 0)),         # depois da hora de agora: não conta
+        planilha(date(2025, 3, 20)),                      # depois do dia 10: não conta no parcial
+        planilha(date(2025, 1, 15)),
+    ])
+    await session.flush()
+
+    serie = await diretoria_service.serie_mensal_com_ano_anterior(session, agora)
+    assert len(serie) == 12 and serie[0]["chave"] == "2025-04" and serie[-1]["chave"] == "2026-03"
+    por_chave = {s["chave"]: s for s in serie}
+    assert por_chave["2026-01"] == {"chave": "2026-01", "total": 1, "ano_anterior": 1}
+    assert por_chave["2026-02"]["total"] == 1
+    assert por_chave["2026-03"] == {"chave": "2026-03", "total": 2, "ano_anterior": 2}
+
+
+@pytest.mark.asyncio
+async def test_painel_traz_dia_da_semana_ano_anterior_e_fora_do_municipio(session: AsyncSession):
+    de_fora = Paciente(nome="ANA", num_cpf="11144477735", cidade="Natal-RN")
+    daqui = Paciente(nome="BIA", num_cpf="52998224725", cidade="Extremoz")
+    sem = Paciente(nome="CAU", num_cpf="39053344705")
+    session.add_all([de_fora, daqui, sem])
+    await session.flush()
+    for p in (de_fora, daqui, sem):
+        session.add(RecepcaoAtendimento(paciente_id=p.id, data_atendimento=datetime.now(FUSO)))
+    await session.flush()
+
+    dados = await diretoria_service.painel(session, "12m")
+    assert dados["fora_municipio"]["total"] == 1
+    assert dados["fora_municipio"]["cidades"] == [{"rotulo": "NATAL", "total": 1}]
+    assert dados["fora_municipio"]["cidade_nao_informada"] == 1
+    assert "dia_semana" in dados["destaques"] and "mes_ano_anterior_parcial" in dados["destaques"]
+    assert dados["serie"][-1]["total"] == 3 and "ano_anterior" in dados["serie"][-1]
+    assert dados["resumo"]["total"] == 3
+
+
+# ── Sessão e notificações ────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("role,lembrar,horas", [
+    ("diretoria", True, 24 * 30), ("diretoria", False, 12), ("recepcao", True, 24 * 365),
+])
+def test_sessao_da_diretoria_vence_em_30_dias_mesmo_lembrando(role, lembrar, horas):
+    from app.services.auth_service import ttl_sessao_horas
+    assert ttl_sessao_horas(_usuario(role), lembrar) == horas
+
+
+def test_mensagem_do_alerta_de_movimento():
+    from app.services.push_service import mensagem_alerta
+    seg_10h = _em(date(2026, 12, 14), 10)
+    assert mensagem_alerta(40, 20.0, 4, seg_10h) == \
+        "40 atendimentos até 10:00, 100% acima da média das últimas segundas (20)."
+    assert mensagem_alerta(25, 20.0, 4, seg_10h) is None       # só 25% acima
+    assert mensagem_alerta(10, 2.0, 4, seg_10h) is None        # poucos atendimentos
+    assert mensagem_alerta(40, 20.0, 1, seg_10h) is None       # base fraca
+    assert mensagem_alerta(40, 20.0, 4, _em(date(2026, 12, 14), 3)) is None  # madrugada
+
+
+@pytest.mark.asyncio
+async def test_inscricao_de_push(session: AsyncSession):
+    from app.core.exceptions import ValidationError
+    from app.models.push_inscricao import PushInscricao
+    from app.services import push_service
+
+    diretor = Usuario(username="diretor_push", password_hash="x", role="diretoria")
+    session.add(diretor)
+    await session.flush()
+    sub = {"endpoint": "https://web.push.apple.com/abc", "keys": {"p256dh": "k", "auth": "a"}}
+    await push_service.inscrever(session, diretor, sub)
+    await push_service.inscrever(session, diretor, sub)  # repetir não duplica
+    linhas = (await session.execute(select(PushInscricao))).scalars().all()
+    assert len(linhas) == 1
+    with pytest.raises(ValidationError):
+        await push_service.inscrever(session, diretor, {"endpoint": "http://x", "keys": {}})
+    await push_service.remover(session, diretor, sub["endpoint"])
+    assert (await session.execute(select(PushInscricao))).scalars().all() == []
+
+
+def test_chaves_vapid_geradas_servem_pro_pywebpush():
+    from py_vapid import Vapid
+    from scripts.gerar_chaves_push import gerar
+    publica, privada = gerar()
+    assert len(publica) == 87 and Vapid.from_string(privada)
