@@ -113,7 +113,7 @@ export default function RepetidosMes() {
                     <td className="pg-mudo rep-plantao">{r.turno} {isoParaBR(r.dia_referencia)}</td>
                     <td>
                       <button
-                        className="pg-botao pg-botao-pequeno"
+                        className="pg-botao pg-botao-pequeno pg-botao-perigo"
                         onClick={() => remover(r.atendimento_id)}
                         disabled={removendo.has(r.atendimento_id)}
                       >

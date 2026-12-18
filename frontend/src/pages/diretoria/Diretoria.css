@@ -231,3 +231,9 @@
   .dr-barras-info { display: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Ficha: procedência por entrada (Normal discreto, exceção em selo) e Carregar mais */
+.dr-entrada-selos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.dr-proc-normal { font-size: 12px; color: var(--dr-mudo); }
+.dr-chip-proc { color: var(--cor-alerta); background: var(--cor-alerta-fundo); border: 1px solid var(--cor-alerta-borda); }
+.dr-carregar-mais { margin-top: 10px; }

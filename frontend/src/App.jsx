@@ -52,7 +52,10 @@ export default function App() {
   // com data/hora escolhidas lá. Ver Recepcao `manual`.
   const [manual, setManual] = useState(null);
 
+  // tela de antes da atual: o "Cancelar" do Alterar senha volta pra ela
+  const telaAnteriorRef = useRef(null);
   function setTela(novaTela) {
+    if (novaTela !== tela) telaAnteriorRef.current = tela;
     sessionStorage.setItem("hmpcf_tela", novaTela);
     setTelaState(novaTela);
   }
@@ -201,7 +204,7 @@ export default function App() {
       {telaAtual === "correcao" && (
         <Correcao onAbrirA4={abrirManual} podeExcluir={usuario.role === "ti"} />
       )}
-      {telaAtual === "senha" && <AlterarSenha />}
+      {telaAtual === "senha" && <AlterarSenha onCancelar={() => abrirTela(telaAnteriorRef.current && telaAnteriorRef.current !== "senha" ? telaAnteriorRef.current : telasPermitidas[0].id)} />}
       {telaAtual === "bpa" && <Bpa />}
 
       <footer className="app-rodape no-print">{AVISO_AUTORIA}</footer>
@@ -250,7 +253,8 @@ function MenuUsuario({ nome, itens, ativo, onAbrir, onSair }) {
               {t.rotulo}
             </button>
           ))}
-          <button role="menuitem" onClick={() => escolher(onSair)}>Sair</button>
+          <div className="app-nav-lista-divisor" role="separator" />
+          <button role="menuitem" className="app-nav-sair-item" onClick={() => escolher(onSair)}>Sair</button>
         </div>
       )}
     </div>

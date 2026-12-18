@@ -148,3 +148,18 @@
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+/* Campo de senha com olho (CampoSenha.jsx) */
+.campo-senha { position: relative; display: flex; }
+.campo-senha .campo-senha-input { flex: 1; width: 100%; padding-right: 40px; }
+.campo-senha .campo-senha-input::-ms-reveal,
+.campo-senha .campo-senha-input::-ms-clear { display: none; }
+.campo-senha-olho {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; padding: 0;
+  display: grid; place-items: center;
+  background: transparent; border: none; border-radius: var(--raio-sm);
+  color: var(--cor-texto-3); cursor: pointer;
+}
+.campo-senha-olho:hover,
+.campo-senha-olho:focus-visible { color: var(--cor-marca); background: var(--cor-superficie-2); outline: none; }

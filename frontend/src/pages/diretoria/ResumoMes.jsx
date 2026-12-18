@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { mensagemErro, painelDiretoria } from "../../services/api";
-import { Barras, Icone, ListaBarras, MESES, MESES_LONGOS, fmt, pct } from "./pecas";
+import { Barras, Icone, ListaBarras, MESES, MESES_LONGOS, fmt, pct, procedenciasFormatadas } from "./pecas";
 
 // Resumo do mês pra levar em reunião: uma página A4 que o próprio celular
 // transforma em PDF (Imprimir › Compartilhar › Salvar em Arquivos). Sem
@@ -81,8 +81,8 @@ export default function ResumoMes({ onVoltar }) {
 
           <div className="dr-folha-2col">
             <section><h3>Faixa etária</h3><ListaBarras itens={mes.faixas} /></section>
-            <section><h3>Procedência</h3><ListaBarras itens={mes.procedencias.slice(0, 6)} /></section>
-            <section><h3>Bairros que mais atendem</h3><ListaBarras itens={mes.bairros} /></section>
+            <section><h3>Procedência</h3><ListaBarras itens={procedenciasFormatadas(mes.procedencias).slice(0, 6)} /></section>
+            <section><h3>Bairros com mais atendimentos</h3><ListaBarras itens={mes.bairros} /></section>
             <section>
               <h3>De fora de Extremoz: {fmt(mes.fora_municipio.total)}</h3>
               {mes.fora_municipio.total > 0 ? <ListaBarras itens={mes.fora_municipio.cidades} /> : <p className="dr-sub">Nenhum.</p>}

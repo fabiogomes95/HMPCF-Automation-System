@@ -2,6 +2,7 @@ import { useState } from "react";
 import { login } from "../services/auth";
 import { AVISO_AUTORIA } from "../autoria";
 import "./Login.css";
+import CampoSenha from "../components/ui/CampoSenha";
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState("");
@@ -47,8 +48,7 @@ export default function Login({ onLogin }) {
 
         <label className="login-field">
           Senha
-          <input
-            type="password"
+          <CampoSenha
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
@@ -66,7 +66,7 @@ export default function Login({ onLogin }) {
 
         {erro && <p className="login-erro">{erro}</p>}
 
-        <button type="submit" disabled={carregando || !username || !password}>
+        <button type="submit" className="login-entrar" disabled={carregando || !username || !password}>
           {carregando ? "Entrando…" : "Entrar"}
         </button>
       </form>

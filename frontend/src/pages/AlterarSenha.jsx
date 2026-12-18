@@ -3,8 +3,9 @@ import { alterarSenha, mensagemErro } from "../services/api";
 import { SENHA_MIN } from "../utils";
 import "./AlterarSenha.css";
 import { avisar } from "../components/ui/Avisos";
+import CampoSenha from "../components/ui/CampoSenha";
 
-export default function AlterarSenha() {
+export default function AlterarSenha({ onCancelar }) {
   const [senhaAtual, setSenhaAtual]       = useState("");
   const [senhaNova, setSenhaNova]         = useState("");
   const [confirmar, setConfirmar]         = useState("");
@@ -41,22 +42,25 @@ export default function AlterarSenha() {
         <div className="pg-campos pg-campos-coluna">
           <label className="pg-campo">
             Senha atual
-            <input type="password" value={senhaAtual} onChange={e => setSenhaAtual(e.target.value)} autoComplete="current-password" autoFocus required />
+            <CampoSenha value={senhaAtual} onChange={e => setSenhaAtual(e.target.value)} autoComplete="current-password" autoFocus required />
           </label>
           <label className="pg-campo">
             Nova senha
-            <input type="password" value={senhaNova} onChange={e => setSenhaNova(e.target.value)} autoComplete="new-password" required />
+            <CampoSenha value={senhaNova} onChange={e => setSenhaNova(e.target.value)} autoComplete="new-password" required />
             <span className="pg-dica">Pelo menos {SENHA_MIN} caracteres.</span>
           </label>
           <label className="pg-campo">
             Confirmar nova senha
-            <input type="password" value={confirmar} onChange={e => setConfirmar(e.target.value)} autoComplete="new-password" required />
+            <CampoSenha value={confirmar} onChange={e => setConfirmar(e.target.value)} autoComplete="new-password" required />
           </label>
         </div>
         <div className="pg-acoes as-acoes">
           <button type="submit" className="pg-botao pg-botao-primario" disabled={salvando}>
             {salvando ? "Salvando…" : "Salvar nova senha"}
           </button>
+          {onCancelar && (
+            <button type="button" className="pg-botao" disabled={salvando} onClick={onCancelar}>Cancelar</button>
+          )}
         </div>
       </form>
     </div>

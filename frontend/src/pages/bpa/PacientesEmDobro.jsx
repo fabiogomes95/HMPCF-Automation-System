@@ -52,7 +52,7 @@ export default function PacientesEmDobro() {
           <div className={`bp-aviso ${r.aplicado ? "ok" : r.total ? "alerta" : "ok"}`} style={{ marginTop: 12 }}>
             {r.aplicado
               ? <><b>{fmtNum(r.total)} paciente(s) unificados.</b> Backup: {r.backup}</>
-              : r.total ? <><b>{fmtNum(r.total)} paciente(s) em dobro</b> (um sem CPF + um com CPF).</>
+              : r.total ? <><b>{r.total === 1 ? "1 paciente em dobro" : `${fmtNum(r.total)} pacientes em dobro`}</b> (um sem CPF + um com CPF).</>
                 : "Nenhum paciente em dobro (sem CPF + com CPF) neste notebook."}
           </div>
           {r.acoes.length > 0 && (

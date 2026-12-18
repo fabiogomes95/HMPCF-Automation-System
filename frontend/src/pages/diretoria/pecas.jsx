@@ -59,6 +59,26 @@ export function Barras({ itens, destaque, altura = 96 }) {
   );
 }
 
+// Procedência em formato de frase; só siglas (SAMU, UBS) em caixa alta.
+// "OBS" é como o botão UBS da recepção grava no banco: aparece como UBS.
+const ROTULO_PROCEDENCIA = { NORMAL: "Normal", TROCA: "Troca", GUARDA: "Guarda", OBS: "UBS", UBS: "UBS", SAMU: "SAMU" };
+export function rotuloProcedencia(valor) {
+  const v = (valor || "").trim();
+  if (!v) return "Não informado";
+  const chave = v.toUpperCase();
+  if (ROTULO_PROCEDENCIA[chave]) return ROTULO_PROCEDENCIA[chave];
+  return v.charAt(0).toUpperCase() + v.slice(1).toLowerCase();
+}
+// Lista de procedências com os rótulos acima (junta OBS e UBS numa linha só).
+export function procedenciasFormatadas(itens) {
+  const soma = new Map();
+  for (const i of itens) {
+    const r = rotuloProcedencia(i.rotulo);
+    soma.set(r, (soma.get(r) || 0) + i.total);
+  }
+  return [...soma].map(([rotulo, total]) => ({ rotulo, total })).sort((a, b) => b.total - a.total);
+}
+
 export function ListaBarras({ itens }) {
   const max = Math.max(1, ...itens.map((i) => i.total));
   return (

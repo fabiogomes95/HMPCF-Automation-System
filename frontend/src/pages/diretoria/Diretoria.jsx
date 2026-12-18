@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { mensagemErro, painelDiretoria, pacientesDiretoria, pushTeste } from "../../services/api";
 import { ativarPush, desativarPush, situacaoPush } from "../../services/push";
 import ResumoMes from "./ResumoMes";
-import { Barras, DIAS_SEMANA, Icone, ListaBarras, MESES, dataBR, fmt, pct, useVoltarFecha } from "./pecas";
+import { Barras, DIAS_SEMANA, Icone, ListaBarras, MESES, dataBR, fmt, pct, procedenciasFormatadas, rotuloProcedencia, useVoltarFecha } from "./pecas";
 import "./Diretoria.css";
 
 // Telas da diretoria (celular, dentro e fora do hospital via Tailscale).
@@ -283,7 +283,7 @@ function AbaHoje({ recarga }) {
 
       <section className="dr-cartao">
         <h2>Procedência hoje</h2>
-        {totalProc ? <ListaBarras itens={dados.procedencias.slice(0, 6)} /> : <p className="dr-sub">Nenhum atendimento ainda.</p>}
+        {totalProc ? <ListaBarras itens={procedenciasFormatadas(dados.procedencias).slice(0, 6)} /> : <p className="dr-sub">Nenhum atendimento ainda.</p>}
       </section>
 
       <Notificacoes />
@@ -300,8 +300,23 @@ function ChipFontes({ fontes }) {
   return <span className={`dr-chip dr-chip-${fontes[0]}`}>{ROTULO_FONTE[fontes[0]]}</span>;
 }
 
+// Procedência da entrada: "Normal" discreto; só exceção (SAMU, UBS…) vira selo.
+// Só entradas do sistema têm procedência (planilha antiga não tem).
+function ProcedenciaEntrada({ valor }) {
+  if (!valor) return null;
+  const r = rotuloProcedencia(valor);
+  if (r === "Normal") return <span className="dr-proc-normal">Normal</span>;
+  return <span className="dr-chip dr-chip-proc">{r}</span>;
+}
+
+const ENTRADAS_POR_VEZ = 20;
+
 function Ficha({ pessoa, onVoltar }) {
   const anos = idade(pessoa.nascimento);
+  // Muitas entradas: mostra as mais recentes e o resto sob demanda.
+  const [mostrar, setMostrar] = useState(ENTRADAS_POR_VEZ);
+  const visiveis = pessoa.entradas.slice(0, mostrar);
+  const faltam = pessoa.entradas.length - visiveis.length;
   return (
     <>
       <button className="dr-voltar" onClick={onVoltar}><Icone nome="voltar" /> Voltar à busca</button>
@@ -320,17 +335,25 @@ function Ficha({ pessoa, onVoltar }) {
       </section>
       <h3 className="dr-h3">Todas as entradas</h3>
       <section className="dr-cartao dr-lista">
-        {pessoa.entradas.map((e, i) => (
+        {visiveis.map((e, i) => (
           <div key={i} className="dr-entrada">
             <span className="dr-entrada-texto">
               <strong>{dataBR(e.data)}</strong>
               <span className="dr-sub">{e.hora ? `às ${e.hora}` : "sem hora"}</span>
               {e.pelo_nome && <span className="dr-pelo-nome">Achada pelo nome (planilha sem CPF)</span>}
             </span>
-            <ChipFontes fontes={e.fontes} />
+            <span className="dr-entrada-selos">
+              <ProcedenciaEntrada valor={e.procedencia} />
+              <ChipFontes fontes={e.fontes} />
+            </span>
           </div>
         ))}
       </section>
+      {faltam > 0 && (
+        <button className="dr-botao-sec dr-botao-largo dr-carregar-mais" onClick={() => setMostrar((n) => n + ENTRADAS_POR_VEZ)}>
+          Carregar mais ({fmt(Math.min(faltam, ENTRADAS_POR_VEZ))} de {fmt(faltam)} restantes)
+        </button>
+      )}
       <p className="dr-aviso-lgpd">Esta consulta fica registrada na auditoria (LGPD).</p>
     </>
   );
@@ -506,13 +529,13 @@ function AbaVolume({ recarga, onResumo }) {
           </section>
 
           <section className="dr-cartao">
-            <h2>Bairros que mais atendem</h2>
+            <h2>Bairros com mais atendimentos</h2>
             <ListaBarras itens={dados.bairros} />
           </section>
 
           <section className="dr-cartao">
             <h2>Procedência</h2>
-            <ListaBarras itens={dados.procedencias.slice(0, 6)} />
+            <ListaBarras itens={procedenciasFormatadas(dados.procedencias).slice(0, 6)} />
           </section>
 
           <button className="dr-botao dr-botao-largo" onClick={onResumo}>

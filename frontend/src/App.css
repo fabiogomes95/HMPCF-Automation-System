@@ -92,6 +92,10 @@
 .app-nav-lista button:hover,
 .app-nav-lista button:focus-visible { background: var(--cor-superficie-2); outline: none; }
 
+.app-nav-lista-divisor { height: 1px; margin: 4px 6px; background: var(--cor-borda); }
+.app-nav-lista .app-nav-sair-item:hover,
+.app-nav-lista .app-nav-sair-item:focus-visible { background: var(--cor-erro-fundo); color: var(--cor-erro); }
+
 .app-rodape {
   padding: 18px 16px 14px;
   text-align: center;

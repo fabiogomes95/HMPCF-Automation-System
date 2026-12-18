@@ -221,3 +221,10 @@
   .bp-grade-lado, .bp-grade-meio { grid-template-columns: 1fr; }
   .bp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Seletor de arquivo (Planilha da recepção): botão + nome, como na Nutrição */
+.bp-arquivo { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+.bp-arquivo .bp-btn { cursor: pointer; }
+.bp-arquivo .bp-btn.desativado { opacity: 0.5; pointer-events: none; }
+.bp-arquivo-nome { font-size: 13px; color: var(--bp-texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bp-check { accent-color: var(--cor-marca); }

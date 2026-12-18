@@ -64,8 +64,14 @@
 
 .login-field input:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: var(--cor-marca);
+  box-shadow: 0 0 0 2px var(--cor-marca-borda);
 }
+
+/* olho da senha: claro no fundo escuro, branco no hover */
+.login-field .campo-senha-olho { color: #cbd5e1; }
+.login-field .campo-senha-olho:hover,
+.login-field .campo-senha-olho:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.08); }
 
 .login-lembrar {
   display: flex;
@@ -78,6 +84,7 @@
 
 .login-lembrar input {
   cursor: pointer;
+  accent-color: var(--cor-marca);
 }
 
 .login-erro {
@@ -90,23 +97,23 @@
   border-radius: 4px;
 }
 
-.login-card button {
+.login-card .login-entrar {
   padding: 9px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: #fff;
-  background: #2563eb;
-  border: 1px solid #1d4ed8;
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+  border: 1px solid var(--cor-marca-forte);
   border-radius: 4px;
   cursor: pointer;
 }
 
-.login-card button:hover:not(:disabled) {
-  background: #1d4ed8;
+.login-card .login-entrar:hover:not(:disabled) {
+  background: var(--cor-marca-forte);
 }
 
-.login-card button:disabled {
+.login-card .login-entrar:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

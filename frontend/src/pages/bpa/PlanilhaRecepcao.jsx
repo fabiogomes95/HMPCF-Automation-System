@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { conferirPlanilhaRecepcao, mensagemErro } from "../../services/api";
 import { fmtNum } from "../../services/bpaLocal";
-import { isoParaBR } from "../../utils";
+import { formatCNS, formatCPF, isoParaBR } from "../../utils";
 
 // Aba BPA › Migração › "Planilha da recepção": quando o sistema fica fora e a
 // recepção anota só na planilha, aqui se escolhe o .xlsx das meninas, o
@@ -71,9 +71,15 @@ export default function PlanilhaRecepcao() {
 
       <div className="bp-linha" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <label className="bp-rot" htmlFor="plan-recep">Planilha (.xlsx)</label>
-          <input id="plan-recep" className="bp-campo" type="file" accept=".xlsx"
-                 onChange={escolherArquivo} disabled={!!ocupado} />
+          <span className="bp-rot">Planilha (.xlsx)</span>
+          {/* mesmo seletor da Nutrição do mês: botão + nome do arquivo */}
+          <div className="bp-arquivo">
+            <label className={`bp-btn contorno${ocupado ? " desativado" : ""}`}>
+              {arquivo ? "Trocar planilha" : "Escolher planilha…"}
+              <input id="plan-recep" type="file" accept=".xlsx" onChange={escolherArquivo} disabled={!!ocupado} hidden />
+            </label>
+            <span className="bp-arquivo-nome">{arquivo ? arquivo.name : "nenhum arquivo escolhido"}</span>
+          </div>
         </div>
         <button className="bp-btn contorno" onClick={() => chamar(false)} disabled={!arquivo || !!ocupado}>
           {ocupado === "conferindo" ? "Conferindo…" : "Conferir"}
@@ -89,7 +95,7 @@ export default function PlanilhaRecepcao() {
           <span className="bp-rot" style={{ margin: 0 }}>Meses conferidos:</span>
           {disponiveis.map((a) => (
             <label key={a} style={{ display: "flex", gap: 4, alignItems: "center" }}>
-              <input type="checkbox" checked={abas.includes(a)} disabled={!!ocupado} onChange={() => alternarAba(a)} />
+              <input type="checkbox" className="bp-check" checked={abas.includes(a)} disabled={!!ocupado} onChange={() => alternarAba(a)} />
               {a}
             </label>
           ))}
@@ -132,7 +138,7 @@ export default function PlanilhaRecepcao() {
           <div className="bp-linha" style={{ marginTop: 12, gap: 8, flexWrap: "wrap" }}>
             {["todos", "entrada", "novo", "pendente", "ignorada"].map((f) => (
               <button key={f} className={`bp-btn ${filtro === f ? "" : "contorno"}`} onClick={() => setFiltro(f)}>
-                {f === "todos" ? "Todos" : SITUACAO[f].texto}
+                {f === "todos" ? "Todos" : SITUACAO[f].texto.charAt(0).toUpperCase() + SITUACAO[f].texto.slice(1)}
               </button>
             ))}
           </div>
@@ -151,7 +157,7 @@ export default function PlanilhaRecepcao() {
                     <td>{i.hora || "—"}</td>
                     <td>{i.registro ?? "—"}</td>
                     <td>{i.nome}</td>
-                    <td style={{ fontSize: 12 }}>{i.cpf || i.cns || "—"}</td>
+                    <td style={{ fontSize: 12, whiteSpace: "nowrap" }}>{i.cpf ? formatCPF(i.cpf) : i.cns ? formatCNS(i.cns) : "—"}</td>
                     <td><span className={`bp-tag ${SITUACAO[i.situacao]?.tag || "neutro"}`}>{SITUACAO[i.situacao]?.texto || i.situacao}</span></td>
                     <td style={{ fontSize: 12 }}>{(lancado && i.resultado) || i.motivo || "—"}</td>
                   </tr>
