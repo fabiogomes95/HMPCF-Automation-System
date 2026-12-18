@@ -4,7 +4,6 @@ import Historico from "./pages/Historico";
 import PlanilhaAtendimentos from "./pages/PlanilhaAtendimentos";
 import Auditoria from "./pages/Auditoria";
 import Painel from "./pages/Painel";
-import Entradas from "./pages/Entradas";
 import Bpa from "./pages/bpa/Bpa";
 import GerenciarUsuarios from "./pages/GerenciarUsuarios";
 import Correcao from "./pages/Correcao";
@@ -24,12 +23,12 @@ import "./App.css";
 // "senha" não vira aba: fica no menu do nome do usuário (canto direito).
 const TELAS = [
   { id: "recepcao",  rotulo: "Recepção",  papeis: ["recepcao", "ti", "faturamento"] },
+  // Em que dias o paciente veio (sistema + planilhas manuais desde 2021) — achar o boletim impresso.
+  // Juntou o antigo Histórico e as Entradas (dez/2026).
   { id: "historico", rotulo: "Histórico", papeis: ["recepcao", "ti", "faturamento"] },
   { id: "planilha",  rotulo: "Planilha",  papeis: ["recepcao", "ti", "faturamento"] },
   // BPA fala com o BPA local do notebook (Firebird/BPA Magnético) -- em PC sem BPA mostra "desligado"
   { id: "bpa",       rotulo: "BPA",       papeis: ["faturamento", "ti"] },
-  // Em que dias o paciente veio (sistema + planilhas manuais desde 2021) — achar o boletim impresso
-  { id: "entradas",  rotulo: "Entradas",  papeis: ["faturamento", "ti"] },
   { id: "painel",    rotulo: "Painel",    papeis: ["ti"] },
   // Correção: só a TI (exclui atendimento, lança manual, remove repetidos)
   { id: "correcao",  rotulo: "Correção",  papeis: ["ti"], grupo: "ti" },
@@ -39,8 +38,8 @@ const TELAS = [
 ];
 
 // Abas que vêm primeiro no menu de cada papel (a 1ª é a que abre ao entrar) --
-// o faturamento trabalha no BPA e nas Entradas.
-const PRIMEIRAS = { faturamento: ["bpa", "entradas"] };
+// o faturamento trabalha no BPA e no Histórico.
+const PRIMEIRAS = { faturamento: ["bpa", "historico"] };
 
 export default function App() {
   const [tela, setTelaState] = useState(() => {
@@ -51,6 +50,8 @@ export default function App() {
   // Atendimento manual vindo da Correção (TI): A4 completa, atendimento NOVO,
   // com data/hora escolhidas lá. Ver Recepcao `manual`.
   const [manual, setManual] = useState(null);
+  // "Abrir na Recepção" do Histórico: CPF/SUS que a Recepção já abre buscando.
+  const [documentoInicial, setDocumentoInicial] = useState(null);
 
   function setTela(novaTela) {
     sessionStorage.setItem("hmpcf_tela", novaTela);
@@ -100,6 +101,14 @@ export default function App() {
   function navRecepcao() {
     setEdicao(null);
     setManual(null);
+    setDocumentoInicial(null);
+    setTela("recepcao");
+  }
+
+  function abrirNaRecepcao(documento) {
+    setEdicao(null);
+    setManual(null);
+    setDocumentoInicial({ documento, em: Date.now() }); // "em": abrir o mesmo de novo remonta
     setTela("recepcao");
   }
 
@@ -184,18 +193,18 @@ export default function App() {
       {telaAtual === "recepcao" && (
         <Recepcao
           // key: trocar de modo (normal/edição/manual) remonta a tela do zero
-          key={manual ? "manual" : edicao ? `edicao-${edicao.atendimentoId}` : "normal"}
+          key={manual ? "manual" : edicao ? `edicao-${edicao.atendimentoId}` : documentoInicial ? `doc-${documentoInicial.em}` : "normal"}
           edicao={edicao}
+          documentoInicial={edicao || manual ? null : documentoInicial?.documento}
           manual={manual}
           onVoltar={manual ? fecharManual : fecharEdicao}
         />
       )}
       {telaAtual === "historico" && (
-        <Historico onNavigate={setTela} onEditar={abrirEdicao} />
+        <Historico podeImportar={usuario.role === "ti"} onAbrirRecepcao={abrirNaRecepcao} />
       )}
       {telaAtual === "planilha" && <PlanilhaAtendimentos />}
       {telaAtual === "painel" && <Painel />}
-      {telaAtual === "entradas" && <Entradas podeImportar={usuario.role === "ti"} />}
       {telaAtual === "auditoria" && <Auditoria />}
       {telaAtual === "usuarios" && <GerenciarUsuarios />}
       {telaAtual === "correcao" && (

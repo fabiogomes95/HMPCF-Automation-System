@@ -91,6 +91,16 @@ async def get_faturamento_user(usuario: CurrentUser) -> Usuario:
 FaturamentoUser = Annotated[Usuario, Depends(get_faturamento_user)]
 
 
+async def get_equipe_user(usuario: CurrentUser) -> Usuario:
+    """Quem trabalha no sistema: recepção, faturamento e TI (a diretoria tem o app dela)."""
+    if usuario.role not in ("recepcao", "faturamento", "ti"):
+        raise ForbiddenError("Acesso restrito à recepção, ao faturamento e à TI")
+    return usuario
+
+
+EquipeUser = Annotated[Usuario, Depends(get_equipe_user)]
+
+
 async def get_diretoria_user(usuario: CurrentUser) -> Usuario:
     # TI entra também, pra conferir as telas da diretoria.
     if usuario.role not in ("diretoria", "ti"):
