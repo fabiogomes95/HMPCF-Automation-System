@@ -10,7 +10,7 @@ const ROLES = ["recepcao", "faturamento", "ti", "diretoria"];
 // Nome que aparece na tela; o valor gravado continua o de ROLES.
 const ROTULO_PERFIL = { recepcao: "Recepção", faturamento: "Faturamento", ti: "TI", diretoria: "Diretoria" };
 
-export default function GerenciarUsuarios() {
+export default function GerenciarUsuarios({ usuarioAtual = null }) {
   const [usuarios, setUsuarios] = useState([]);
   const [loading, setLoading]   = useState(false);
   const [erro, setErro]         = useState("");
@@ -146,6 +146,7 @@ export default function GerenciarUsuarios() {
                 <tr key={u.id} className={u.ativo ? "" : "gu-inativo"}>
                   <td>
                     <span className="pg-forte">{u.username}</span>
+                    {usuarioAtual?.username === u.username && <span className="gu-voce">você</span>}
                     {/* Destaque por exceção: só o inativo ganha selo */}
                     {!u.ativo && <span className="pg-selo pg-selo-alerta gu-selo">Inativo</span>}
                   </td>
@@ -174,9 +175,12 @@ export default function GerenciarUsuarios() {
                     ) : (
                       <span className="pg-acoes gu-acoes">
                         <button className="pg-botao pg-botao-pequeno" onClick={() => { setResetId(u.id); setResetSenha(""); }}>Redefinir senha</button>
-                        <button className="pg-botao pg-botao-pequeno" onClick={() => handleToggleAtivo(u)}>
-                          {u.ativo ? "Desativar" : "Ativar"}
-                        </button>
+                        {/* não deixa desativar o próprio login (ficaria sem acesso) */}
+                        {usuarioAtual?.username !== u.username && (
+                          <button className={`pg-botao pg-botao-pequeno${u.ativo ? " pg-botao-perigo" : ""}`} onClick={() => handleToggleAtivo(u)}>
+                            {u.ativo ? "Desativar" : "Ativar"}
+                          </button>
+                        )}
                       </span>
                     )}
                   </td>

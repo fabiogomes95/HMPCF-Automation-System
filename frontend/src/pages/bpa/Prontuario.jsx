@@ -46,6 +46,9 @@ export default function Prontuario() {
       {buscando && <p className="bp-vazio">Buscando…</p>}
       {erro && <div className="bp-aviso erro">{erro}</div>}
       {pacientes && !buscando && pacientes.length === 0 && <p className="bp-vazio">Nenhum paciente encontrado no Firebird.</p>}
+      {pacientes && !buscando && pacientes.length > 0 && (
+        <p className="bp-contagem">{pacientes.length === 1 ? "1 paciente encontrado" : `${fmtNum(pacientes.length)} pacientes encontrados`}</p>
+      )}
       {pacientes?.map((p, i) => {
         const total = p.ocorrencias.reduce((s, o) => s + o.qtd, 0);
         return (
@@ -56,7 +59,7 @@ export default function Prontuario() {
                 <small>nasc. {p.dtnasc || "—"} · SUS {fmtSus(p.sus) || "—"} · CPF {fmtCpf(p.cpf) || "—"}</small>
               </div>
               {!p.cpf ? <span className="bp-tag erro">sem CPF cadastrado</span>
-                : total ? <span className="bp-tag ok">{fmtNum(total)} lançamento(s)</span>
+                : total ? <span className="bp-tag ok">{fmtNum(total)} {total === 1 ? "lançamento" : "lançamentos"}</span>
                 : <span className="bp-tag neutro">não digitado em nenhum lote</span>}
             </div>
             {p.ocorrencias.map((o, j) => (

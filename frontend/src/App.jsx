@@ -197,7 +197,7 @@ export default function App() {
       {telaAtual === "painel" && <Painel />}
       {telaAtual === "entradas" && <Entradas podeImportar={usuario.role === "ti"} />}
       {telaAtual === "auditoria" && <Auditoria />}
-      {telaAtual === "usuarios" && <GerenciarUsuarios />}
+      {telaAtual === "usuarios" && <GerenciarUsuarios usuarioAtual={usuario} />}
       {telaAtual === "correcao" && (
         <Correcao onAbrirA4={abrirManual} podeExcluir={usuario.role === "ti"} />
       )}

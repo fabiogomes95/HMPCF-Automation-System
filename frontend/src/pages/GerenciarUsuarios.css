@@ -5,3 +5,4 @@
 .gu-inativo td { color: var(--cor-texto-2); }
 .gu-acoes { justify-content: flex-end; flex-wrap: nowrap; }
 .gu-senha { height: 30px; width: 160px; font-size: var(--texto-sm); }
+.gu-voce { margin-left: var(--esp-2); font-size: var(--texto-xs); color: var(--cor-texto-3); }

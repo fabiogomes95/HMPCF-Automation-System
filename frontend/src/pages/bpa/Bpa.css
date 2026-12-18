@@ -129,6 +129,9 @@
 .bp-tag.alerta { background: var(--bp-alerta-bg); color: var(--bp-alerta); border: 1px solid var(--bp-alerta-borda); }
 .bp-tag.erro { background: var(--bp-erro-bg); color: var(--bp-erro); border: 1px solid var(--bp-erro-borda); }
 .bp-tag.neutro { background: var(--bp-fundo); color: var(--bp-texto-2); border: 1px solid var(--bp-borda); }
+/* "confere" é o normal: discreto, pra falta (vermelho) saltar aos olhos */
+.bp-confere { font-size: 12px; color: var(--bp-texto-3); white-space: nowrap; }
+.bp-contagem { margin: 12px 0 4px; font-size: 12.5px; color: var(--bp-texto-2); }
 .bp-tecla {
   font-size: 11px; color: var(--bp-texto-2); border: 1px solid var(--bp-borda); border-bottom-width: 2px;
   border-radius: 4px; padding: 0 5px; background: var(--bp-cartao); white-space: nowrap;

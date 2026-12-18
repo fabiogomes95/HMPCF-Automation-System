@@ -167,7 +167,8 @@ export default function Conferencia() {
                 </thead>
                 <tbody>
                   {dias.map((d) => {
-                    const temFalta = d.profissionais.some((p) => p.faltando_no_banco.length);
+                    // o "Reenviar faltantes" fica na 1ª linha que tem falta, não na 1ª do dia
+                    const linhaReenvio = d.profissionais.findIndex((p) => p.faltando_no_banco.length);
                     return d.profissionais.map((p, i) => {
                       const chave = `${d.data}-${i}`;
                       const falt = p.faltando_no_banco.length;
@@ -180,7 +181,7 @@ export default function Conferencia() {
                             <td className="num">{fmtNum(p.digitado)}</td>
                             <td className="num">{fmtNum(p.banco)}</td>
                             <td>
-                              {p.ok && <span className="bp-tag ok">confere</span>}
+                              {p.ok && <span className="bp-confere">✓ confere</span>}
                               {falt > 0 && <span className="bp-tag erro">faltam {falt}</span>}{" "}
                               {sobr > 0 && <span className="bp-tag alerta">{sobr} a mais no BPA</span>}{" "}
                               {(falt > 0 || sobr > 0) && (
@@ -190,7 +191,7 @@ export default function Conferencia() {
                               )}
                             </td>
                             <td>
-                              {i === 0 && temFalta && (
+                              {i === linhaReenvio && (
                                 <button className="bp-btn-sec" onClick={() => setReenvioDia(d.data)}>Reenviar faltantes</button>
                               )}
                             </td>
