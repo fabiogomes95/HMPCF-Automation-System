@@ -2,6 +2,8 @@ import { useState } from "react";
 import { buscarPlanilhaMensal, excluirAtendimentoRepetido, mensagemErro } from "../services/api";
 import { dataLocalISO, isoParaBR } from "../utils";
 import "./RepetidosMes.css";
+import { confirmar } from "../components/ui/Confirmar";
+import { avisar } from "../components/ui/Avisos";
 
 function mesAtual() {
   return dataLocalISO().slice(0, 7);
@@ -28,12 +30,7 @@ export default function RepetidosMes() {
   const [buscando, setBuscando]     = useState(false);
   const [pesquisado, setPesquisado] = useState(false);
   const [removendo, setRemovendo]   = useState(new Set());
-  const [msg, setMsg]               = useState("");
-
-  function aviso(texto) {
-    setMsg(texto);
-    setTimeout(() => setMsg(""), 4000);
-  }
+  const aviso = avisar;
 
   async function buscar() {
     const [ano, mesNum] = mes.split("-").map(Number);
@@ -47,7 +44,7 @@ export default function RepetidosMes() {
       setRepetidos((res.data.items || []).filter(i => i.repetido).map(i => ({ ...i, fica: i.repetido })));
       setPesquisado(true);
     } catch (err) {
-      aviso(mensagemErro(err, "Erro ao buscar planilha."));
+      aviso(mensagemErro(err, "Erro ao buscar planilha."), "erro");
     } finally {
       setBuscando(false);
     }
@@ -60,7 +57,7 @@ export default function RepetidosMes() {
       setRepetidos(prev => prev.filter(r => r.atendimento_id !== id));
       return true;
     } catch (err) {
-      aviso(mensagemErro(err, "Erro ao remover atendimento."));
+      aviso(mensagemErro(err, "Erro ao remover atendimento."), "erro");
       return false;
     } finally {
       setRemovendo(prev => { const s = new Set(prev); s.delete(id); return s; });
@@ -68,12 +65,15 @@ export default function RepetidosMes() {
   }
 
   async function removerTodos() {
-    if (!window.confirm(`Remover todos os ${repetidos.length} atendimentos repetidos deste mês?`)) return;
+    if (!(await confirmar({
+      mensagem: `Remover todos os ${repetidos.length} atendimentos repetidos deste mês?`,
+      botao: "Remover todos", perigo: true,
+    }))) return;
     let falhas = 0;
     for (const r of [...repetidos]) {
       if (!(await remover(r.atendimento_id))) falhas++;
     }
-    aviso(falhas ? `${falhas} atendimento(s) não puderam ser removidos.` : "Todos os repetidos foram removidos.");
+    aviso(falhas ? `${falhas} atendimento(s) não puderam ser removidos.` : "Todos os repetidos foram removidos.", falhas ? "erro" : "ok");
   }
 
   return (
@@ -90,7 +90,6 @@ export default function RepetidosMes() {
         <button onClick={buscar} disabled={buscando}>{buscando ? "Buscando…" : "Buscar"}</button>
       </div>
 
-      {msg && <div className="rep-msg">{msg}</div>}
 
       {pesquisado && repetidos.length === 0 && (
         <p className="rep-vazio">Nenhum repetido encontrado neste mês.</p>

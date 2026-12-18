@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { bpaLocal, fmtNum } from "../../services/bpaLocal";
+import { confirmar } from "../../components/ui/Confirmar";
 
 // Aba BPA › Migração: paciente com dois cadastros no Firebird DESTE notebook
 // (um sem CPF + um com CPF, mesmo nome e nascimento). "Verificar" só mostra;
@@ -11,7 +12,11 @@ export default function PacientesEmDobro() {
   const [erro, setErro] = useState("");
 
   async function chamar(aplicar) {
-    if (aplicar && !window.confirm(`Unificar ${r.total} paciente(s) no Firebird deste notebook? Um backup é gravado antes.`)) return;
+    if (aplicar && !(await confirmar({
+      titulo: "Unificar pacientes",
+      mensagem: `Unificar ${r.total} paciente(s) no Firebird deste notebook? Um backup é gravado antes.`,
+      botao: "Unificar",
+    }))) return;
     setOcupado(aplicar ? "corrigindo" : "verificando");
     setErro("");
     try {

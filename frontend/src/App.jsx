@@ -14,6 +14,8 @@ import Diretoria from "./pages/diretoria/Diretoria";
 import { getMe, logout } from "./services/auth";
 import { setOnUnauthorized } from "./services/api";
 import { AVISO_AUTORIA } from "./autoria";
+import { ConfirmacaoHost } from "./components/ui/Confirmar";
+import { AvisosHost, avisar } from "./components/ui/Avisos";
 import "./App.css";
 
 // Abas do menu e quais papéis enxergam cada uma. O backend também bloqueia
@@ -55,7 +57,6 @@ export default function App() {
   // null = ainda verificando sessão · undefined-like "sem usuário" = false
   const [usuario, setUsuario]     = useState(null);
   const [verificando, setVerificando] = useState(true);
-  const [avisoRelogin, setAvisoRelogin] = useState(null); // username pro qual recaiu, se trocou
 
   // Busca /auth/me e reflete no estado. Usado tanto na carga inicial quanto
   // depois de "Sair" -- no terminal fixo da recepção (acesso local) o backend
@@ -88,8 +89,7 @@ export default function App() {
       // Se voltou logado como outro usuário (auto-login local), avisa --
       // "Sair" não deixou o terminal deslogado, só voltou pro padrão.
       if (novoUsuario && usuarioAnterior && novoUsuario.username !== usuarioAnterior.username) {
-        setAvisoRelogin(novoUsuario.username);
-        setTimeout(() => setAvisoRelogin(null), 6000);
+        avisar(`Sessão encerrada. Este terminal continua liberado como ${novoUsuario.username}.`, "info");
       }
     }
   }
@@ -152,11 +152,6 @@ export default function App() {
 
   return (
     <>
-      {avisoRelogin && (
-        <div className="app-aviso-relogin no-print">
-          Sessão encerrada — este terminal continua liberado como {avisoRelogin}.
-        </div>
-      )}
       <nav className="app-nav no-print">
         <span className="app-nav-brand">HMPCF</span>
         {telasPermitidas.map((t) => (
@@ -197,6 +192,8 @@ export default function App() {
       {telaAtual === "bpa" && <Bpa />}
 
       <footer className="app-rodape no-print">{AVISO_AUTORIA}</footer>
+      <ConfirmacaoHost />
+      <AvisosHost />
     </>
   );
 }

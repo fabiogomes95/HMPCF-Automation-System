@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { bpaLocal, fmtCpf, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
+import { confirmar as pedirConfirmacao } from "../../components/ui/Confirmar"; // a tela já tem uma função confirmar()
 
 // Conferência: lotes digitados × produção que já entrou no BPA Magnético
 // (Firebird S_PRD). "Reenviar faltantes" sempre SIMULA primeiro e só grava
@@ -20,7 +21,11 @@ function Reenvio({ dia, aoConcluir, aoFechar }) {
   }, [dia]);
 
   async function confirmar() {
-    if (!window.confirm(`Gravar ${simulacao.total} atendimento(s) de ${dia} DIRETO na produção do BPA Magnético (S_PRD)?`)) return;
+    if (!(await pedirConfirmacao({
+      titulo: "Gravar na produção do BPA",
+      mensagem: `Gravar ${simulacao.total} atendimento(s) de ${dia} DIRETO na produção do BPA Magnético (S_PRD)?`,
+      botao: "Gravar", perigo: true,
+    }))) return;
     setGravando(true);
     try {
       const r = await bpaLocal.reenviar(dia, dia, true);

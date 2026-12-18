@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { listarUsuarios, criarUsuario, resetarSenhaUsuario, toggleAtivoUsuario, mensagemErro } from "../services/api";
 import { SENHA_MIN } from "../utils";
 import "./GerenciarUsuarios.css";
+import { avisar } from "../components/ui/Avisos";
 
 const ROLES = ["recepcao", "faturamento", "ti", "diretoria"];
 
@@ -15,7 +16,6 @@ export default function GerenciarUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
   const [loading, setLoading]   = useState(false);
   const [erro, setErro]         = useState("");
-  const [msg, setMsg]           = useState("");
 
   // Formulário novo usuário
   const [novoForm, setNovoForm] = useState(false);
@@ -28,10 +28,7 @@ export default function GerenciarUsuarios() {
   const [resetId, setResetId]     = useState(null);
   const [resetSenha, setResetSenha] = useState("");
 
-  function aviso(texto) {
-    setMsg(texto);
-    setTimeout(() => setMsg(""), 3000);
-  }
+  const aviso = avisar;
 
   async function carregar() {
     setLoading(true);
@@ -59,7 +56,7 @@ export default function GerenciarUsuarios() {
       aviso("Usuário criado.");
       carregar();
     } catch (err) {
-      aviso(mensagemErro(err, "Erro ao criar usuário."));
+      aviso(mensagemErro(err, "Erro ao criar usuário."), "erro");
     } finally {
       setSalvando(false);
     }
@@ -67,13 +64,13 @@ export default function GerenciarUsuarios() {
 
   async function handleResetSenha(id) {
     if (!resetSenha.trim()) return;
-    if (resetSenha.length < SENHA_MIN) return aviso(`A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`);
+    if (resetSenha.length < SENHA_MIN) return aviso(`A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`, "erro");
     try {
       await resetarSenhaUsuario(id, resetSenha);
       setResetId(null); setResetSenha("");
       aviso("Senha redefinida — sessões abertas desse usuário foram encerradas.");
     } catch (err) {
-      aviso(mensagemErro(err, "Erro ao redefinir senha."));
+      aviso(mensagemErro(err, "Erro ao redefinir senha."), "erro");
     }
   }
 
@@ -83,7 +80,7 @@ export default function GerenciarUsuarios() {
       aviso(u.ativo ? "Usuário desativado." : "Usuário ativado.");
       carregar();
     } catch (err) {
-      aviso(mensagemErro(err, "Erro ao alterar status."));
+      aviso(mensagemErro(err, "Erro ao alterar status."), "erro");
     }
   }
 
@@ -96,7 +93,6 @@ export default function GerenciarUsuarios() {
         )}
       </div>
 
-      {msg  && <div className="gu-msg">{msg}</div>}
       {erro && <div className="gu-erro">{erro}</div>}
 
       {novoForm && (

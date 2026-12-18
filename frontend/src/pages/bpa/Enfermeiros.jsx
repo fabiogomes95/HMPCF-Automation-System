@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { bpaLocal, arquivoGerado, dataParaArquivo, fmtCpf, fmtNum, mascaraData } from "../../services/bpaLocal";
+import { confirmar } from "../../components/ui/Confirmar";
 
 // Enfermeiros: divide os CPFs que os MÉDICOS já digitaram no dia entre os
 // enfermeiros marcados e gera o BPA dos enfermeiros. Refazer a divisão
@@ -81,10 +82,13 @@ export default function Enfermeiros({ profissionais }) {
     : null;
 
   async function gerar() {
-    if (jaGerado && !window.confirm(
-      `O arquivo dos enfermeiros deste dia já foi gerado (${jaGerado.modificado_em}).\n\n` +
-      "Se ele já foi importado no BPA Magnético, importar de novo DUPLICA a produção.\n\nGerar de novo mesmo assim?"
-    )) return;
+    if (jaGerado && !(await confirmar({
+      titulo: "Arquivo já gerado",
+      mensagem:
+        `O arquivo dos enfermeiros deste dia já foi gerado (${jaGerado.modificado_em}).\n\n` +
+        "Se ele já foi importado no BPA Magnético, importar de novo DUPLICA a produção.\n\nGerar de novo mesmo assim?",
+      botao: "Gerar de novo", perigo: true,
+    }))) return;
     setGerando(true);
     setResGeracao(null);
     try {

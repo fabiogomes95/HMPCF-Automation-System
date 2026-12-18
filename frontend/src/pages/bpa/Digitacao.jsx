@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bpaLocal, arquivoGerado, arquivoParaData, fmtCpf, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
+import { confirmar as pedirConfirmacao } from "../../components/ui/Confirmar"; // a tela já tem uma função confirmar()
 
 // Digitação = MÉDICOS. Enfermeiros ficam na aba Enfermeiros (dividem os CPFs
 // digitados aqui). Cada "Confirmar" abre um bloco no lote do dia
@@ -306,7 +307,7 @@ export default function Digitacao({ profissionais }) {
   }
 
   async function desfazer(g) {
-    if (!window.confirm(`Tirar ${g.nome || fmtDoc(g.doc)} do lote?`)) return;
+    if (!(await pedirConfirmacao({ titulo: "Tirar do lote", mensagem: `Tirar ${g.nome || fmtDoc(g.doc)} do lote?`, botao: "Tirar do lote", perigo: true }))) return;
     setDesfazendo(true);
     try {
       const r = await bpaLocal.desfazer(sessao.arquivo, g.doc);
@@ -330,10 +331,13 @@ export default function Digitacao({ profissionais }) {
 
   async function gerar() {
     if (!loteSel) return;
-    if (jaGerado && !window.confirm(
-      `O arquivo dos médicos deste dia já foi gerado (${jaGerado.modificado_em}).\n\n` +
-      "Se ele já foi importado no BPA Magnético, importar de novo DUPLICA a produção.\n\nGerar de novo mesmo assim?"
-    )) return;
+    if (jaGerado && !(await pedirConfirmacao({
+      titulo: "Arquivo já gerado",
+      mensagem:
+        `O arquivo dos médicos deste dia já foi gerado (${jaGerado.modificado_em}).\n\n` +
+        "Se ele já foi importado no BPA Magnético, importar de novo DUPLICA a produção.\n\nGerar de novo mesmo assim?",
+      botao: "Gerar de novo", perigo: true,
+    }))) return;
     setGerando(true);
     setResGeracao(null);
     try {

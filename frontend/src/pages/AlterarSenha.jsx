@@ -2,20 +2,14 @@ import { useState } from "react";
 import { alterarSenha, mensagemErro } from "../services/api";
 import { SENHA_MIN } from "../utils";
 import "./AlterarSenha.css";
+import { avisar } from "../components/ui/Avisos";
 
 export default function AlterarSenha() {
   const [senhaAtual, setSenhaAtual]       = useState("");
   const [senhaNova, setSenhaNova]         = useState("");
   const [confirmar, setConfirmar]         = useState("");
   const [salvando, setSalvando]           = useState(false);
-  const [msg, setMsg]                     = useState("");
-  const [erro, setErro]                   = useState("");
-
-  function aviso(texto, tipo = "ok") {
-    if (tipo === "ok") { setMsg(texto); setErro(""); }
-    else               { setErro(texto); setMsg(""); }
-    setTimeout(() => { setMsg(""); setErro(""); }, 4000);
-  }
+  const aviso = avisar;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -67,9 +61,6 @@ export default function AlterarSenha() {
             required
           />
         </label>
-
-        {msg  && <div className="as-msg">{msg}</div>}
-        {erro && <div className="as-erro">{erro}</div>}
 
         <button type="submit" disabled={salvando}>
           {salvando ? "Salvando…" : "Salvar"}

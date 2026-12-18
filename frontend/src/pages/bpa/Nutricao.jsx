@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { bpaLocal, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
+import { confirmar } from "../../components/ui/Confirmar";
 
 // Nutrição: lê a planilha do mês (DADOS NUTRIÇÃO.xlsx), mostra de quem é cada
 // dia e gera UM arquivo com as nutricionistas e todos os dias, pra importar no
@@ -137,10 +138,13 @@ export default function Nutricao() {
   const totalGerar = Object.values(resumo.porNutri).reduce((s, q) => s + q, 0);
 
   async function gerar() {
-    if (jaGerado && !window.confirm(
-      `O arquivo da nutrição de ${mesAba} já foi gerado (${jaGerado.modificado_em}).\n\n` +
-      "Se ele já foi importado no BPA Magnético, importar de novo DUPLICA a produção.\n\nGerar de novo mesmo assim?"
-    )) return;
+    if (jaGerado && !(await confirmar({
+      titulo: "Arquivo já gerado",
+      mensagem:
+        `O arquivo da nutrição de ${mesAba} já foi gerado (${jaGerado.modificado_em}).\n\n` +
+        "Se ele já foi importado no BPA Magnético, importar de novo DUPLICA a produção.\n\nGerar de novo mesmo assim?",
+      botao: "Gerar de novo", perigo: true,
+    }))) return;
     setGerando(true);
     setResGeracao(null);
     try {

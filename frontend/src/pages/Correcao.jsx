@@ -12,6 +12,9 @@ import {
 import { dataLocalISO, horaLocal, isoParaBR } from "../utils";
 import { procedencias } from "../components/boletim/ProcedenciaSelector";
 import "./Correcao.css";
+import { confirmar } from "../components/ui/Confirmar";
+import { avisar } from "../components/ui/Avisos";
+import CampoNumero from "../components/ui/CampoNumero";
 
 function hoje() { return dataLocalISO(); }
 function hojeHora() { return horaLocal(); }
@@ -92,14 +95,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
   const [editRegistro, setEditRegistro]     = useState("");
   const [salvandoEdit, setSalvandoEdit]     = useState(false);
 
-  const [msg, setMsg]   = useState("");
-  const [erro, setErro] = useState("");
-
-  function aviso(texto, tipo = "ok") {
-    if (tipo === "ok") { setMsg(texto); setErro(""); }
-    else               { setErro(texto); setMsg(""); }
-    setTimeout(() => { setMsg(""); setErro(""); }, 4000);
-  }
+  const aviso = avisar;
 
   function limparFormNovoPaciente() {
     setAtdA4(VAZIO_ATD());
@@ -243,7 +239,10 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
   }
 
   async function handleExcluirAtendimento(at) {
-    if (!window.confirm(`Excluir atendimento de ${formatarDataHora(at.data_atendimento)}? Esta ação não pode ser desfeita.`)) return;
+    if (!(await confirmar({
+      mensagem: `Excluir o atendimento de ${formatarDataHora(at.data_atendimento)}? Esta ação não pode ser desfeita.`,
+      botao: "Excluir", perigo: true,
+    }))) return;
     try {
       await excluirAtendimento(at.id);
       aviso("Atendimento excluído.");
@@ -273,8 +272,6 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
     <div className="cor">
       <h2>Correção de Atendimentos</h2>
 
-      {msg  && <div className="cor-msg">{msg}</div>}
-      {erro && <div className="cor-erro">{erro}</div>}
 
       {/* ── Seletor de modo ── */}
       <div className="cor-modo">
@@ -362,7 +359,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
             </label>
             <label>
               Nº registro
-              <input type="number" min="1" value={novoAtd.registro} onChange={e => setNovoAtd(p => ({ ...p, registro: e.target.value }))} placeholder="Opcional" />
+              <CampoNumero value={novoAtd.registro} onChange={e => setNovoAtd(p => ({ ...p, registro: e.target.value }))} placeholder="Opcional" />
             </label>
             <label>
               Procedência
@@ -411,7 +408,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
                         <input type="time" value={editHora} onChange={e => setEditHora(e.target.value)} />
                       </td>
                       <td>
-                        <input type="number" min="1" value={editRegistro} onChange={e => setEditRegistro(e.target.value)} style={{ width: "80px" }} />
+                        <CampoNumero value={editRegistro} onChange={e => setEditRegistro(e.target.value)} style={{ width: "80px" }} />
                       </td>
                       <td>—</td>
                       <td>

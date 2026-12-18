@@ -5,6 +5,9 @@ import {
 } from "../services/api";
 import { formatCPF, formatCNS, formatTelefone, parseDateFromDB } from "../utils";
 import "./PlanilhaAtendimentos.css";
+import { confirmar } from "../components/ui/Confirmar";
+import { avisar } from "../components/ui/Avisos";
+import CampoNumero from "../components/ui/CampoNumero";
 
 const LABEL_PROCEDENCIA = {
   SAMU: "SAMU",
@@ -221,7 +224,6 @@ export default function PlanilhaAtendimentos() {
   const [loading, setLoading] = useState(false);
   const [erro, setErro]       = useState("");
   const [copiadoId, setCopiadoId] = useState(null);
-  const [excluidoMsg, setExcluidoMsg] = useState("");
   const [editRegId, setEditRegId]     = useState(null);
   const [editRegVal, setEditRegVal]   = useState("");
   const [ajustes, setAjustes]         = useState({});
@@ -398,8 +400,7 @@ export default function PlanilhaAtendimentos() {
       const res = await buscarPlanilhaMensal(ano, mesNum);
       setItems(res.data.items);
     } catch (err) {
-      setExcluidoMsg(mensagemErro(err, "Erro ao salvar registro."));
-      setTimeout(() => setExcluidoMsg(""), 3000);
+      avisar(mensagemErro(err, "Erro ao salvar registro."), "erro");
     }
   }
 
@@ -418,8 +419,7 @@ export default function PlanilhaAtendimentos() {
       await salvarAjustesPlanilha(grupo.dia_referencia, grupo.turno, novo.ordem, novo.horas);
       versaoAjustesRef.current += 1;
     } catch (err) {
-      setExcluidoMsg(mensagemErro(err, "Não foi possível salvar o ajuste da planilha."));
-      setTimeout(() => setExcluidoMsg(""), 3000);
+      avisar(mensagemErro(err, "Não foi possível salvar o ajuste da planilha."), "erro");
     }
   }
 
@@ -444,28 +444,32 @@ export default function PlanilhaAtendimentos() {
     gravarAjuste(grupo, { ...ajusteDo(grupo), horas });
   }
 
-  function handleOrdemAutomatica(grupo) {
-    if (!window.confirm("Voltar este plantão para a ordem automática (pelo registro e, sem registro, pela hora)?")) return;
+  async function handleOrdemAutomatica(grupo) {
+    if (!(await confirmar({
+      titulo: "Voltar à ordem automática",
+      mensagem: "Voltar este plantão para a ordem automática (pelo registro e, sem registro, pela hora)?",
+      botao: "Voltar à automática",
+    }))) return;
     gravarAjuste(grupo, { ...ajusteDo(grupo), ordem: [] });
   }
 
   async function handleExcluirDuplicata(item) {
     const fica = item.repetido; // marcado pelo servidor: o registro que fica
-    if (!window.confirm(
-      `Excluir este atendimento duplicado de ${item.nome || "?"}?\n` +
-      `Sai:  ${formatHora(item.data_atendimento)} — Registro: ${item.registro ?? "—"}\n` +
-      `Fica: ${fica ? formatHora(fica.data_atendimento) : "?"} — Registro: ${fica?.registro ?? "—"} (mais novo)`
-    )) return;
+    if (!(await confirmar({
+      mensagem:
+        `Excluir este atendimento duplicado de ${item.nome || "?"}?\n` +
+        `Sai:  ${formatHora(item.data_atendimento)} — Registro: ${item.registro ?? "—"}\n` +
+        `Fica: ${fica ? formatHora(fica.data_atendimento) : "?"} — Registro: ${fica?.registro ?? "—"} (mais novo)`,
+      botao: "Excluir", perigo: true,
+    }))) return;
     try {
       await excluirAtendimentoRepetido(item.atendimento_id);
       const [ano, mesNum] = mes.split("-").map(Number);
       const res = await buscarPlanilhaMensal(ano, mesNum);
       setItems(res.data.items);
-      setExcluidoMsg("Atendimento excluído.");
-      setTimeout(() => setExcluidoMsg(""), 3000);
+      avisar("Atendimento excluído.");
     } catch (err) {
-      setExcluidoMsg(mensagemErro(err, "Erro ao excluir."));
-      setTimeout(() => setExcluidoMsg(""), 3000);
+      avisar(mensagemErro(err, "Erro ao excluir."), "erro");
     }
   }
 
@@ -527,7 +531,6 @@ export default function PlanilhaAtendimentos() {
       </div>
 
       <div className="planilha-tabela-wrap">
-        {excluidoMsg && <div className="planilha-msg-ok no-print">{excluidoMsg}</div>}
         {loading && <div className="planilha-loading">Carregando...</div>}
         {erro && <div className="planilha-erro">{erro}</div>}
 
@@ -629,9 +632,7 @@ export default function PlanilhaAtendimentos() {
                       <td>
                         {editRegId === item.atendimento_id ? (
                           <span className="cel-registro-edit no-print">
-                            <input
-                              type="number"
-                              min="1"
+                            <CampoNumero
                               value={editRegVal}
                               onChange={e => setEditRegVal(e.target.value)}
                               onKeyDown={e => { if (e.key === "Enter") handleSalvarRegistro(item); if (e.key === "Escape") setEditRegId(null); }}
