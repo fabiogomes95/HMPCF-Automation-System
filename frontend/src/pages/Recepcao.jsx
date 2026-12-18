@@ -78,6 +78,11 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   const cpfRef = useRef(null);
   const formRef = useRef(form);
   const pacienteIdRef = useRef(null);
+  // Busca por documento em andamento, separada por campo (11 = CPF, 15 = CNS):
+  // só a mais recente de cada campo pode preencher o form. Sem isso, uma
+  // resposta atrasada (CPF corrigido no meio) carregaria o paciente do
+  // documento anterior e o atendimento iria pro cadastro errado.
+  const buscaDocRef = useRef({ 11: { seq: 0, doc: "" }, 15: { seq: 0, doc: "" } });
   // Marcam se a recepcionista digitou cidade/estado manualmente ANTES da busca
   // por CPF/CNS resolver. Sem isso, o valor padrão "EXTREMOZ"/"RN" do form em
   // branco é indistinguível de digitação manual, e o dado real do paciente
@@ -127,10 +132,15 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
 
   const autoBusca = useCallback(async (raw) => {
     if (raw.length !== 11 && raw.length !== 15) return;
+    const busca = buscaDocRef.current[raw.length];
+    const seq = ++busca.seq;
+    busca.doc = raw;
+    const atual = () => seq === busca.seq;
     setLoading(true);
     setMsg("");
     try {
       const res = await buscarPaciente(raw);
+      if (!atual()) return;
       if (res.data) {
         pacienteEncontradoRef.current = true;
         const p = res.data;
@@ -200,15 +210,30 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
         setMsg("+ Novo paciente");
       }
     } catch (err) {
+      if (!atual()) return;
       if (err?.response?.status === 404) {
         if (!pacienteEncontradoRef.current) setMsg("+ Novo paciente");
       } else {
         setMsg("Erro ao buscar");
       }
     } finally {
-      setLoading(false);
+      if (atual()) {
+        busca.doc = "";
+        setLoading(false);
+      }
     }
   }, []);
+
+  // O documento que estava sendo buscado foi alterado antes da resposta chegar:
+  // a resposta que vier já não vale pra esse campo.
+  function descartarBuscaSeMudou(raw, tamanho) {
+    const busca = buscaDocRef.current[tamanho];
+    if (busca.doc && busca.doc !== raw) {
+      busca.seq++;
+      busca.doc = "";
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
     if (!edicao) return;
@@ -230,6 +255,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
 
   function handleCPFChange(e) {
     const raw = apenasNumeros(e.target.value).slice(0, 11);
+    descartarBuscaSeMudou(raw, 11);
     if (raw.length >= 1) congelarRelogio();
     setForm((prev) => ({ ...prev, num_cpf: raw }));
     if (raw.length === 11 && !validarCPF(raw)) {
@@ -247,6 +273,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
 
   function handleCNSChange(e) {
     const raw = apenasNumeros(e.target.value).slice(0, 15);
+    descartarBuscaSeMudou(raw, 15);
     if (raw.length >= 1) congelarRelogio();
     setForm((prev) => ({ ...prev, cns: raw }));
     if (raw.length === 15 && !validarCNS(raw)) {

@@ -65,6 +65,10 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
   const [resultadosNome, setResultadosNome] = useState([]);
   const [buscandoNome, setBuscandoNome]     = useState(false);
   const debounceNome                        = useRef(null);
+  // Só a busca por nome mais recente preenche a lista (resposta atrasada de
+  // um termo anterior é descartada).
+  const buscaNomeSeq                        = useRef(0);
+  const [erroAtendimentos, setErroAtendimentos] = useState(false);
 
   // Paciente selecionado / estado geral
   const [paciente, setPaciente]             = useState(null);
@@ -113,6 +117,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
     setPaciente(null);
     setNaoEncontrado(false);
     setAtendimentos([]);
+    setErroAtendimentos(false);
     setErroBusca("");
     setResultadosNome([]);
   }
@@ -124,11 +129,16 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
     setNomeBusca("");
   }
 
+  // Falha aqui não pode virar "nenhum atendimento registrado": a TI acharia
+  // que o paciente nunca veio.
   async function recarregarAtendimentos(pacienteId) {
     try {
       const res = await listarAtendimentosPorPaciente(pacienteId, 1, 50);
       setAtendimentos(res.data.items || []);
-    } catch { /* ignora */ }
+      setErroAtendimentos(false);
+    } catch {
+      setErroAtendimentos(true);
+    }
   }
 
   // ── Busca por documento ──────────────────────────────────────────────────────
@@ -162,18 +172,28 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
     setPaciente(null);
     setNaoEncontrado(false);
     setAtendimentos([]);
+    setErroBusca("");
     if (debounceNome.current) clearTimeout(debounceNome.current);
-    if (v.trim().length < 3) return;
+    const seq = ++buscaNomeSeq.current;
+    if (v.trim().length < 3) {
+      setBuscandoNome(false);
+      return;
+    }
     debounceNome.current = setTimeout(async () => {
       setBuscandoNome(true);
       try {
         // Busca em todos os pacientes, inclusive os que ainda não têm atendimento.
         const res = await buscarPacientesPorNome(v.trim(), 15);
+        if (seq !== buscaNomeSeq.current) return;
         setResultadosNome(res.data.items || []);
-      } catch {
+      } catch (err) {
+        if (seq !== buscaNomeSeq.current) return;
         setResultadosNome([]);
+        // Sem isso a tela mostraria "Nenhum paciente encontrado" e o botão de
+        // cadastrar paciente novo: cadastro duplicado.
+        setErroBusca(mensagemErro(err, "Não foi possível buscar agora. Confira a conexão e tente de novo."));
       } finally {
-        setBuscandoNome(false);
+        if (seq === buscaNomeSeq.current) setBuscandoNome(false);
       }
     }, 400);
   }
@@ -301,7 +321,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
               ))}
             </ul>
           )}
-          {!buscandoNome && nomeBusca.trim().length >= 3 && resultadosNome.length === 0 && !paciente && (
+          {!buscandoNome && !erroBusca && nomeBusca.trim().length >= 3 && resultadosNome.length === 0 && !paciente && (
             <div className="cor-novo-paciente">
               <p className="cor-vazio">Nenhum paciente encontrado.</p>
               <PainelNovoPacienteA4
@@ -419,7 +439,11 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
         </div>
       )}
 
-      {paciente && atendimentos.length === 0 && (
+      {paciente && erroAtendimentos && (
+        <div className="cor-erro">Não foi possível carregar os atendimentos deste paciente. Busque de novo para tentar outra vez.</div>
+      )}
+
+      {paciente && !erroAtendimentos && atendimentos.length === 0 && (
         <p className="cor-vazio">Nenhum atendimento registrado para este paciente.</p>
       )}
 

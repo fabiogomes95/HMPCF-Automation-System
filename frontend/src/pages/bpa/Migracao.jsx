@@ -84,7 +84,8 @@ export default function Migracao({ migracaoAuto, aoTerminar }) {
   useEffect(() => {
     bpaLocal.competencias()
       .then((c) => { setCompetencias(c); if (c[0]) setMes(c[0].value); })
-      .catch(() => {});
+      // Sem os meses o seletor fica vazio; avisa em vez de deixar a tela muda.
+      .catch((e) => setErro(`Não foi possível carregar os meses do sistema: ${e.message}`));
     return () => esRef.current?.close();
   }, []);
 

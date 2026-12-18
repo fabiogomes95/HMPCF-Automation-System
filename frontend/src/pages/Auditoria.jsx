@@ -35,6 +35,9 @@ export default function Auditoria() {
   useEffect(() => {
     setLoading(true);
     setErro("");
+    // Filtro mudou de novo antes da resposta: ela é de um filtro antigo e é
+    // ignorada (senão a tabela mostraria registros de outro filtro).
+    let ativo = true;
     const t = setTimeout(() => {
       const params = new URLSearchParams({ page, page_size: PAGE_SIZE });
       if (filtroRecurso !== "TODOS") params.set("recurso", filtroRecurso);
@@ -45,13 +48,14 @@ export default function Auditoria() {
       if (ate) params.set("ate", ate);
       api.get(`/auditoria/?${params}`)
         .then(res => {
+          if (!ativo) return;
           setLogs(res.data.items);
           setTotal(res.data.total);
         })
-        .catch(() => setErro("Não foi possível carregar os registros de auditoria."))
-        .finally(() => setLoading(false));
+        .catch(() => { if (ativo) setErro("Não foi possível carregar os registros de auditoria."); })
+        .finally(() => { if (ativo) setLoading(false); });
     }, 300);
-    return () => clearTimeout(t);
+    return () => { ativo = false; clearTimeout(t); };
   }, [page, filtroRecurso, filtroAcao, filtroUsuario, filtroPaciente, desde, ate]);
 
   const logsFiltrados = logs;

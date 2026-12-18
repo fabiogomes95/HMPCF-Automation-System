@@ -33,10 +33,16 @@ export default function Historico({ onNavigate }) {
   const [loading, setLoading]     = useState(false);
   const [pacienteExpandido, setPacienteExpandido] = useState(null);
   const [histPac, setHistPac]     = useState({});
+  const [erroBusca, setErroBusca] = useState("");
   const debounceRef = useRef(null);
+  // Só a busca mais recente atualiza a lista: uma resposta atrasada de um
+  // termo anterior não pode sobrescrever o resultado do termo atual.
+  const buscaSeqRef = useRef(0);
   const buscaRef    = useRef(null);
 
   const carregar = useCallback(async (pg, q) => {
+    const seq = ++buscaSeqRef.current;
+    setErroBusca("");
     if (!q || q.trim().length < 3) {
       setItems([]);
       setTotal(0);
@@ -50,14 +56,19 @@ export default function Historico({ onNavigate }) {
     setHistPac({});
     try {
       const res = await buscarPacientesAgrupados(q, pg);
+      if (seq !== buscaSeqRef.current) return;
       setItems(res.data.items);
       setTotal(res.data.total);
       setPages(res.data.pages);
     } catch {
+      if (seq !== buscaSeqRef.current) return;
+      // Erro não é "nenhum resultado": a recepção concluiria que o paciente
+      // não tem cadastro e faria um novo.
       setItems([]);
       setTotal(0);
+      setErroBusca("Não foi possível buscar agora. Confira a conexão e tente de novo.");
     } finally {
-      setLoading(false);
+      if (seq === buscaSeqRef.current) setLoading(false);
     }
   }, []);
 
@@ -77,9 +88,10 @@ export default function Historico({ onNavigate }) {
         ...prev,
         [pid]: { items: res.data.items, total: res.data.total, loading: false, loaded: true },
       })))
+      // loaded: false -> fechar e abrir de novo tenta outra vez.
       .catch(() => setHistPac(prev => ({
         ...prev,
-        [pid]: { items: [], total: 0, loading: false, loaded: true },
+        [pid]: { items: [], total: 0, loading: false, loaded: false, erro: true },
       })));
   }, [pacienteExpandido]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -143,7 +155,7 @@ export default function Historico({ onNavigate }) {
             {items.length === 0 && !loading && (
               <tr>
                 <td colSpan={6} className="historico-vazio">
-                  {busca.length >= 3
+                  {erroBusca ? erroBusca : busca.length >= 3
                     ? `Nenhum resultado para "${busca}".`
                     : "Digite pelo menos 3 caracteres para buscar."}
                 </td>
@@ -194,6 +206,10 @@ export default function Historico({ onNavigate }) {
                           <div className="hist-pac-secao">
                             {!hp || hp.loading ? (
                               <div className="hist-pac-loading">Carregando histórico...</div>
+                            ) : hp.erro ? (
+                              <div className="hist-pac-loading">
+                                Não foi possível carregar os atendimentos deste paciente. Feche e abra de novo para tentar outra vez.
+                              </div>
                             ) : (
                               <>
                                 <div className="hist-pac-header">
