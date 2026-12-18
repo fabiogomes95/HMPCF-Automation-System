@@ -3,7 +3,8 @@ import {
   buscarPacientesAgrupados,
   listarAtendimentosPorPaciente,
 } from "../services/api";
-import { formatCPF } from "../utils";
+import { formatCPF, formatCNS } from "../utils";
+import EstadoVazio from "../components/ui/EstadoVazio";
 import "./Historico.css";
 
 
@@ -17,6 +18,11 @@ function formatHora(iso) {
   if (!iso) return "";
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+
+const DIA_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+function diaSemana(iso) {
+  return iso ? DIA_SEMANA[new Date(iso).getDay()] : "";
 }
 
 function formatDtnasc(dtnasc) {
@@ -114,179 +120,156 @@ export default function Historico({ onNavigate }) {
     setPacienteExpandido(prev => (prev === pacienteId ? null : pacienteId));
   }
 
-  return (
-    <div className="historico">
+  const textoVazio = erroBusca
+    ? { titulo: "Não foi possível buscar", texto: erroBusca }
+    : busca.trim().length >= 3
+      ? { titulo: `Nenhum paciente encontrado para "${busca.trim()}"`, texto: "Confira a grafia ou busque pelo CPF ou cartão do SUS." }
+      : { titulo: "Busque um paciente", texto: "Digite pelo menos 3 letras do nome, ou o CPF, ou o cartão do SUS." };
 
-      <div className="historico-header">
-        <div className="historico-titulo">
-          <h2>Busca de Pacientes</h2>
-          {!loading && (
-            <span className="historico-total">
-              {total} paciente{total !== 1 ? "s" : ""}
-            </span>
-          )}
+  return (
+    <div className="pg">
+      <div className="pg-topo">
+        <div>
+          <h2 className="pg-titulo">Histórico de pacientes</h2>
+          <p className="pg-subtitulo">
+            {busca.trim().length >= 3 && !loading
+              ? `${total.toLocaleString("pt-BR")} paciente${total !== 1 ? "s" : ""} encontrado${total !== 1 ? "s" : ""}`
+              : "Em que dias cada paciente deu entrada no sistema."}
+          </p>
         </div>
         <input
           ref={buscaRef}
-          className="historico-busca"
-          type="text"
-          placeholder="Buscar por nome, CPF ou cartão SUS..."
+          className="pg-input hist-busca"
+          type="search"
+          placeholder="Nome, CPF ou cartão do SUS"
+          aria-label="Buscar paciente por nome, CPF ou cartão do SUS"
           value={busca}
           onChange={handleBusca}
           autoComplete="off"
         />
       </div>
 
-      <div className="historico-tabela-wrap">
-        {loading && <div className="historico-loading">Carregando...</div>}
-
-        <table className="historico-tabela">
-          <thead>
-            <tr>
-              <th style={{ width: 44 }}>#</th>
-              <th>Paciente</th>
-              <th style={{ width: 130 }}>CPF</th>
-              <th style={{ width: 140 }}>Cartão SUS</th>
-              <th style={{ width: 90 }}>Entradas</th>
-              <th style={{ width: 130 }}>Última entrada</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 && !loading && (
+      <div className={`pg-tabela-caixa${loading ? " pg-carregando" : ""}`}>
+        {items.length === 0 ? (
+          <EstadoVazio titulo={loading ? "Buscando…" : textoVazio.titulo} texto={loading ? "" : textoVazio.texto} />
+        ) : (
+          <table className="pg-tabela hist-tabela">
+            <thead>
               <tr>
-                <td colSpan={6} className="historico-vazio">
-                  {erroBusca ? erroBusca : busca.length >= 3
-                    ? `Nenhum resultado para "${busca}".`
-                    : "Digite pelo menos 3 caracteres para buscar."}
-                </td>
+                <th>Paciente</th>
+                <th>CPF</th>
+                <th className="hist-opcional">Cartão SUS</th>
+                <th className="hist-num hist-opcional">Entradas</th>
+                <th>Última entrada</th>
+                <th aria-hidden="true"></th>
               </tr>
-            )}
+            </thead>
+            <tbody>
+              {items.map(pac => {
+                const pid  = pac.paciente_id;
+                const hp   = histPac[pid];
+                const isExp = pacienteExpandido === pid;
 
-            {items.map(pac => {
-              const pid  = pac.paciente_id;
-              const hp   = histPac[pid];
-              const isExp = pacienteExpandido === pid;
+                return (
+                  <Fragment key={pid}>
+                    {/* Linha do paciente: clique ou Enter abre os atendimentos */}
+                    <tr
+                      className={`hist-linha${isExp ? " aberta" : ""}`}
+                      onClick={() => toggleExpandido(pid)}
+                      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleExpandido(pid); } }}
+                      tabIndex={0}
+                      aria-expanded={isExp}
+                    >
+                      <td className="pg-forte">{pac.nome || "—"}</td>
+                      <td className="hist-doc">{pac.num_cpf ? formatCPF(pac.num_cpf) : <span className="pg-mudo">—</span>}</td>
+                      <td className="hist-doc hist-opcional">{pac.cns ? formatCNS(pac.cns) : <span className="pg-mudo">—</span>}</td>
+                      <td className="hist-num hist-opcional">{pac.total_entradas}</td>
+                      <td>{pac.ultima_data ? formatData(pac.ultima_data) : "—"}</td>
+                      <td className="hist-seta" aria-hidden="true">{isExp ? "▴" : "▾"}</td>
+                    </tr>
 
-              return (
-                <Fragment key={pid}>
-                  {/* Linha principal do paciente */}
-                  <tr
-                    className={`historico-row${isExp ? " expandida" : ""}`}
-                    onClick={() => toggleExpandido(pid)}
-                  >
-                    <td className="cel-id">{pid}</td>
-                    <td className="cel-nome">{pac.nome || "—"}</td>
-                    <td className="cel-cpf">
-                      {pac.num_cpf ? formatCPF(pac.num_cpf) : "—"}
-                    </td>
-                    <td className="cel-cns">{pac.cns || "—"}</td>
-                    <td className="cel-entradas">
-                      <span className="badge-entradas">{pac.total_entradas}x</span>
-                    </td>
-                    <td className="cel-ultima">
-                      {pac.ultima_data ? formatData(pac.ultima_data) : "—"}
-                    </td>
-                  </tr>
+                    {isExp && (
+                      <tr className="hist-detalhe">
+                        <td colSpan={6}>
+                          <div className="hist-detalhe-corpo">
+                            {/* Dados do paciente uma vez só (antes repetiam em cada linha) */}
+                            <dl className="hist-dados">
+                              <div><dt>CPF</dt><dd>{pac.num_cpf ? formatCPF(pac.num_cpf) : "—"}</dd></div>
+                              <div><dt>Cartão SUS</dt><dd>{pac.cns ? formatCNS(pac.cns) : "—"}</dd></div>
+                              <div><dt>Nascimento</dt><dd>{formatDtnasc(pac.dtnasc)}</dd></div>
+                              <div><dt>Entradas</dt><dd>{pac.total_entradas}</dd></div>
+                            </dl>
 
-                  {/* Linha expandida com histórico */}
-                  {isExp && (
-                    <tr className="detalhe-row">
-                      <td colSpan={6}>
-                        <div className="detalhe-corpo">
-                          {/* Cabeçalho do paciente */}
-                          <div className="detalhe-paciente-header">
-                            <strong>{pac.nome || "—"}</strong>
-                            <span className="detalhe-resumo">
-                              {pac.total_entradas} entrada{pac.total_entradas !== 1 ? "s" : ""}
-                              {" — última: "}{pac.ultima_data ? formatData(pac.ultima_data) : "—"}
-                            </span>
-                          </div>
-
-                          {/* Lista de atendimentos */}
-                          <div className="hist-pac-secao">
                             {!hp || hp.loading ? (
-                              <div className="hist-pac-loading">Carregando histórico...</div>
+                              <p className="pg-mudo hist-aviso">Carregando atendimentos…</p>
                             ) : hp.erro ? (
-                              <div className="hist-pac-loading">
+                              <div className="pg-mensagem pg-mensagem-erro">
                                 Não foi possível carregar os atendimentos deste paciente. Feche e abra de novo para tentar outra vez.
                               </div>
+                            ) : hp.total === 0 ? (
+                              <p className="pg-mudo hist-aviso">Sem atendimentos registrados.</p>
                             ) : (
-                              <>
-                                <div className="hist-pac-header">
-                                  <span className="hist-pac-contador">
-                                    {hp.total === 0 && "Sem atendimentos registrados"}
-                                    {hp.total === 1 && "1 atendimento"}
-                                    {hp.total > 1 && `${hp.total} atendimentos no histórico`}
-                                  </span>
-                                </div>
-
-                                {hp.total > 0 && (
-                                  <table className="hist-pac-tabela">
-                                    <thead>
-                                      <tr>
-                                        <th>ID</th>
-                                        <th>Data</th>
-                                        <th>Hora</th>
-                                        <th>CPF</th>
-                                        <th>Cartão SUS</th>
-                                        <th>Dt. Nascimento</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody>
-                                      {hp.items.map(ha => (
-                                        <tr key={ha.id}>
-                                          <td className="cel-id">{ha.id}</td>
-                                          <td>{formatData(ha.data_atendimento)}</td>
-                                          <td>{formatHora(ha.data_atendimento)}</td>
-                                          <td>{pac.num_cpf ? formatCPF(pac.num_cpf) : "—"}</td>
-                                          <td>{pac.cns || "—"}</td>
-                                          <td>{formatDtnasc(pac.dtnasc)}</td>
-                                        </tr>
-                                      ))}
-                                    </tbody>
-                                  </table>
-                                )}
-                              </>
+                              <table className="hist-atendimentos">
+                                <thead>
+                                  <tr>
+                                    <th>Data</th>
+                                    <th>Hora</th>
+                                    <th className="hist-opcional">Registro</th>
+                                    <th>Procedência</th>
+                                    <th className="hist-num hist-opcional">Nº interno</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {hp.items.map(ha => (
+                                    <tr key={ha.id}>
+                                      <td>{formatData(ha.data_atendimento)} <span className="pg-mudo">{diaSemana(ha.data_atendimento)}</span></td>
+                                      <td>{formatHora(ha.data_atendimento)}</td>
+                                      <td className="hist-opcional">{ha.registro ?? <span className="pg-mudo">—</span>}</td>
+                                      <td>
+                                        {/* Destaque por exceção: NORMAL fica sem selo */}
+                                        {ha.procedencia && ha.procedencia !== "NORMAL"
+                                          ? <span className="pg-selo">{ha.procedencia === "OBS" ? "UBS" : ha.procedencia}</span>
+                                          : <span className="pg-mudo">Normal</span>}
+                                      </td>
+                                      <td className="hist-num pg-mudo hist-opcional">#{ha.id}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
                             )}
-                          </div>
+                            {hp && hp.total > hp.items?.length && (
+                              <p className="pg-dica">Mostrando os {hp.items.length} mais recentes de {hp.total}.</p>
+                            )}
 
-                          {/* Rodapé */}
-                          <div className="detalhe-rodape">
-                            <span className="detalhe-hint">
-                              Para reabrir na recepção, vá para{" "}
-                              <strong>Recepção</strong> e digite o CPF:{" "}
-                              <strong>
-                                {pac.num_cpf ? formatCPF(pac.num_cpf) : "—"}
-                              </strong>
-                            </span>
-                            <button
-                              className="btn-ir-recepcao"
-                              onClick={e => { e.stopPropagation(); onNavigate("recepcao"); }}
-                            >
-                              Ir para Recepção
-                            </button>
+                            <div className="hist-rodape">
+                              <span className="pg-mudo">
+                                Para abrir na recepção, vá para <strong>Recepção</strong> e digite o CPF
+                                {pac.num_cpf ? <> <strong>{formatCPF(pac.num_cpf)}</strong></> : " ou o cartão do SUS"}.
+                              </span>
+                              <button
+                                className="pg-botao pg-botao-primario pg-botao-pequeno"
+                                onClick={e => { e.stopPropagation(); onNavigate("recepcao"); }}
+                              >
+                                Ir para Recepção
+                              </button>
+                            </div>
                           </div>
-
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
 
       {pages > 1 && (
-        <div className="historico-paginacao">
-          <button onClick={() => irPagina(page - 1)} disabled={page <= 1}>
-            ‹ Anterior
-          </button>
+        <div className="pg-paginacao">
+          <button className="pg-botao pg-botao-pequeno" onClick={() => irPagina(page - 1)} disabled={page <= 1}>← Anterior</button>
           <span>Página {page} de {pages}</span>
-          <button onClick={() => irPagina(page + 1)} disabled={page >= pages}>
-            Próxima ›
-          </button>
+          <button className="pg-botao pg-botao-pequeno" onClick={() => irPagina(page + 1)} disabled={page >= pages}>Próxima →</button>
         </div>
       )}
     </div>

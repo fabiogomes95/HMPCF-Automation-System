@@ -209,4 +209,5 @@
   .pg { padding: var(--esp-4) var(--esp-3) var(--esp-5); }
   .pg-tabela-caixa { overflow-x: auto; }
   .pg-tabela th { position: static; }
+  .pg-tabela th, .pg-tabela td { padding: var(--esp-2) var(--esp-3); }
 }
