@@ -10,6 +10,41 @@ const LABEL_ACAO = {
 };
 const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário" };
 
+// Tom do selo por ação: consulta neutra, criar/editar no acento, remover em vermelho
+const SELO_ACAO = { criar: " pg-selo-marca", atualizar: " pg-selo-marca", remover: " pg-selo-erro" };
+
+// Nomes das colunas do banco como a equipe conhece
+const LABEL_CAMPO = {
+  nome: "Nome", nome_social: "Nome social", dtnasc: "Nascimento", sexo: "Sexo", raca: "Raça/cor",
+  civil: "Estado civil", maepcn: "Nome da mãe", responsavel: "Responsável", ocupacao: "Ocupação",
+  num_cpf: "CPF", cns: "Cartão SUS", sem_documento: "Sem documento",
+  logpcn: "Endereço", co_lograd: "Tipo de logradouro", numpcn: "Número", bairro_pcnte: "Bairro",
+  ceppcn: "CEP", cidade: "Cidade", estado: "UF", ibge: "Código IBGE",
+  ddtel_pcnte: "DDD", tel_pcnte: "Telefone", nacionalidade: "Nacionalidade", naturalidade: "Naturalidade",
+  data_atendimento: "Data/hora", registro: "Registro", procedencia: "Procedência", idade: "Idade",
+  classificacao_risco: "Classificação de risco", hipotese_diagnostica: "Hipótese diagnóstica",
+  historia_clinica: "História clínica", observacoes: "Observações", paciente_id: "Paciente",
+  username: "Login", role: "Perfil", ativo: "Ativo", senha: "Senha",
+};
+const nomeCampo = (c) => LABEL_CAMPO[c] ?? c;
+const RESUMO_CAMPOS = 4;
+
+// Muitos campos: mostra os primeiros + "+N" (lista inteira no title e ao clicar)
+function CamposAlterados({ campos }) {
+  const [aberto, setAberto] = useState(false);
+  if (!campos?.length) return "—";
+  const nomes = campos.map(nomeCampo);
+  if (nomes.length <= RESUMO_CAMPOS || aberto) return nomes.join(", ");
+  return (
+    <span title={nomes.join(", ")}>
+      {nomes.slice(0, RESUMO_CAMPOS - 1).join(", ")}{" "}
+      <button type="button" className="aud-mais" onClick={() => setAberto(true)}>
+        +{nomes.length - (RESUMO_CAMPOS - 1)} campos
+      </button>
+    </span>
+  );
+}
+
 export default function Auditoria() {
   const [logs, setLogs]       = useState([]);
   const [total, setTotal]     = useState(0);
@@ -134,14 +169,13 @@ export default function Auditoria() {
                       <td className="pg-mudo aud-data">{formatDataHora(log.criado_em)}</td>
                       <td className="pg-forte">{log.usuario_username}</td>
                       <td>
-                        {/* Destaque por exceção: só a remoção chama atenção */}
-                        <span className={`pg-selo aud-acao${log.acao === "remover" ? " pg-selo-erro" : ""}`}>
+                        <span className={`pg-selo aud-acao${SELO_ACAO[log.acao] ?? ""}`}>
                           {LABEL_ACAO[log.acao] ?? log.acao}
                         </span>
                       </td>
-                      <td>{LABEL_RECURSO[log.recurso] ?? log.recurso} <span className="pg-mudo">#{log.recurso_id}</span></td>
+                      <td className="aud-registro">{LABEL_RECURSO[log.recurso] ?? log.recurso} <span className="pg-mudo">#{log.recurso_id}</span></td>
                       <td className="pg-mudo aud-campos">
-                        {log.campos_alterados?.length ? log.campos_alterados.join(", ") : "—"}
+                        <CamposAlterados campos={log.campos_alterados} />
                       </td>
                     </tr>
                   ))}

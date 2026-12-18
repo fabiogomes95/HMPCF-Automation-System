@@ -54,6 +54,11 @@
 /* ── Abas por grupo ───────────────────────────────────────────────────── */
 .bp-grupos { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid var(--bp-borda); }
 .bp-grupo { display: flex; align-items: flex-end; gap: 2px; }
+/* divisor sutil entre os grupos (DIA A DIA | NUTRIÇÃO | MÊS | CONSULTAS) */
+.bp-grupo + .bp-grupo::before {
+  content: ""; align-self: center; width: 1px; height: 18px;
+  background: var(--bp-borda); margin-right: 18px; margin-left: -6px;
+}
 .bp-grupo-rot {
   font-size: 10.5px; font-weight: 700; color: var(--bp-texto-3); text-transform: uppercase;
   letter-spacing: 0.06em; margin-right: 6px; padding-bottom: 11px;

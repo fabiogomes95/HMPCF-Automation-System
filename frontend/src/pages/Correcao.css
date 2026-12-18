@@ -97,7 +97,7 @@
 .cor-edit-dt .pg-input[type="time"] { width: 96px; }
 .cor-edit-reg { height: 30px; width: 80px; font-size: var(--texto-sm); }
 
-/* Excluir: discreto na linha; vermelho só ao apontar (o modal confirma) */
+/* Excluir: vermelho discreto (diferente do Editar); forte ao apontar. O modal confirma. */
 .cor-excluir {
   height: 30px;
   padding: 0 var(--esp-2);
@@ -110,7 +110,8 @@
   font-weight: var(--peso-forte);
   cursor: pointer;
 }
-.cor-excluir:hover { color: var(--cor-erro); background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); }
+.cor-excluir { color: var(--cor-erro); opacity: 0.8; }
+.cor-excluir:hover { opacity: 1; color: var(--cor-erro); background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); }
 .cor-excluir:focus-visible { outline: none; box-shadow: var(--foco); color: var(--cor-erro); }
 
 @media (max-width: 900px) {

@@ -60,6 +60,12 @@ function LinhaMigracaoAuto({ m }) {
   return null;
 }
 
+// Caminho da pasta de lotes encurtado pra barra de estado (o completo fica no title)
+function caminhoCurto(p) {
+  const partes = String(p).split(/[\\/]+/).filter(Boolean);
+  return partes.length > 2 ? `.../${partes.slice(-2).join("/")}` : String(p);
+}
+
 export default function Bpa() {
   const [aba, setAbaState] = useState(() => sessionStorage.getItem("hmpcf_bpa_aba") || "digitacao");
   const [status, setStatus] = useState(null); // null = verificando
@@ -158,7 +164,7 @@ export default function Bpa() {
               {status.pasta_lotes && (
                 <span className="sep" title="Onde este notebook grava os lotes de digitação">·</span>
               )}
-              {status.pasta_lotes && <span title="Onde este notebook grava os lotes de digitação">lotes em {status.pasta_lotes}</span>}
+              {status.pasta_lotes && <span title={`Onde este notebook grava os lotes de digitação: ${status.pasta_lotes}`}>lotes: {caminhoCurto(status.pasta_lotes)}</span>}
               <button className="bp-btn-sec" onClick={recarregar} disabled={recarregando}>
                 {recarregando ? "Recarregando…" : "Recarregar"}
               </button>

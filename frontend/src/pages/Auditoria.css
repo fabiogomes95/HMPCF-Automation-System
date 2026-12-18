@@ -3,3 +3,10 @@
 .aud-data { white-space: nowrap; }
 .aud-acao { min-width: 128px; justify-content: center; } /* mesma largura: as colunas seguintes começam alinhadas */
 .aud-campos { font-size: var(--texto-sm); }
+.aud-registro { white-space: nowrap; }
+.aud-mais {
+  border: 0; background: none; padding: 0; font: inherit; cursor: pointer;
+  color: var(--cor-marca); font-weight: var(--peso-forte);
+}
+.aud-mais:hover { text-decoration: underline; }
+.aud-mais:focus-visible { outline: none; box-shadow: var(--foco); border-radius: var(--raio-sm); }
