@@ -54,6 +54,9 @@ Auditoria e Usuários ficam no fim do menu, e Trocar senha no menu do nome) ·
 
 - O **navegador** do notebook carrega as telas do servidor e chama o BPA local
   (`localhost:8503`), que só aceita pedidos vindos do sistema do hospital.
+- **Sem rede** (servidor fora do ar): o faturamento abre `localhost:8503/ui` no
+  notebook — as mesmas telas do BPA, compiladas em `bpa/ui` — e continua digitando
+  e gerando o BPA. O que depende do servidor (migração, conferência) espera a rede.
 - O **BPA local** lê pacientes/atendimentos do servidor com o usuário
   `bpa_leitura` (só leitura), grava no Firebird do próprio notebook e manda
   uma cópia dos lotes de digitação pro servidor.
@@ -166,7 +169,7 @@ cd frontend && npm install
 ```bash
 cd backend  && .venv\Scripts\uvicorn app.main:app --reload --port 8001
 cd frontend && npm run dev          # telas com proxy /api -> backend
-cd frontend && npm run build:bpa    # página própria do BPA local (bpa/ui) -- fora de uso: os notebooks usam as telas do servidor
+cd frontend && npm run build:bpa    # modo offline do BPA (bpa/ui, versionado: os notebooks não têm Node) -- rodar quando mudar as telas do BPA
 ```
 
 Servidor novo ou restauração depois de pane:
@@ -251,7 +254,7 @@ bpa/                BPA local dos notebooks
   bpa_gerador.py    layout BPA-I (DATASUS), validado byte a byte
   nutricao.py       leitura da planilha da nutrição
   conferencia.py    digitado x importado no BPA Magnético
-  ui/               página própria do BPA compilada (fora de uso)
+  ui/               telas do BPA compiladas pro modo offline (localhost:8503/ui, versionado)
   instalar.ps1      instala/atualiza + liga com o Windows + atalho
 scripts/servidor/   backup (serviço, criptografia, nuvem)
 docs/               arquitetura, recuperação do servidor, pendências, histórico
