@@ -121,12 +121,6 @@ export function validarCNS(cns) {
   return sum % 11 === 0;
 }
 
-export function calcularTurno(hora) {
-  if (!hora) return "DIURNO";
-  const h = parseInt(hora.split(":")[0], 10);
-  return h >= 7 && h <= 18 ? "DIURNO" : "NOTURNO";
-}
-
 export function horaAtual() {
   const agora = new Date();
   return `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
@@ -171,20 +165,6 @@ export function horaDe(iso) {
 
 // 1234 → "1.234"
 export const formatNumero = (n) => (n ?? 0).toLocaleString("pt-BR");
-
-export function dataOperacional(dataStr, hora) {
-  if (!dataStr || !hora) return dataStr || "";
-  const turno = calcularTurno(hora);
-  if (turno === "DIURNO") return dataStr;
-  const partes = dataStr.split("/");
-  const d = new Date(
-    parseInt(partes[2], 10),
-    parseInt(partes[1], 10) - 1,
-    parseInt(partes[0], 10)
-  );
-  d.setDate(d.getDate() - 1);
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-}
 
 // Mínimo pra senha NOVA -- manter igual a SENHA_MIN em backend/app/services/auth_service.py
 // (o servidor confere de novo; aqui é só pra avisar antes de mandar).
