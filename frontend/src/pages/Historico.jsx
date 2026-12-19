@@ -3,7 +3,7 @@ import {
   buscarEntradas, mensagemErro, reimportarPlanilhas, resumoPlanilhas, situacaoImportacao,
 } from "../services/api";
 import "./Historico.css";
-import { formatCNS } from "../utils";
+import { formatCNS, formatCPF, formatNumero, isoParaBR } from "../utils";
 
 // Aba Histórico (recepção, faturamento e TI) -- juntou o antigo Histórico e as
 // Entradas em dez/2026: em que dias o paciente deu entrada e quantas vezes, no
@@ -20,19 +20,12 @@ const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 // "OBS" é como a UBS está gravada no banco (ver ProcedenciaSelector)
 const ROTULO_PROCEDENCIA = { OBS: "UBS" };
 
-const fmt = (n) => (n ?? 0).toLocaleString("pt-BR");
-function fmtData(iso) {
-  if (!iso) return "—";
-  const [a, m, d] = iso.split("-");
-  return `${d}/${m}/${a}`;
-}
+const fmtData = (iso) => isoParaBR(iso) || "—";
 function diaSemana(iso) {
   const [a, m, d] = iso.split("-").map(Number);
   return DIAS_SEMANA[new Date(a, m - 1, d).getDay()];
 }
-function fmtCpf(c) {
-  return c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : c || "—";
-}
+const fmtCpf = (c) => (c ? formatCPF(c) : "—");
 
 // Com vários pacientes no resultado cada um vem fechado (só o resumo) e abre
 // no clique; com um só, já vem aberto. Na impressão saem todos abertos (CSS).
@@ -64,7 +57,7 @@ function Pessoa({ p, abertoInicial, mostrarFonte, onAbrirRecepcao }) {
           </div>
         </div>
         <div className="en-total">
-          <strong>{fmt(p.total)}</strong>
+          <strong>{formatNumero(p.total)}</strong>
           <span>{p.total === 1 ? "entrada" : "entradas"}</span>
           <small>{p.total > 1 ? `de ${fmtData(p.primeira)} a ${fmtData(p.ultima)}` : fmtData(p.ultima)}</small>
           <span className="en-abrir no-print" aria-hidden="true">{aberto ? "Fechar ▴" : "Ver entradas ▾"}</span>
@@ -82,7 +75,7 @@ function Pessoa({ p, abertoInicial, mostrarFonte, onAbrirRecepcao }) {
       )}
       {anos.map((ano) => (
         <section key={ano} className="en-ano">
-          <h3>{ano} <span>{fmt(porAno[ano].length)}</span></h3>
+          <h3>{ano} <span>{formatNumero(porAno[ano].length)}</span></h3>
           <ul>
             {porAno[ano].map((e, i) => (
               <li key={`${e.data}-${i}`} title={e.origens.join("\n")}>
@@ -235,7 +228,7 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
         </div>
         {planilhas?.total > 0 && (
           <p className="en-cobertura">
-            Planilhas: {fmt(planilhas.total)} entradas de {fmtData(planilhas.inicio)} a {fmtData(planilhas.fim)}
+            Planilhas: {formatNumero(planilhas.total)} entradas de {fmtData(planilhas.inicio)} a {fmtData(planilhas.fim)}
             {planilhas.importado_em && ` · importadas em ${new Date(planilhas.importado_em).toLocaleDateString("pt-BR")}`}
             {" "}· meses que não estão nas planilhas não aparecem.
           </p>
@@ -252,8 +245,8 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
           <>
             <div className="en-barra no-print">
               <span>
-                {fmt(resultado.pessoas.length)} {resultado.pessoas.length === 1 ? "paciente" : "pacientes"} ·{" "}
-                {fmt(resultado.pessoas.reduce((s, p) => s + p.total, 0))} entradas
+                {formatNumero(resultado.pessoas.length)} {resultado.pessoas.length === 1 ? "paciente" : "pacientes"} ·{" "}
+                {formatNumero(resultado.pessoas.reduce((s, p) => s + p.total, 0))} entradas
               </span>
               <button type="button" onClick={() => window.print()}>Imprimir</button>
             </div>
@@ -266,7 +259,7 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
             </div>
             {resultado.limitado && (
               <div className="en-aviso">
-                Mostrando {fmt(resultado.pessoas.length)} de {fmt(resultado.total_pessoas)} pessoas — digite o nome
+                Mostrando {formatNumero(resultado.pessoas.length)} de {formatNumero(resultado.total_pessoas)} pessoas — digite o nome
                 mais completo ou busque pelo CPF.
               </div>
             )}

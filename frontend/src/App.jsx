@@ -46,7 +46,6 @@ export default function App() {
     const salva = sessionStorage.getItem("hmpcf_tela");
     return TELAS.some((t) => t.id === salva) ? salva : null; // null = primeira aba do papel
   });
-  const [edicao, setEdicao] = useState(null);
   // Atendimento manual vindo da Correção (TI): A4 completa, atendimento NOVO,
   // com data/hora escolhidas lá. Ver Recepcao `manual`.
   const [manual, setManual] = useState(null);
@@ -102,31 +101,18 @@ export default function App() {
   }
 
   function navRecepcao() {
-    setEdicao(null);
     setManual(null);
     setDocumentoInicial(null);
     setTela("recepcao");
   }
 
   function abrirNaRecepcao(documento) {
-    setEdicao(null);
     setManual(null);
     setDocumentoInicial({ documento, em: Date.now() }); // "em": abrir o mesmo de novo remonta
     setTela("recepcao");
   }
 
-  function abrirEdicao(dadosEdicao) {
-    setEdicao(dadosEdicao);
-    setTela("recepcao");
-  }
-
-  function fecharEdicao() {
-    setEdicao(null);
-    setTela("historico");
-  }
-
   function abrirManual(dados) {
-    setEdicao(null);
     setManual(dados);
     setTela("recepcao");
   }
@@ -195,12 +181,11 @@ export default function App() {
 
       {telaAtual === "recepcao" && (
         <Recepcao
-          // key: trocar de modo (normal/edição/manual) remonta a tela do zero
-          key={manual ? "manual" : edicao ? `edicao-${edicao.atendimentoId}` : documentoInicial ? `doc-${documentoInicial.em}` : "normal"}
-          edicao={edicao}
-          documentoInicial={edicao || manual ? null : documentoInicial?.documento}
+          // key: trocar de modo (normal/manual) remonta a tela do zero
+          key={manual ? "manual" : documentoInicial ? `doc-${documentoInicial.em}` : "normal"}
+          documentoInicial={manual ? null : documentoInicial?.documento}
           manual={manual}
-          onVoltar={manual ? fecharManual : fecharEdicao}
+          onVoltar={fecharManual}
         />
       )}
       {telaAtual === "historico" && (

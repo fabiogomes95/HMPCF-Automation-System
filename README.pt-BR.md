@@ -20,12 +20,12 @@ faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 | **Correção** (TI) | corrigir/lançar/excluir atendimento (nunca o paciente) e limpar repetidos do mês | servidor |
 | **Painel** (TI) | atendimentos do dia/plantão/mês, movimento por hora, perfil, qualidade do cadastro e **saúde do backup** — só números agregados | servidor, `GET /api/v1/ti/painel` |
 | **Auditoria e usuários** (TI) | quem criou/editou/apagou o quê e quem consultou cada paciente (LGPD); gestão de contas | servidor |
-| **Entradas** (faturamento, TI) | em que dias o paciente deu entrada e quantas vezes — no sistema e nas **planilhas manuais desde ago/2021** — pra achar o boletim impresso (guardado por data) | servidor, `GET /api/v1/entradas` |
-| **Diretoria** (celular) | app só de consulta pro diretor, dentro e fora do hospital (Tailscale): **Hoje** (dia, plantão, mês, por hora), **Pacientes** (a busca das Entradas, CPF/SUS mascarados, toda consulta na auditoria) e **Volume** (por dia/mês, comparação com o mês anterior, faixa etária, bairros) | servidor, `/api/v1/diretoria` — guia: [`docs/DIRETORIA.md`](docs/DIRETORIA.md) |
+| **Histórico** (todos os perfis) | em que dias o paciente deu entrada e quantas vezes — no sistema (com registro e procedência) e nas **planilhas manuais desde ago/2021** — pra achar o boletim impresso (guardado por data); **Abrir na Recepção** já carrega o paciente | servidor, `GET /api/v1/entradas` |
+| **Diretoria** (celular) | app só de consulta pro diretor, dentro e fora do hospital (Tailscale): **Hoje** (dia, plantão, mês, por hora), **Pacientes** (a busca do Histórico, CPF/SUS mascarados, toda consulta na auditoria) e **Volume** (por dia/mês, comparação com o mês anterior, faixa etária, bairros) | servidor, `/api/v1/diretoria` — guia: [`docs/DIRETORIA.md`](docs/DIRETORIA.md) |
 | **BPA** (faturamento) | Digitação (médicos), Enfermeiros, **Nutrição do mês**, Migração pro Firebird, Conferência, Buscar prontuário → arquivos BPA-I pra importar no BPA Magnético | telas no servidor, trabalho no notebook (`bpa/`) |
 
 Perfis: **recepção** (Recepção, Histórico, Planilha) · **faturamento** (BPA —
-abre nela —, Entradas, Recepção, Histórico, Planilha) · **TI** (tudo; Correção,
+abre nela —, Recepção, Histórico, Planilha) · **TI** (tudo; Correção,
 Auditoria e Usuários ficam no fim do menu, e Trocar senha no menu do nome) ·
 **diretoria** (só o app da diretoria; o servidor barra qualquer outra rota).
 
@@ -141,7 +141,7 @@ atalho **HMPCF - BPA**. Detalhes: [`bpa/README.md`](bpa/README.md).
   `BPA_ENFERMEIROS_<data>.txt`, `BPA_NUTRICAO_<AAAAMM>.txt`.
 - O **SUS/CNS nunca vai no BPA-I**; paciente sem CPF vai como *sem documento*.
 
-### Planilhas manuais (aba Entradas)
+### Planilhas manuais (aba Histórico)
 
 As planilhas da recepção de antes do sistema (ago/2021 em diante) ficam em
 `C:\HMPCF\planilhas_manuais\` no servidor — **fora do repositório** (têm dados
@@ -216,7 +216,7 @@ perfil TI (403 para os outros).
 | `pacientes` | `GET /pacientes` (`q`) · `GET /pacientes/busca` · `GET/PUT /pacientes/{id}` · `POST /pacientes` · `DELETE /pacientes/{id}` **TI** |
 | `recepcao` | `GET /recepcao` · `/recentes` · `/pacientes/agrupado` · `/paciente/{id}` · `/planilha` · `/planilha/plantao` · `GET/PUT /planilha/ajustes` (ordem e hora da planilha) · `GET/PUT /recepcao/{id}` · `POST /recepcao` · `DELETE /recepcao/{id}/repetido` (duplicata real, até 15 min) · `POST /conferencia-planilha` (BPA › Migração) |
 | `ti` | `GET/POST /ti/usuarios` · `PATCH /ti/usuarios/{id}/senha` · `PATCH /ti/usuarios/{id}/ativo` · `DELETE /ti/atendimentos/{id}` · `GET /ti/painel` — **TI** |
-| `entradas` | `GET /entradas?q=&fonte=ambos\|sistema\|planilhas` · `GET /entradas/planilhas` — faturamento e TI · `GET/POST /entradas/planilhas/importacao` (reimportar) **TI** |
+| `entradas` | `GET /entradas?q=&fonte=ambos\|sistema\|planilhas` · `GET /entradas/planilhas` — todos os perfis do sistema · `GET/POST /entradas/planilhas/importacao` (reimportar) **TI** |
 | `diretoria` | `GET /diretoria/painel?periodo=` (painel sem backup/BPA/qualidade) · `GET /diretoria/pacientes?q=` (registra consulta na auditoria) · `/diretoria/push/*` (avisos no celular) — diretoria e TI |
 | `auditoria` | `GET /auditoria` (`paciente_documento=` CPF/CNS: todos os acessos a esse paciente) **TI** |
 | infra | `GET /health` |
