@@ -51,7 +51,8 @@ export default function ResumoMes({ onVoltar }) {
             titulo={`Resumo de atendimentos · ${MESES_LONGOS[gerado.getMonth()]} de ${gerado.getFullYear()}`}
             detalhe={`Dia 1 até ${gerado.getDate()}/${gerado.getMonth() + 1}, às ${gerado.toTimeString().slice(0, 5)}`}
           />
-          <MargensImpressao pagina="resumo" geradoEm={gerado}
+          {/* sem geradoEm: a data já está na frase "Fonte: … Gerado em" do fim */}
+          <MargensImpressao pagina="resumo"
             continuacao={`Resumo de atendimentos · ${MESES_LONGOS[gerado.getMonth()]} de ${gerado.getFullYear()}`} />
 
           <div className="dr-folha-kpis">

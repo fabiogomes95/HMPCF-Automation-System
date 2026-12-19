@@ -49,10 +49,12 @@ const css = (t) => `"${String(t).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 // Rodapé (gerado em + "Página X de Y") e cabeçalho discreto de continuação a
 // partir da 2ª página, nas margens da folha. Funciona na impressão do Edge/Chrome;
 // o Safari do iPhone ainda não desenha essas margens (o PDF sai sem elas).
+// Sem geradoEm o rodapé fica só "HMPCF" (o Resumo já escreve a data no texto).
 export function MargensImpressao({ pagina, continuacao, geradoEm }) {
+  const rodape = geradoEm ? `Gerado em ${dataHoraBR(geradoEm)} · HMPCF` : "HMPCF";
   const estilo = `
 @page ${pagina} {
-  @bottom-left { content: ${css(`Gerado em ${dataHoraBR(geradoEm)} · HMPCF`)}; font: 8pt Arial, sans-serif; color: #555; }
+  @bottom-left { content: ${css(rodape)}; font: 8pt Arial, sans-serif; color: #555; }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt Arial, sans-serif; color: #555; }
   @top-left { content: ${css(`${HOSPITAL.replace(" ", " ")} · ${continuacao} (continuação)`)}; font: 8pt Arial, sans-serif; color: #555; }
 }
