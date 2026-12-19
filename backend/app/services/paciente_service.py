@@ -1,6 +1,7 @@
 import re
 from typing import Optional
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
@@ -79,16 +80,24 @@ class PacienteService:
         """Cria paciente verificando unicidade de CPF e CNS."""
         if data.num_cpf:
             if await self._repo.get_by_cpf(data.num_cpf):
-                raise ConflictError(f"Paciente com CPF {data.num_cpf} já existe")
+                raise ConflictError("Já existe paciente com este CPF")
         if data.cns:
             if await self._repo.get_by_cns(data.cns):
-                raise ConflictError(f"Paciente com CNS {data.cns} já existe")
+                raise ConflictError("Já existe paciente com este cartão SUS")
 
         # Só o CPF importa pra essa marcação -- sinaliza sem_documento sozinho
         # quando a recepção deixa o CPF em branco, sem precisar de nada na tela
         # (usado futuramente na exportação BPA/Firebird).
         paciente = Paciente(**data.model_dump(), sem_documento=not data.num_cpf)
-        paciente = await self._repo.add(paciente)
+        # A conferência acima não basta quando outro PC grava o mesmo CPF/CNS
+        # no mesmo instante: o banco recusa (unique) e isso virava erro 500.
+        # O savepoint deixa a sessão usável e a resposta vira 409, que a
+        # Recepção já trata usando o cadastro que o outro PC criou.
+        try:
+            async with self.session.begin_nested():
+                paciente = await self._repo.add(paciente)
+        except IntegrityError as e:
+            raise ConflictError("Já existe paciente com este CPF ou cartão SUS") from e
         await self._auditoria.registrar(self._usuario, "criar", "paciente", paciente.id)
         return PacienteResponse.model_validate(paciente)
 
