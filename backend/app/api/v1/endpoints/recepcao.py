@@ -4,7 +4,7 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
-from app.api.deps import CurrentUser, DBSession, FaturamentoUser, TIUser
+from app.api.deps import CurrentUser, DBSession, FaturamentoUser, RecepcaoOuTIUser, TIUser
 from app.core.exceptions import ValidationError
 from app.models.usuario import Usuario
 from app.schemas.common import PaginatedResponse
@@ -17,6 +17,7 @@ from app.schemas.recepcao import (
     RecepcaoUpdate,
 )
 from app.services import planilha_ajustes_service
+from app.services.auditoria_service import AuditoriaService
 from app.services.conferencia_planilha_service import TAMANHO_MAXIMO, ConferenciaPlanilhaService
 from app.services.recepcao_service import RecepcaoService
 
@@ -138,11 +139,21 @@ async def planilha_ajustes(
 )
 async def salvar_planilha_ajustes(
     body: AjustesPlantao,
-    _: CurrentUser,
+    session: DBSession,
+    usuario: RecepcaoOuTIUser,
     dia: date = Query(...),
     turno: Literal["DIURNO", "NOTURNO"] = Query(...),
 ) -> dict:
-    return planilha_ajustes_service.salvar(dia, turno, body.ordem, body.horas)
+    antes = planilha_ajustes_service.do_plantao(dia, turno)
+    depois = planilha_ajustes_service.salvar(dia, turno, body.ordem, body.horas)
+    campos = planilha_ajustes_service.campos_mudados(antes, depois)
+    if campos:
+        # recurso_id = o dia do plantão (AAAAMMDD); o turno vai junto nos campos
+        await AuditoriaService(session).registrar(
+            usuario, "atualizar", "planilha", int(dia.strftime("%Y%m%d")),
+            [f"plantao_{turno.lower()}", *campos],
+        )
+    return depois
 
 
 @router.get(

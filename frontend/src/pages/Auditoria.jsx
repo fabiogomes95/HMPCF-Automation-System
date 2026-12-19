@@ -8,7 +8,7 @@ const LABEL_ACAO = {
   criar: "Criou", atualizar: "Editou", remover: "Removeu",
   consultar: "Consultou", buscar_doc: "Buscou por CPF/SUS",
 };
-const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário" };
+const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia" };
 
 // Tom do selo por ação: consulta neutra, criar/editar no acento, remover em vermelho
 const SELO_ACAO = { criar: " pg-selo-marca", atualizar: " pg-selo-marca", remover: " pg-selo-erro" };
@@ -25,8 +25,15 @@ const LABEL_CAMPO = {
   classificacao_risco: "Classificação de risco", hipotese_diagnostica: "Hipótese diagnóstica",
   historia_clinica: "História clínica", observacoes: "Observações", paciente_id: "Paciente",
   username: "Login", role: "Perfil", ativo: "Ativo", senha: "Senha",
+  plantao_diurno: "Plantão diurno", plantao_noturno: "Plantão noturno",
+  ordem_planilha: "Ordem", ordem_automatica: "Voltou à ordem automática", hora_planilha: "Hora",
 };
 const nomeCampo = (c) => LABEL_CAMPO[c] ?? c;
+// Na planilha o "id" é o dia do plantão (AAAAMMDD)
+function idRegistro(log) {
+  const id = String(log.recurso_id);
+  return log.recurso === "planilha" && id.length === 8 ? `${id.slice(6)}/${id.slice(4, 6)}/${id.slice(0, 4)}` : `#${id}`;
+}
 const RESUMO_CAMPOS = 4;
 
 // Muitos campos: mostra os primeiros + "+N" (lista inteira no title e ao clicar)
@@ -110,6 +117,7 @@ export default function Auditoria() {
               <option value="paciente">Paciente</option>
               <option value="atendimento">Atendimento</option>
               <option value="usuario">Usuário</option>
+              <option value="planilha">Planilha</option>
             </select>
           </label>
           <label className="pg-campo">
@@ -173,7 +181,7 @@ export default function Auditoria() {
                           {LABEL_ACAO[log.acao] ?? log.acao}
                         </span>
                       </td>
-                      <td className="aud-registro">{LABEL_RECURSO[log.recurso] ?? log.recurso} <span className="pg-mudo">#{log.recurso_id}</span></td>
+                      <td className="aud-registro">{LABEL_RECURSO[log.recurso] ?? log.recurso} <span className="pg-mudo">{idRegistro(log)}</span></td>
                       <td className="pg-mudo aud-campos">
                         <CamposAlterados campos={log.campos_alterados} />
                       </td>

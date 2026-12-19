@@ -17,7 +17,8 @@ import {
   REFRESH_MES_MS, porHorario, chaveAjuste, ordenarPlantao,
 } from "./planilha/regrasPlanilha";
 
-export default function PlanilhaAtendimentos() {
+// podeAjustar: ordem e hora só a recepção e a TI mudam (o servidor confere de novo)
+export default function PlanilhaAtendimentos({ podeAjustar = false }) {
   // Ao abrir a página: mês/dia/turno já vêm no plantão vigente (evita
   // renderizar o mês inteiro de cara -- com ~6mil atendimentos/mês isso
   // travava a página). "Ver o mês todo" continua disponível trocando os
@@ -395,7 +396,7 @@ export default function PlanilhaAtendimentos() {
 
         {!erro && grupos.map(grupo => {
           const ajuste = ajusteDo(grupo);
-          const podeMover = !termoPaciente; // com filtro de paciente o plantão aparece pela metade
+          const podeMover = podeAjustar && !termoPaciente; // com filtro de paciente o plantão aparece pela metade
           return (
           <div className="planilha-grupo" key={`${grupo.dia_referencia}-${grupo.turno}`}>
             <div className={`planilha-plantao planilha-plantao-${grupo.turno.toLowerCase()}`}>
@@ -404,7 +405,7 @@ export default function PlanilhaAtendimentos() {
                 {formatDiaReferencia(grupo.dia_referencia)}
               </span>
               <span className="planilha-plantao-acoes">
-                {ajuste.ordem.length > 0 && (
+                {podeAjustar && ajuste.ordem.length > 0 && (
                   <button
                     type="button"
                     className="btn-ordem-automatica no-print"
@@ -543,6 +544,8 @@ export default function PlanilhaAtendimentos() {
                             <button className="btn-salvar-registro" onClick={() => handleSalvarHora(grupo, item)} aria-label="Salvar hora">✓</button>
                             <button className="btn-cancelar-registro" onClick={() => setEditHoraId(null)} aria-label="Cancelar">✕</button>
                           </span>
+                        ) : !podeAjustar ? (
+                          <span className={horaAjustada ? "hora-ajustada" : undefined}>{hora}</span>
                         ) : (
                           <button
                             type="button"

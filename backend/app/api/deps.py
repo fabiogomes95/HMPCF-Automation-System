@@ -105,6 +105,16 @@ async def get_equipe_user(usuario: CurrentUser) -> Usuario:
 EquipeUser = Annotated[Usuario, Depends(get_equipe_user)]
 
 
+async def get_recepcao_ou_ti_user(usuario: CurrentUser) -> Usuario:
+    """Quem monta a planilha do mês: recepção e TI (faturamento e diretoria só olham)."""
+    if usuario.role not in ("recepcao", "ti"):
+        raise ForbiddenError("Só a recepção e a TI ajustam a planilha")
+    return usuario
+
+
+RecepcaoOuTIUser = Annotated[Usuario, Depends(get_recepcao_ou_ti_user)]
+
+
 async def get_diretoria_user(usuario: CurrentUser) -> Usuario:
     # TI entra também, pra conferir as telas da diretoria.
     if usuario.role not in ("diretoria", "ti"):

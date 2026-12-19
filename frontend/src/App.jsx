@@ -191,7 +191,7 @@ export default function App() {
       {telaAtual === "historico" && (
         <Historico podeImportar={usuario.role === "ti"} onAbrirRecepcao={abrirNaRecepcao} />
       )}
-      {telaAtual === "planilha" && <PlanilhaAtendimentos />}
+      {telaAtual === "planilha" && <PlanilhaAtendimentos podeAjustar={["recepcao", "ti"].includes(usuario.role)} />}
       {telaAtual === "painel" && <Painel />}
       {telaAtual === "auditoria" && <Auditoria />}
       {telaAtual === "usuarios" && <GerenciarUsuarios usuarioAtual={usuario} />}

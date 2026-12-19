@@ -50,6 +50,20 @@ def do_mes(ano: int, mes: int) -> dict:
     return {k: v for k, v in _ler().items() if k.startswith(prefixo)}
 
 
+def do_plantao(dia: date, turno: str) -> dict:
+    return _ler().get(chave(dia, turno), {"ordem": [], "horas": {}})
+
+
+def campos_mudados(antes: dict, depois: dict) -> list[str]:
+    """O que mudou num plantão, pra Auditoria (sem dado de paciente)."""
+    campos = []
+    if list(antes.get("ordem", [])) != list(depois.get("ordem", [])):
+        campos.append("ordem_planilha" if depois.get("ordem") else "ordem_automatica")
+    if dict(antes.get("horas", {})) != dict(depois.get("horas", {})):
+        campos.append("hora_planilha")
+    return campos
+
+
 def salvar(dia: date, turno: str, ordem: list[int], horas: dict[str, str]) -> dict:
     for h in horas.values():
         if not _HORA.match(h):
