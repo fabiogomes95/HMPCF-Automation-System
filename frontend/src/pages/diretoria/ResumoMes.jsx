@@ -49,7 +49,7 @@ export default function ResumoMes({ onVoltar }) {
           <header className="dr-folha-topo">
             <img src="/img/apple-touch-icon.png" alt="" />
             <div>
-              <strong>Hospital Municipal Presidente Café Filho</strong>
+              <strong>Hospital Municipal Presidente Café{"\u00a0"}Filho</strong>
               <span>Resumo de atendimentos · {MESES_LONGOS[gerado.getMonth()]} de {gerado.getFullYear()}</span>
               <span className="dr-sub">
                 Dia 1 até {gerado.getDate()}/{gerado.getMonth() + 1}, às {gerado.toTimeString().slice(0, 5)}
@@ -77,6 +77,13 @@ export default function ResumoMes({ onVoltar }) {
           <section>
             <h3>Atendimentos por dia</h3>
             <Barras altura={90} itens={mes.serie.map((s) => ({ titulo: s.chave.split("-").reverse().slice(0, 2).join("/"), valor: s.total }))} />
+            {/* primeiro e último dia da série, pra quem lê o PDF saber o período das barras */}
+            {mes.serie.length > 1 && (
+              <div className="dr-eixo">
+                <span>{mes.serie[0].chave.split("-").reverse().slice(0, 2).join("/")}</span>
+                <span>{mes.serie[mes.serie.length - 1].chave.split("-").reverse().slice(0, 2).join("/")}</span>
+              </div>
+            )}
           </section>
 
           <div className="dr-folha-2col">

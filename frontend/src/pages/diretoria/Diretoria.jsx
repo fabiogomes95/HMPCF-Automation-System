@@ -453,7 +453,7 @@ function AbaPacientes() {
                     <span className="dr-sub">última {dataBR(p.ultima)}</span>
                   </span>
                 </span>
-                <span className="dr-resultado-qtd"><strong>{fmt(p.total)}</strong><span>entradas</span></span>
+                <span className="dr-resultado-qtd"><strong>{fmt(p.total)}</strong><span>{p.total === 1 ? "entrada" : "entradas"}</span></span>
               </button>
             );
           })}
