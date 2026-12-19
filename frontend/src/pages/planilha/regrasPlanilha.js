@@ -71,6 +71,8 @@ export function calcularIdadeEm(dtnascBR, dataReferencia) {
   const [diaStr, mesStr, anoStr] = partes;
   const nasc = new Date(Number(anoStr), Number(mesStr) - 1, Number(diaStr));
   if (Number.isNaN(nasc.getTime())) return "";
+  // Nascimento depois do atendimento (erro de digitação em dado antigo): sem idade
+  if (nasc > dataReferencia) return "";
 
   let anos = dataReferencia.getFullYear() - nasc.getFullYear();
   let meses = dataReferencia.getMonth() - nasc.getMonth();
