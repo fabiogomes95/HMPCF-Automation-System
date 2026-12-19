@@ -28,8 +28,9 @@ async def dados(session: AsyncSession):
     session.add(p)
     await session.flush()
     # no sistema: 10/09/2026 08:00 (também está na planilha) e 15/09/2026
-    for dt in (datetime(2026, 9, 10, 8, 0, tzinfo=FUSO), datetime(2026, 9, 15, 23, 50, tzinfo=FUSO)):
-        session.add(RecepcaoAtendimento(paciente_id=p.id, data_atendimento=dt))
+    session.add(RecepcaoAtendimento(paciente_id=p.id, data_atendimento=datetime(2026, 9, 10, 8, 0, tzinfo=FUSO),
+                                    registro=123, procedencia="SAMU"))
+    session.add(RecepcaoAtendimento(paciente_id=p.id, data_atendimento=datetime(2026, 9, 15, 23, 50, tzinfo=FUSO)))
     session.add_all([
         _planilha(date(2026, 9, 10), time(8, 20), "JOSE DA CONCEICAO", CPF, 10),     # mesmo atendimento
         _planilha(date(2022, 5, 3), time(7, 30), "JOSE DA CONCEICAO", CPF, 20),
@@ -51,6 +52,9 @@ async def test_por_cpf_nas_duas_fontes_junta_o_mesmo_dia(session, dados):
     assert sorted(dia10["fontes"]) == ["planilha", "sistema"]                # uma entrada só
     assert p["entradas"][3]["pelo_nome"] is True                             # linha sem CPF, achada pelo nome
     assert p["por_ano"] == {2026: 2, 2022: 1, 2021: 1}
+    # registro e procedência vêm do sistema, mesmo na entrada juntada com a planilha
+    assert dia10["registro"] == 123 and dia10["procedencia"] == "SAMU" and dia10["atendimento_id"]
+    assert p["entradas"][2]["registro"] is None and p["entradas"][2]["atendimento_id"] is None  # só planilha
 
 
 @pytest.mark.asyncio

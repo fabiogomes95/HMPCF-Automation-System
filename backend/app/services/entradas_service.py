@@ -1,4 +1,4 @@
-"""Aba Entradas: em que dias o paciente deu entrada no hospital (e quantas vezes),
+"""Aba Histórico (antes "Entradas"; recepção, faturamento e TI): em que dias o paciente deu entrada no hospital (e quantas vezes),
 pra achar o boletim impresso — que é guardado por DATA.
 
 Duas fontes, escolhidas na tela:
@@ -52,13 +52,13 @@ async def _do_sistema(session: AsyncSession, tipo: str, valor: str) -> list[dict
     filtro = {"cpf": "p.num_cpf = :v", "cns": "p.cns = :v", "nome": f"{_NOME_SISTEMA} LIKE :v"}[tipo]
     linhas = (await session.execute(text(f"""
         SELECT (ra.data_atendimento AT TIME ZONE 'America/Sao_Paulo') AS local,
-               p.id, p.nome, p.num_cpf, p.cns, p.dtnasc
+               p.id, p.nome, p.num_cpf, p.cns, p.dtnasc, ra.id, ra.registro, ra.procedencia
           FROM recepcao_atendimentos ra JOIN pacientes p ON p.id = ra.paciente_id
          WHERE {filtro}
          LIMIT {MAX_LINHAS}
     """), {"v": valor})).all()
     resultado = []
-    for local, pid, nome, cpf, cns, dtnasc in linhas:
+    for local, pid, nome, cpf, cns, dtnasc, atd_id, registro, procedencia in linhas:
         nasc = None
         if dtnasc and len(dtnasc) == 8 and dtnasc.isdigit():
             try:
@@ -70,6 +70,7 @@ async def _do_sistema(session: AsyncSession, tipo: str, valor: str) -> list[dict
             "nome": nome or "", "cpf": cpf or None, "cns": cns or None, "nascimento": nasc,
             "fonte": "sistema", "origem": "Sistema", "pelo_nome": False,
             "chave_sem_cpf": ("P", pid), "paciente_id": pid,
+            "atendimento_id": atd_id, "registro": registro, "procedencia": procedencia,
         })
     return resultado
 
@@ -110,10 +111,16 @@ def _juntar(entradas: list[dict]) -> list[dict]:
             ult["fontes"].append(e["fonte"])
             ult["origens"].append(e["origem"])
             ult["pelo_nome"] = ult["pelo_nome"] and e["pelo_nome"]
+            if e["fonte"] == "sistema":  # registro/procedência vêm só do sistema
+                ult.update(_do_atendimento(e))
             continue
         juntas.append({"data": e["data"], "hora": e["hora"], "fontes": [e["fonte"]],
-                       "origens": [e["origem"]], "pelo_nome": e["pelo_nome"]})
+                       "origens": [e["origem"]], "pelo_nome": e["pelo_nome"], **_do_atendimento(e)})
     return juntas
+
+
+def _do_atendimento(e: dict) -> dict:
+    return {k: e.get(k) for k in ("atendimento_id", "registro", "procedencia")}
 
 
 def _agrupar(linhas: list[dict]) -> list[dict]:
@@ -162,6 +169,8 @@ def _agrupar(linhas: list[dict]) -> list[dict]:
                 "data": e["data"].isoformat(),
                 "hora": e["hora"].strftime("%H:%M") if e["hora"] else None,
                 "fontes": e["fontes"], "origens": e["origens"], "pelo_nome": e["pelo_nome"],
+                "atendimento_id": e["atendimento_id"], "registro": e["registro"],
+                "procedencia": e["procedencia"],
             } for e in reversed(entradas)],
         })
     pessoas.sort(key=lambda p: (-p["total"], p["nome"]))

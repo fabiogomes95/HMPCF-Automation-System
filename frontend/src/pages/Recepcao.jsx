@@ -59,7 +59,7 @@ function uc(v) {
 // `manual` (vindo da Correção, só TI): { documento, data: "DD/MM/AAAA", hora: "HH:MM" }
 // -- cadastra/registra um atendimento NOVO com data/hora escolhidas, usando
 // a A4 completa (mesmo fluxo da recepção). Relógio parado desde o início.
-export default function Recepcao({ edicao = null, manual = null, onVoltar = null }) {
+export default function Recepcao({ edicao = null, manual = null, onVoltar = null, documentoInicial = null }) {
   const [form, setForm] = useState({ ...vazio });
   const [pacienteId, setPacienteId] = useState(null);
   const [msg, setMsg] = useState("");
@@ -254,6 +254,12 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
       autoBusca(edicao.documento);
     }
   }, [edicao, autoBusca]);
+
+  // Veio do "Abrir na Recepção" do Histórico: já busca o paciente pelo documento.
+  useEffect(() => {
+    if (edicao || manual || !documentoInicial) return;
+    autoBusca(String(documentoInicial).replace(/\D/g, ""));
+  }, [documentoInicial, edicao, manual, autoBusca]);
 
   function congelarRelogio() {
     setRelogioAtivo(false);
