@@ -5,6 +5,7 @@ import {
 } from "../services/api";
 import { formatCPF, formatCNS, formatTelefone, parseDateFromDB } from "../utils";
 import "./PlanilhaAtendimentos.css";
+import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../components/impressao/Impressao";
 import { confirmar } from "../components/ui/Confirmar";
 import { avisar } from "../components/ui/Avisos";
 import CampoNumero from "../components/ui/CampoNumero";
@@ -320,8 +321,21 @@ export default function PlanilhaAtendimentos() {
     }
   }
 
+  // Impressão: cabeçalho com os filtros aplicados e rodapé com página e hora
+  const geradoEm = useGeradoEm();
+  const [anoMes, numMes] = mes.split("-").map(Number);
+  const detalheImpressao = [
+    new Date(anoMes, numMes - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+    turnoFiltro === "TODOS" ? "todos os turnos" : turnoFiltro === "DIURNO" ? "diurno" : "noturno",
+    diaFiltro === "TODOS" ? "todos os dias" : formatDiaReferencia(diaFiltro),
+    pacienteFiltro.trim() ? `paciente: ${pacienteFiltro.trim()}` : null,
+    `${totalVisivel.toLocaleString("pt-BR")} atendimento${totalVisivel !== 1 ? "s" : ""}`,
+  ].filter(Boolean).join(" · ");
+
   return (
     <div className="pg pg-larga planilha">
+      <CabecalhoRelatorio soImpressao titulo="Planilha de atendimentos" detalhe={detalheImpressao} />
+      <MargensImpressao pagina="planilha" continuacao="Planilha de atendimentos" geradoEm={geradoEm} />
       <div className="pg-topo no-print">
         <div>
           <h2 className="pg-titulo">Planilha de atendimentos</h2>
@@ -408,19 +422,19 @@ export default function PlanilhaAtendimentos() {
                 <tr>
                   <th className="no-print" aria-label="Copiar linha"></th>
                   {podeMover && <th className="no-print" title="Mudar a posição na planilha" aria-label="Mover"></th>}
-                  <th className="cel-num">Reg.</th>
-                  <th>Nome</th>
-                  <th>Nascimento</th>
-                  <th>Idade</th>
-                  <th>Sexo</th>
-                  <th>Cor</th>
-                  <th>Cidade</th>
-                  <th>Hora</th>
-                  <th>CPF</th>
-                  <th>SUS</th>
-                  <th>Aba</th>
-                  <th>Endereço</th>
-                  <th>Telefone</th>
+                  <th className="col-reg cel-num">Reg.</th>
+                  <th className="col-nome">Nome</th>
+                  <th className="col-nasc">Nascimento</th>
+                  <th className="col-idade">Idade</th>
+                  <th className="col-sexo">Sexo</th>
+                  <th className="col-cor">Cor</th>
+                  <th className="col-cidade">Cidade</th>
+                  <th className="col-hora">Hora</th>
+                  <th className="col-cpf">CPF</th>
+                  <th className="col-sus">SUS</th>
+                  <th className="col-aba">Aba</th>
+                  <th className="col-end">Endereço</th>
+                  <th className="col-tel">Telefone</th>
                 </tr>
               </thead>
               <tbody>

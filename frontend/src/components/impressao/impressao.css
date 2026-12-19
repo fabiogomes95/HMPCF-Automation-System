@@ -1,0 +1,18 @@
+/* Padrão único de impressão dos relatórios (ver Impressao.jsx). */
+.imp-cabecalho {
+  display: flex; align-items: center; gap: 12px;
+  padding-bottom: 10px; border-bottom: 2px solid var(--cor-marca);
+  color: var(--cor-texto); font-variant-numeric: tabular-nums;
+}
+.imp-cabecalho img { width: 48px; height: 48px; flex: none; }
+.imp-cabecalho div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.imp-cabecalho strong { font-size: 15px; text-wrap: balance; }
+.imp-cabecalho .imp-detalhe { font-size: 11px; color: var(--cor-texto-2); }
+
+.imp-so-impressao { display: none; }
+
+@media print {
+  .imp-so-impressao { display: flex; }
+  .imp-cabecalho { margin-bottom: 8px; break-after: avoid; }
+  .imp-cabecalho, .imp-cabecalho * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

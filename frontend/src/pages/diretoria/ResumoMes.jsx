@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { mensagemErro, painelDiretoria } from "../../services/api";
 import { Barras, Icone, ListaBarras, MESES, MESES_LONGOS, fmt, pct, procedenciasFormatadas } from "./pecas";
+import { CabecalhoRelatorio, MargensImpressao } from "../../components/impressao/Impressao";
 
 // Resumo do mês pra levar em reunião: uma página A4 que o próprio celular
 // transforma em PDF (Imprimir › Compartilhar › Salvar em Arquivos). Sem
@@ -46,16 +47,12 @@ export default function ResumoMes({ onVoltar }) {
 
       {pronto && (
         <article className="dr-folha">
-          <header className="dr-folha-topo">
-            <img src="/img/apple-touch-icon.png" alt="" />
-            <div>
-              <strong>Hospital Municipal Presidente Café{"\u00a0"}Filho</strong>
-              <span>Resumo de atendimentos · {MESES_LONGOS[gerado.getMonth()]} de {gerado.getFullYear()}</span>
-              <span className="dr-sub">
-                Dia 1 até {gerado.getDate()}/{gerado.getMonth() + 1}, às {gerado.toTimeString().slice(0, 5)}
-              </span>
-            </div>
-          </header>
+          <CabecalhoRelatorio
+            titulo={`Resumo de atendimentos · ${MESES_LONGOS[gerado.getMonth()]} de ${gerado.getFullYear()}`}
+            detalhe={`Dia 1 até ${gerado.getDate()}/${gerado.getMonth() + 1}, às ${gerado.toTimeString().slice(0, 5)}`}
+          />
+          <MargensImpressao pagina="resumo" geradoEm={gerado}
+            continuacao={`Resumo de atendimentos · ${MESES_LONGOS[gerado.getMonth()]} de ${gerado.getFullYear()}`} />
 
           <div className="dr-folha-kpis">
             <div><span>Atendimentos</span><strong>{fmt(d.mes)}</strong></div>

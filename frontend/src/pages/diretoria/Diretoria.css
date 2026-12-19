@@ -203,10 +203,6 @@
 .dr-resumo-acoes { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .dr-folha { background: #fff; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 16px; color: var(--dr-tinta); }
 .dr-folha h3 { margin: 0 0 8px; font-size: 14px; }
-.dr-folha-topo { display: flex; gap: 12px; align-items: center; border-bottom: 2px solid var(--dr-azul); padding-bottom: 12px; }
-.dr-folha-topo img { width: 52px; height: 52px; }
-.dr-folha-topo div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-.dr-folha-topo strong { font-size: 15px; }
 .dr-folha-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .dr-folha-kpis div { background: var(--dr-fundo); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
 .dr-folha-kpis span { font-size: 11px; color: var(--dr-mudo); }
@@ -219,7 +215,7 @@
 .dr-folha-rodape { margin: 0; font-size: 10px; color: var(--dr-mudo); }
 
 @media print {
-  @page { size: A4; margin: 12mm; }
+  .dr-folha { page: resumo; }
   body { background: #fff !important; }
   .dr-app { max-width: none; background: #fff; min-height: 0; }
   .dr-topo, .dr-abas, .dr-puxar, .dr-nao-imprime, .dr-alerta { display: none !important; }
@@ -229,13 +225,17 @@
   .dr-folha-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dr-folha section, .dr-tabela tr { break-inside: avoid; }
   .dr-barras-info { display: none; }
+  .dr-folha .dr-lb-linha { grid-template-columns: minmax(0, 10fr) minmax(0, 4fr) 44px; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+/* Folha própria do Resumo (rodapé/continuação em components/impressao) */
+@page resumo { size: A4; margin: 12mm 12mm 14mm; }
+/* No Resumo o nome da cidade/bairro quebra linha em vez de virar "SAO GONCALO DO AMA…" */
+.dr-folha .dr-lb-rotulo { white-space: normal; overflow: visible; text-overflow: clip; }
+.dr-folha { font-variant-numeric: tabular-nums; }
 
 /* Ficha: procedência por entrada (Normal discreto, exceção em selo) e Carregar mais */
 .dr-entrada-selos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .dr-proc-normal { font-size: 12px; color: var(--dr-mudo); }
 .dr-chip-proc { color: var(--cor-alerta); background: var(--cor-alerta-fundo); border: 1px solid var(--cor-alerta-borda); }
 .dr-carregar-mais { margin-top: 10px; }
-/* nome do hospital no Resumo: quebra equilibrada, sem "Filho" sozinho na linha */
-.dr-folha-topo strong { text-wrap: balance; }

@@ -125,8 +125,12 @@
 .en-barra button:hover { border-color: var(--en-azul); color: var(--en-azul); }
 .en-so-impressao { display: none; }
 
+/* Folha com nome próprio: um @page sem nome valeria para todos os relatórios
+   e deixava a Planilha (A4 deitada) em pé. */
+@page entradas { size: A4; margin: 12mm; }
+
 @media print {
-  @page { size: A4; margin: 12mm; }
+  .entradas { page: entradas; }
   .no-print { display: none !important; }
   .en-pessoa.fechada .en-pessoa-corpo { display: block; } /* imprime tudo aberto */
   .entradas { background: #fff; padding: 0; min-height: 0; font-size: 11pt; }

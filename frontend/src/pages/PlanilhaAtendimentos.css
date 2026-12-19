@@ -225,4 +225,39 @@
   .registro-editavel { text-decoration: none; }
   .hora-ajustada { color: inherit; font-weight: inherit; }
   .planilha-tabela tbody tr.linha-duplicata td { background: none; }
+
+  /* Folha própria: A4 deitada, 10mm (rodapé/continuação em Impressao.jsx) */
+  .planilha { page: planilha; }
+  .planilha-plantao { break-after: avoid; break-inside: avoid; }
+  .planilha-tabela tr { break-inside: avoid; }
+  .planilha-tabela thead { display: table-header-group; } /* repete em cada folha */
+
+  /* Larguras fixas: tudo cabe nos 277mm úteis, CPF/SUS/telefone inteiros */
+  .planilha-tabela {
+    table-layout: fixed; width: 100%;
+    font-size: 7.5pt; font-variant-numeric: tabular-nums;
+  }
+  .planilha-tabela th, .planilha-tabela td { padding: 2px 3px; }
+  .planilha-tabela th { font-size: 6.5pt; letter-spacing: 0; }
+  .planilha-tabela td.cel-aba { font-size: inherit; }
+  .planilha-tabela .col-reg    { width: 9mm; }
+  .planilha-tabela .col-nome   { width: 43mm; }
+  .planilha-tabela .col-nasc   { width: 17mm; }
+  .planilha-tabela .col-idade  { width: 9mm; }
+  .planilha-tabela .col-sexo   { width: 9mm; }
+  .planilha-tabela .col-cor    { width: 13mm; }
+  .planilha-tabela .col-cidade { width: 30mm; }
+  .planilha-tabela .col-hora   { width: 10mm; }
+  .planilha-tabela .col-cpf    { width: 22mm; }
+  .planilha-tabela .col-sus    { width: 27mm; }
+  .planilha-tabela .col-aba    { width: 15mm; }
+  .planilha-tabela .col-tel    { width: 21mm; }
+  /* Endereço fica com o resto da largura. Só nome, cidade e endereço quebram linha. */
+  .planilha-tabela th, .planilha-tabela td { white-space: nowrap; overflow: hidden; }
+  .planilha-tabela td.cel-nome, .planilha-tabela td.cel-cidade, .planilha-tabela td.cel-endereco {
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  .planilha-tabela td.cel-nome, .planilha-tabela td.cel-endereco, .planilha-tabela td.cel-cidade { min-width: 0; }
 }
+
+@page planilha { size: A4 landscape; margin: 10mm 10mm 12mm; }
