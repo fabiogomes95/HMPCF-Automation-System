@@ -112,6 +112,7 @@ export function criarAtendimento({ paciente_id, data_atendimento, hora_atendimen
     data_atendimento: toISODatetime(data_atendimento, hora_atendimento),
     registro: isNaN(num) ? null : num,
     procedencia: procedencia || null,
+    relogio_pc: new Date().toISOString(), // o servidor confere se o relógio deste PC está certo
   });
 }
 

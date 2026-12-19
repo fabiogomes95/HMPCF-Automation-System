@@ -35,6 +35,22 @@ from app.schemas.recepcao import (
 )
 from app.services.auditoria_service import AuditoriaService
 
+ACAO_RELOGIO = "relogio_pc"
+TOLERANCIA_RELOGIO = timedelta(minutes=10)
+
+
+def aviso_relogio(relogio_pc: Optional[datetime], agora: datetime) -> Optional[str]:
+    """'PC atrasado 25 min' quando o relógio do PC difere do servidor além da
+    tolerância; None se está certo ou se a tela não mandou o relógio
+    (lançamento manual da Correção, importação da planilha)."""
+    if relogio_pc is None:
+        return None
+    diferenca = relogio_pc - agora
+    if abs(diferenca) <= TOLERANCIA_RELOGIO:
+        return None
+    minutos = round(abs(diferenca).total_seconds() / 60)
+    return f"PC {'adiantado' if diferenca > timedelta(0) else 'atrasado'} {minutos} min"
+
 _INICIO_DIURNO = time(7, 0)
 _INICIO_NOTURNO = time(19, 0)
 _FUSO_HOSPITAL = ZoneInfo("America/Sao_Paulo")
@@ -299,13 +315,17 @@ class RecepcaoService:
         if not await self._paciente_repo.get(data.paciente_id):
             raise NotFoundError("Paciente", data.paciente_id)
 
-        dump = data.model_dump()
+        dump = data.model_dump(exclude={"relogio_pc"})
         if dump.get("data_atendimento") is None:
             dump["data_atendimento"] = datetime.now(timezone.utc)
 
         atendimento = RecepcaoAtendimento(**dump)
         atendimento = await self._repo.add_and_load(atendimento)
         await self._auditoria.registrar(self._usuario, "criar", "atendimento", atendimento.id)
+        aviso = aviso_relogio(data.relogio_pc, datetime.now(timezone.utc))
+        if aviso:
+            # O atendimento fica com a hora da tela, como sempre; só avisa a TI.
+            await self._auditoria.registrar(self._usuario, ACAO_RELOGIO, "atendimento", atendimento.id, [aviso])
         return RecepcaoResponse.model_validate(atendimento)
 
     async def atualizar(

@@ -43,8 +43,11 @@ class RecepcaoCreate(BaseSchema):
     observacoes:          Optional[str] = None
     historia_clinica:     Optional[str] = None
     hipotese_diagnostica: Optional[str] = None
+    # Relógio do PC na hora de gravar (a tela da Recepção manda). Não é salvo:
+    # só serve pra avisar na Auditoria quando o relógio do PC está errado.
+    relogio_pc:           Optional[datetime] = None
 
-    @field_validator("data_atendimento")
+    @field_validator("data_atendimento", "relogio_pc")
     @classmethod
     def _fuso(cls, v: Optional[datetime]) -> Optional[datetime]:
         return _hora_de_brasilia(v)

@@ -7,11 +7,12 @@ import { formatDataHora } from "../utils";
 const LABEL_ACAO = {
   criar: "Criou", atualizar: "Editou", remover: "Removeu",
   consultar: "Consultou", buscar_doc: "Buscou por CPF/SUS",
+  relogio_pc: "Relógio do PC errado",
 };
 const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia" };
 
 // Tom do selo por ação: consulta neutra, criar/editar no acento, remover em vermelho
-const SELO_ACAO = { criar: " pg-selo-marca", atualizar: " pg-selo-marca", remover: " pg-selo-erro" };
+const SELO_ACAO = { criar: " pg-selo-marca", atualizar: " pg-selo-marca", remover: " pg-selo-erro", relogio_pc: " pg-selo-alerta" };
 
 // Nomes das colunas do banco como a equipe conhece
 const LABEL_CAMPO = {
@@ -129,6 +130,7 @@ export default function Auditoria() {
               <option value="remover">Removeu</option>
               <option value="consultar">Consultou</option>
               <option value="buscar_doc">Buscou por CPF/SUS</option>
+              <option value="relogio_pc">Relógio do PC errado</option>
             </select>
           </label>
           <label className="pg-campo" title="Tudo sobre esse paciente: quem consultou, cadastrou, editou e os atendimentos dele">
