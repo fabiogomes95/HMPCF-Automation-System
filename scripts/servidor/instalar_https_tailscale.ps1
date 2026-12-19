@@ -49,7 +49,7 @@ if (Get-Service $servico -ErrorAction SilentlyContinue) {
 } else {
     & $nssm install $servico $python | Out-Null
 }
-$params = "-m uvicorn app.main:app --host 0.0.0.0 --port $Porta --ssl-certfile `"$cert`" --ssl-keyfile `"$chave`""
+$params = "-m uvicorn app.main:app --host 0.0.0.0 --port $Porta --ssl-certfile `"$cert`" --ssl-keyfile `"$chave`" --no-access-log"
 & $nssm set $servico Application $python | Out-Null
 & $nssm set $servico AppParameters $params | Out-Null
 & $nssm set $servico AppDirectory $backend | Out-Null

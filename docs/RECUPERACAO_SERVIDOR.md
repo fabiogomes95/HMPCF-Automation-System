@@ -77,7 +77,7 @@ Como administrador, na pasta do sistema:
 
 ```powershell
 $n = "C:\HMPCF-Automation-System\nssm\nssm.exe"   # nssm.exe fora do git: baixe em nssm.cc
-& $n install HMPCF-Backend-Svc "C:\HMPCF-Automation-System\backend\.venv\Scripts\python.exe" "-m uvicorn app.main:app --host 0.0.0.0 --port 8001"
+& $n install HMPCF-Backend-Svc "C:\HMPCF-Automation-System\backend\.venv\Scripts\python.exe" "-m uvicorn app.main:app --host 0.0.0.0 --port 8001 --no-access-log"
 & $n set HMPCF-Backend-Svc AppDirectory C:\HMPCF-Automation-System\backend
 & $n set HMPCF-Backend-Svc AppStdout C:\HMPCF-Automation-System\backend\nssm_backend.log
 & $n set HMPCF-Backend-Svc AppStderr C:\HMPCF-Automation-System\backend\nssm_backend.log

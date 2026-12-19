@@ -129,7 +129,7 @@ conferencia.py   lote digitado x produção importada (S_PRD)
 
 | Onde | Nome | Como |
 |---|---|---|
-| servidor | `HMPCF-Backend-Svc` | nssm → `uvicorn app.main:app --port 8001` (LocalSystem) |
+| servidor | `HMPCF-Backend-Svc` | nssm → `uvicorn app.main:app --port 8001 --no-access-log` (LocalSystem) |
 | servidor | `HMPCF-Backup-Svc` | nssm → `scripts/servidor/agendador_backup.py` (23:00) |
 | servidor | `postgresql-x64-16` | serviço do PostgreSQL |
 | notebooks | tarefa `HMPCF-BPA` | ao entrar no Windows → `bpa/executar.py` (sem janela) |
