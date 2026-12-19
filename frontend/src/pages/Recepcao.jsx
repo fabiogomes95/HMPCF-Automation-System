@@ -451,8 +451,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
         if (id) {
           await atualizarPaciente(id, dados);
         } else {
-          const res = await criarPaciente(dados);
-          id = res.data.id;
+          id = await criarOuAproveitarPaciente(dados);
           setPacienteId(id);
         }
         await criarAtendimento({
@@ -521,6 +520,30 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     estadoEditadaRef.current = false;
     setAtdInfo({ data: dataAtual(), hora: horaAtual(), registro: "" });
     cpfRef.current?.focus();
+  }
+
+  // Outro PC pode ter cadastrado o mesmo CPF/CNS entre a busca e o Registrar:
+  // o servidor responde 409 ("já existe"). Em vez de obrigar a digitar de novo,
+  // usa esse cadastro e segue com o atendimento. Não sobrescreve o cadastro do
+  // outro PC (campo vazio desta ficha apagaria o que ele preencheu).
+  async function criarOuAproveitarPaciente(dados) {
+    try {
+      return (await criarPaciente(dados)).data.id;
+    } catch (err) {
+      if (err.response?.status !== 409) throw err;
+      // o conflito pode ser no CPF ou no cartão SUS: tenta os dois
+      for (const documento of [dados.num_cpf, dados.cns].filter(Boolean)) {
+        let existente;
+        try {
+          existente = (await buscarPaciente(documento)).data;
+        } catch (erroBusca) {
+          if (erroBusca.response?.status === 404) continue;
+          throw erroBusca;
+        }
+        return existente.id;
+      }
+      throw err;
+    }
   }
 
   async function handleImprimir() {
