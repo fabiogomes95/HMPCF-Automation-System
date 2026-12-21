@@ -52,8 +52,9 @@ REM Expurgo: 30 dias, agora sobre os arquivos .enc (o .sql em claro ja foi apaga
 REM e as copias diarias dos ajustes da Planilha
 powershell -NoProfile -Command "Get-ChildItem '%BACKUP_DIR%' | Where-Object { ($_.Name -like '*.sql.enc' -or $_.Name -like 'planilha_ajustes_*.json') -and $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force"
 
-REM Logs do backend ja trocados pelo nssm (a cada 10 MB, nssm_backend-<data>.log):
-REM o nssm nunca apaga os antigos, entao o expurgo de 90 dias fica aqui.
-powershell -NoProfile -Command "Get-ChildItem '%~dp0..\..\backend' -Filter 'nssm_backend-*.log' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-90) } | Remove-Item -Force"
+REM Logs do backend ja trocados pelo nssm (a cada 10 MB ou a cada reinicio:
+REM nssm_backend-<data>.log e nssm_backend_tls-<data>.log): o nssm nunca apaga os
+REM antigos, entao o expurgo de 30 dias fica aqui. O arquivo em uso (sem data) fica.
+powershell -NoProfile -Command "Get-ChildItem '%~dp0..\..\backend' -Filter 'nssm_backend*-*.log' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force"
 echo [OK] Fim do backup.
 exit /b 0
