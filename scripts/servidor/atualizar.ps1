@@ -4,8 +4,9 @@
 #   1. confere que o codigo deste servidor nao tem alteracao feita a mao
 #   2. anota a versao atual (ponto de retorno)
 #   3. baixa a versao nova, instala dependencias e monta as telas
-#   4. reinicia o HMPCF-Backend-Svc (5 a 10 s fora do ar; ninguem perde o login)
-#   5. espera o /health responder ok por ate 30 s
+#   4. reinicia o HMPCF-Backend-Svc e o HMPCF-Backend-TLS, se existir (mesmo
+#      codigo; alguns segundos fora do ar; ninguem perde o login)
+#   5. espera o /health dos dois responder ok por ate 30 s
 #   6. qualquer falha em 3-5: volta para o ponto de retorno, remonta, reinicia
 #
 # Nao mexe no banco: se a versao nova trouxer migracao (backend/migrations),
@@ -24,7 +25,8 @@
 
 param([switch]$Forcar, [switch]$SimularFalhaHealth)
 
-$Servico = "HMPCF-Backend-Svc"
+$Servico    = "HMPCF-Backend-Svc"
+$ServicoTls = "HMPCF-Backend-TLS"   # so existe com o HTTPS do Tailscale instalado
 $Raiz    = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $Log     = "C:\HMPCF\atualizacoes.log"
 $Health  = "http://127.0.0.1:8001/health"
@@ -54,19 +56,48 @@ function Rodar($descricao, [scriptblock]$comando) {
     if ($codigo -ne 0) { throw "$descricao falhou (codigo $codigo) -- detalhes em $Log" }
 }
 
-function Reiniciar-Servico {
-    Escrever "  Reiniciando o sistema (5 a 10 s fora do ar)..."
-    & sc.exe stop $Servico | Out-Null
+# Os servicos que rodam o backend: o principal e, se instalado, o do HTTPS
+function Obter-Servicos {
+    $Servico
+    $tls = Get-Service $ServicoTls -ErrorAction SilentlyContinue
+    if ($tls -and $tls.StartType -ne "Disabled") { $ServicoTls }
+}
+
+function Reiniciar-Servico($nome) {
+    Escrever "  Reiniciando $nome (alguns segundos fora do ar)..."
+    & sc.exe stop $nome | Out-Null
     $limite = (Get-Date).AddSeconds(15)
-    while ((Get-Service $Servico).Status -ne "Stopped" -and (Get-Date) -lt $limite) { Start-Sleep -Milliseconds 500 }
-    if ((Get-Service $Servico).Status -ne "Stopped") {
+    while ((Get-Service $nome).Status -ne "Stopped" -and (Get-Date) -lt $limite) { Start-Sleep -Milliseconds 500 }
+    if ((Get-Service $nome).Status -ne "Stopped") {
         # Ja aconteceu de travar em StopPending: o Python sai e o nssm fica preso
-        $processo = (Get-CimInstance Win32_Service -Filter "Name='$Servico'").ProcessId
+        $processo = (Get-CimInstance Win32_Service -Filter "Name='$nome'").ProcessId
         Escrever "  O servico travou ao parar -- encerrando o processo $processo" "Yellow"
         if ($processo) { Stop-Process -Id $processo -Force -ErrorAction SilentlyContinue }
         Start-Sleep -Seconds 2
     }
-    Start-Service $Servico
+    Start-Service $nome
+}
+
+function Reiniciar-Sistema {
+    foreach ($nome in Obter-Servicos) { Reiniciar-Servico $nome }
+}
+
+# Porta do HTTPS: a que esta configurada no servico (padrao 8443)
+function Obter-PortaTls {
+    $chave = "HKLM:\SYSTEM\CurrentControlSet\Services\$ServicoTls\Parameters"
+    $params = (Get-ItemProperty $chave -ErrorAction SilentlyContinue).AppParameters
+    if ($params -match "--port\s+(\d+)") { return $Matches[1] }
+    return "8443"
+}
+
+function Http-Ok {
+    try { return (Invoke-RestMethod $Health -TimeoutSec 3).status -eq "ok" } catch { return $false }
+}
+
+# curl -k: o certificado e do nome na rede do Tailscale, nao de 127.0.0.1
+function Https-Ok($porta) {
+    $resposta = & curl.exe -sk --max-time 3 "https://127.0.0.1:$porta/health"
+    return "$resposta" -match '"status"\s*:\s*"ok"'
 }
 
 function Sistema-Respondeu {
@@ -75,9 +106,10 @@ function Sistema-Respondeu {
         Escrever "  [TESTE] fingindo que o sistema nao respondeu" "Yellow"
         return $false
     }
+    $comTls = @(Obter-Servicos) -contains $ServicoTls
     $limite = (Get-Date).AddSeconds(30)
     while ((Get-Date) -lt $limite) {
-        try { if ((Invoke-RestMethod $Health -TimeoutSec 3).status -eq "ok") { return $true } } catch {}
+        if ((Http-Ok) -and (-not $comTls -or (Https-Ok (Obter-PortaTls)))) { return $true }
         Start-Sleep -Seconds 1
     }
     return $false
@@ -134,7 +166,7 @@ try {
     Rodar "Instalando dependencias do sistema" { & "$Raiz\backend\.venv\Scripts\python.exe" -m pip install -r "$Raiz\backend\requirements.txt" }
     Rodar "Instalando dependencias das telas" { npm.cmd --prefix "$Raiz\frontend" install }
     Rodar "Montando as telas" { npm.cmd --prefix "$Raiz\frontend" run build }
-    Reiniciar-Servico
+    Reiniciar-Sistema
     if (-not (Sistema-Respondeu)) { throw "o sistema nao respondeu em 30 s depois de reiniciar" }
 } catch {
     Escrever "[ERRO] $($_.Exception.Message)" "Red"
@@ -144,7 +176,7 @@ try {
         # o pull trouxe. As versoes novas continuam no GitHub para tentar depois.
         if ($novos -gt 0) { GitCmd reset --hard $antes | Out-Null }
         Rodar "Montando as telas da versao $antes" { npm.cmd --prefix "$Raiz\frontend" run build }
-        Reiniciar-Servico
+        Reiniciar-Sistema
         if (Sistema-Respondeu) {
             Escrever "[VOLTOU] O sistema voltou para a versao $antes e esta funcionando." "Yellow"
             Escrever "A atualizacao NAO foi aplicada. Detalhes em $Log" "Yellow"

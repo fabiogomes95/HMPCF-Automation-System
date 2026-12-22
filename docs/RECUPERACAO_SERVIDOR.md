@@ -135,8 +135,9 @@ No PowerShell como administrador:
 powershell -ExecutionPolicy Bypass -File C:\HMPCF-Automation-System\scripts\servidor\atualizar.ps1
 ```
 
-O script baixa a versão nova, instala, monta as telas, reinicia (5 a 10 s fora
-do ar, ninguém perde o login) e confere se o sistema respondeu. **Se algo der
+O script baixa a versão nova, instala, monta as telas, reinicia o sistema e o
+HTTPS do Tailscale (alguns segundos fora do ar, ninguém perde o login) e confere
+se os dois responderam. **Se algo der
 errado, ele volta sozinho para a versão que estava rodando.** O resultado
 aparece na tela e fica em `C:\HMPCF\atualizacoes.log`:
 
