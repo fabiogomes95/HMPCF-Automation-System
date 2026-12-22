@@ -256,6 +256,31 @@ async def test_repetido_logo_em_seguida_vale_mesmo_passando_de_15_min(session: A
 
 
 @pytest.mark.asyncio
+async def test_retorno_horas_depois_nao_e_repetido_mesmo_em_linhas_seguidas(session: AsyncSession, paciente: Paciente):
+    """Madrugada vazia: veio às 20h e voltou às 3h sem ninguém no meio. São
+    duas idas de verdade -- nenhuma é marcada nem pode ser removida."""
+    ida = await _registrar(session, paciente.id, 20, 0)
+    volta = await _registrar(session, paciente.id, 3, 0, dia=11)  # mesmo plantão noturno
+
+    svc = RecepcaoService(session)
+    plantao = await svc.planilha_plantao(date(2026, 9, 10), "NOTURNO")
+    assert [i.repetido for i in plantao.items] == [None, None]
+    for atendimento in (ida, volta):
+        with pytest.raises(BusinessRuleError):
+            await svc.remover_repetido(atendimento.id)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("minutos,repetido", [(60, True), (61, False)])
+async def test_linhas_seguidas_valem_ate_1_hora(session: AsyncSession, paciente: Paciente, minutos, repetido):
+    a = await _registrar(session, paciente.id, 10, 0)
+    await _registrar(session, paciente.id, 10 + minutos // 60, minutos % 60)
+
+    itens = (await RecepcaoService(session).planilha_plantao(date(2026, 9, 10), "DIURNO")).items
+    assert (next(i for i in itens if i.atendimento_id == a.id).repetido is not None) is repetido
+
+
+@pytest.mark.asyncio
 async def test_repetido_nao_atravessa_plantao(session: AsyncSession, paciente: Paciente):
     await _registrar(session, paciente.id, 18, 55)   # diurno
     await _registrar(session, paciente.id, 19, 2)    # noturno

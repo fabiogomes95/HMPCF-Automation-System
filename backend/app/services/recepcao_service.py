@@ -88,6 +88,9 @@ def _montar_endereco(logpcn: Optional[str], numpcn: Optional[str], bairro: Optio
 # endereço/cidade errados, corrige e registra de novo -- sai um segundo
 # atendimento minutos depois. Retorno real (horas depois) NÃO é duplicata.
 JANELA_REPETIDO_MIN = 15
+# Sem outro paciente no meio a janela é maior, mas tem limite: na madrugada
+# vazia, quem veio às 20h e voltou às 3h são duas idas de verdade.
+JANELA_EM_SEGUIDA_MIN = 60
 
 
 def _chaves_paciente(a: RecepcaoAtendimento) -> set:
@@ -110,8 +113,9 @@ def _repetidos(atendimentos: list[RecepcaoAtendimento]) -> dict[int, RecepcaoAte
     que vem marcado daqui e o DELETE /repetido confere com esta mesma função.
 
     Mesmo paciente (_chaves_paciente), no MESMO PLANTÃO, registrado de novo:
-      - logo em seguida na lista (nenhum outro paciente no meio), ou
-      - até JANELA_REPETIDO_MIN minutos depois.
+      - até JANELA_REPETIDO_MIN minutos depois, ou
+      - até JANELA_EM_SEGUIDA_MIN se for logo em seguida na lista (nenhum outro
+        paciente no meio).
     Mantém o ÚLTIMO registro (o corrigido) e marca o ANTERIOR.
     Retorna {id do atendimento marcado: atendimento que fica no lugar dele}.
     `atendimentos` em ordem cronológica (como vem de list_por_intervalo)."""
@@ -123,7 +127,8 @@ def _repetidos(atendimentos: list[RecepcaoAtendimento]) -> dict[int, RecepcaoAte
         anterior = max((ultimo_por_chave[c] for c in chaves if c in ultimo_por_chave), default=None)
         if anterior is not None:
             b = atendimentos[anterior]
-            if anterior == idx - 1 or a.data_atendimento - b.data_atendimento <= timedelta(minutes=JANELA_REPETIDO_MIN):
+            janela = JANELA_EM_SEGUIDA_MIN if anterior == idx - 1 else JANELA_REPETIDO_MIN
+            if a.data_atendimento - b.data_atendimento <= timedelta(minutes=janela):
                 repetidos[b.id] = a
         for c in chaves:
             ultimo_por_chave[c] = idx
@@ -372,8 +377,8 @@ class RecepcaoService:
         plantao = await self._repo.list_por_intervalo(inicio, inicio + timedelta(hours=12))
         if atendimento_id not in _repetidos(plantao):
             raise BusinessRuleError(
-                "Este atendimento não é repetido (não há registro do mesmo paciente logo "
-                f"em seguida nem em até {JANELA_REPETIDO_MIN} min no mesmo plantão)"
+                "Este atendimento não é repetido (não há registro do mesmo paciente no mesmo "
+                f"plantão em até {JANELA_REPETIDO_MIN} min, nem em até {JANELA_EM_SEGUIDA_MIN} min logo em seguida)"
             )
         await self.remover(atendimento_id)
 

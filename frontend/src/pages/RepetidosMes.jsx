@@ -68,9 +68,9 @@ export default function RepetidosMes() {
     <section className="pg-card rep">
       <h3 className="pg-card-titulo">Repetidos por mês</h3>
       <p className="pg-mudo rep-sub">
-        Mesmo paciente (CPF, SUS ou nome + nascimento) registrado de novo no mesmo plantão logo em seguida
-        ou poucos minutos depois — normalmente correção de endereço/cidade. Fica o registro
-        mais novo; a lista mostra o anterior, que pode ser removido. Retornos horas depois não aparecem aqui.
+        Mesmo paciente (CPF, SUS ou nome + nascimento) registrado de novo no mesmo plantão em até 15 minutos,
+        ou em até 1 hora se não houve outro paciente no meio — normalmente correção de endereço/cidade. Fica o
+        registro mais novo; a lista mostra o anterior, que pode ser removido. Retornos depois disso não aparecem aqui.
       </p>
 
       <div className="pg-acoes rep-filtro">
