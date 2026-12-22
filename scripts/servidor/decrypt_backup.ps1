@@ -30,7 +30,6 @@ if (Test-Path $passphraseFile) {
 $allBytes = [System.IO.File]::ReadAllBytes($Path)
 $salt = $allBytes[0..15]
 $iv   = $allBytes[16..31]
-$cipherBytes = $allBytes[32..($allBytes.Length - 1)]
 
 $deriveBytes = New-Object System.Security.Cryptography.Rfc2898DeriveBytes($passphrase, $salt, 100000, [System.Security.Cryptography.HashAlgorithmName]::SHA256)
 $key = $deriveBytes.GetBytes(32)
@@ -42,7 +41,9 @@ $aes.Mode = [System.Security.Cryptography.CipherMode]::CBC
 
 try {
     $decryptor  = $aes.CreateDecryptor()
-    $plainBytes = $decryptor.TransformFinalBlock($cipherBytes, 0, $cipherBytes.Length)
+    # Sem copiar o miolo para outra lista: $allBytes[32..n] no PowerShell gastava
+    # varios GB num backup de 100 MB.
+    $plainBytes = $decryptor.TransformFinalBlock($allBytes, 32, $allBytes.Length - 32)
 } catch {
     # So ASCII em strings: o Windows PowerShell 5.1 le .ps1 sem BOM como ANSI
     # e um travessao aqui virava aspas -- o script inteiro nem abria.

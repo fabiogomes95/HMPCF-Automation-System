@@ -59,6 +59,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 46 | Recepção e faturamento só mudam data ou paciente até 48 h depois | `services/recepcao_service.py` |
 | 47 | Um aviso de movimento por dia (antes um por processo); trava nos ajustes da Planilha e na reimportação | `services/push_service.py`, `services/planilha_ajustes_service.py` |
 | 48 | Backup não deixa `.sql` aberto no disco quando falha; guia de recuperação corrigido | `scripts/servidor/backup_postgres.bat`, `docs/RECUPERACAO_SERVIDOR.md` |
+| 49 | `decrypt_backup.ps1` gastava vários GB de memória num backup de 100 MB; agora abre em segundos (22/12/2026) | `scripts/servidor/decrypt_backup.ps1` |
 
 ## Pendente
 
@@ -71,7 +72,8 @@ resolve.
 ### Testar uma restauração a cada 2–3 meses
 
 Seguir `docs/RECUPERACAO_SERVIDOR.md` passo 3 num banco de teste
-(`hmpcf_restauracao`), conferir contagens e apagar. Última: 23/09/2026.
+(`hmpcf_restauracao`), conferir contagens e apagar. Última: 22/12/2026
+(restaurou sem erro em 9 s; contagens conferidas).
 
 ### Diferenças de design que restam
 
