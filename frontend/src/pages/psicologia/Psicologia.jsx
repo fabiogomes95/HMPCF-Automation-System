@@ -3,8 +3,7 @@ import {
   buscarPacientesPsicologia, listarAtendimentosPsicologia, criarAtendimentoPsicologia,
   atualizarAtendimentoPsicologia, excluirAtendimentoPsicologia, mensagemErro,
 } from "../../services/api";
-import { dataLocalISO, horaLocal, horaDe, parseDateFromDB, formatNumero, formatCPF, formatCNS, formatTelefone } from "../../utils";
-import { formatRaca } from "../planilha/regrasPlanilha";
+import { dataLocalISO, horaLocal, horaDe, parseDateFromDB, formatNumero, formatCPF, formatCNS } from "../../utils";
 import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../../components/impressao/Impressao";
 import EstadoVazio from "../../components/ui/EstadoVazio";
 import { avisar } from "../../components/ui/Avisos";
@@ -21,14 +20,16 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 const juntarDataHora = (data, hora) => `${data}T${hora || "00:00"}:00`;
 const diaDe = (iso) => new Date(iso).toLocaleDateString("pt-BR");
 const plural = (n, um, varios) => `${formatNumero(n)} ${n === 1 ? um : varios}`;
-const SEXO = { M: "Masculino", F: "Feminino" };
-// Código de nacionalidade do SUS: 010 = Brasileira (os outros aparecem como estão).
-const nacionalidadeDe = (n) => (n === "010" || n === "10" ? "Brasileira (010)" : n);
 const cpfDe = (p) => (p.num_cpf ? formatCPF(p.num_cpf) : "");
 const susDe = (p) => (p.cns ? formatCNS(p.cns) : "");
-const telefoneDe = (p) => [p.ddtel_pcnte, p.tel_pcnte].filter(Boolean).join("") ;
-const enderecoDe = (p) => [p.logpcn, p.numpcn].filter(Boolean).join(", ");
-const municipioDe = (p) => [p.cidade, p.estado].filter(Boolean).join("/") + (p.ibge ? ` (IBGE ${p.ibge})` : "");
+// "Rua X, 12 · Bairro · Cidade/UF · CEP 59575-000" (o que tiver)
+const cepDe = (c) => (c && c.length === 8 ? `CEP ${c.slice(0, 5)}-${c.slice(5)}` : c ? `CEP ${c}` : "");
+const enderecoDe = (p) => [
+  [p.logpcn, p.numpcn].filter(Boolean).join(", "),
+  p.bairro_pcnte,
+  [p.cidade, p.estado].filter(Boolean).join("/"),
+  cepDe(p.ceppcn),
+].filter(Boolean).join(" · ");
 
 async function copiar(texto, rotulo) {
   try {
@@ -39,22 +40,14 @@ async function copiar(texto, rotulo) {
   }
 }
 
-// Dados do cadastro que o BPA-I pede. CPF e Cartão SUS têm botão de copiar
-// (só os números, do jeito que o BPA-I aceita).
+// O que a Psicologia usa no BPA-I: CPF, Cartão SUS, nascimento e endereço.
+// CPF e Cartão SUS têm botão de copiar (só os números).
 function DadosBpa({ p }) {
   const linhas = [
     ["CPF", cpfDe(p), p.num_cpf],
     ["Cartão SUS", susDe(p), p.cns],
     ["Nascimento", parseDateFromDB(p.dtnasc)],
-    ["Sexo", SEXO[p.sexo] || p.sexo],
-    ["Raça/cor", p.raca ? formatRaca(p.raca) : ""],
-    ["Nacionalidade", nacionalidadeDe(p.nacionalidade)],
-    ["Nome da mãe", p.maepcn],
-    ["Município", municipioDe(p)],
-    ["CEP", p.ceppcn],
     ["Endereço", enderecoDe(p)],
-    ["Bairro", p.bairro_pcnte],
-    ["Telefone", telefoneDe(p) ? formatTelefone(telefoneDe(p)) : ""],
   ];
   return (
     <dl className="psi-dados">
@@ -241,7 +234,6 @@ export default function Psicologia() {
                         {parseDateFromDB(p.dtnasc) || "sem nascimento"}
                         {p.num_cpf ? ` · CPF ${cpfDe(p)}` : ""}{p.cns ? ` · SUS ${susDe(p)}` : ""}
                       </span>
-                      {p.maepcn && <span className="pg-mudo">Mãe: {p.maepcn}</span>}
                     </button>
                   </li>
                 ))}
@@ -254,7 +246,6 @@ export default function Psicologia() {
             <div className="psi-paciente">
               <div>
                 <span className="pg-forte">{paciente.nome}</span>
-                {paciente.nome_social && <span className="pg-mudo">Nome social: {paciente.nome_social}</span>}
               </div>
               <button type="button" className="pg-botao pg-botao-pequeno" onClick={trocarPaciente}>Trocar paciente</button>
             </div>
@@ -310,7 +301,7 @@ export default function Psicologia() {
             <table className="pg-tabela psi-tabela">
               <thead>
                 <tr>
-                  <th>Data</th><th>Hora</th><th>Paciente</th><th>CPF</th><th>Cartão SUS</th><th>Nascimento</th><th>Sexo</th>
+                  <th>Data</th><th>Hora</th><th>Paciente</th><th>CPF</th><th>Cartão SUS</th><th>Nascimento</th>
                   <th>Tipo</th><th>Observação</th><th>Registrado por</th>
                   <th className="no-print" aria-label="Ações"></th>
                 </tr>
@@ -324,7 +315,6 @@ export default function Psicologia() {
                     <td className="psi-num psi-doc">{cpfDe(a.paciente)}</td>
                     <td className="psi-num psi-doc">{susDe(a.paciente)}</td>
                     <td className="psi-num">{parseDateFromDB(a.paciente.dtnasc)}</td>
-                    <td>{a.paciente.sexo}</td>
                     <td><input className="pg-input" list="psi-tipos" value={edit.tipo} maxLength={60} onChange={(e) => setEdit({ ...edit, tipo: e.target.value })} aria-label="Tipo" /></td>
                     <td><input className="pg-input" value={edit.observacao} maxLength={300} onChange={(e) => setEdit({ ...edit, observacao: e.target.value })} aria-label="Observação" /></td>
                     <td className="pg-mudo">{a.registrado_por}</td>
@@ -343,7 +333,6 @@ export default function Psicologia() {
                     <td className="psi-num psi-doc">{cpfDe(a.paciente) || <span className="pg-mudo">—</span>}</td>
                     <td className="psi-num psi-doc">{susDe(a.paciente) || <span className="pg-mudo">—</span>}</td>
                     <td className="psi-num">{parseDateFromDB(a.paciente.dtnasc)}</td>
-                    <td>{a.paciente.sexo || <span className="pg-mudo">—</span>}</td>
                     <td>{a.tipo || <span className="pg-mudo">—</span>}</td>
                     <td className="psi-obs-celula">{a.observacao || <span className="pg-mudo">—</span>}</td>
                     <td className="pg-mudo">{a.registrado_por}</td>

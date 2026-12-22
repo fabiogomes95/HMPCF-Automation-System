@@ -19,7 +19,7 @@
 .psi-obs { display: flex; margin: var(--esp-3) 0 var(--esp-4); }
 .psi-mes { margin-top: var(--esp-5); }
 /* Dados do BPA-I do paciente escolhido */
-.psi-dados { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--esp-2) var(--esp-4); margin: 0 0 var(--esp-4); }
+.psi-dados { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)) minmax(0, 1fr); gap: var(--esp-2) var(--esp-4); margin: 0 0 var(--esp-4); }
 .psi-dados > div { min-width: 0; }
 .psi-dados dt { font-size: var(--texto-xs); color: var(--cor-texto-2); text-transform: uppercase; letter-spacing: 0.03em; }
 .psi-dados dd { margin: 2px 0 0; display: flex; align-items: center; gap: var(--esp-2); overflow-wrap: anywhere; }

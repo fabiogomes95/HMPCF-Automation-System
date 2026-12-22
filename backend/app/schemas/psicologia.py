@@ -20,27 +20,20 @@ def _texto(v: Optional[str]) -> Optional[str]:
 
 
 class PacientePsicologia(BaseSchema):
-    """Dados do cadastro que o BPA-I da Psicologia pede (o perfil só é usado
-    dentro do hospital). A busca por documento e cada atendimento ficam na Auditoria."""
+    """Só o que a Psicologia usa no BPA-I dela: nome, CPF, nascimento, Cartão
+    SUS e endereço (o perfil só é usado dentro do hospital). A busca por
+    documento e cada atendimento ficam na Auditoria."""
     id: int
     nome: Optional[str] = None
-    nome_social: Optional[str] = None
     num_cpf: Optional[str] = None
     cns: Optional[str] = None
     dtnasc: Optional[str] = None  # AAAAMMDD, como no cadastro
-    sexo: Optional[str] = None
-    raca: Optional[str] = None
-    maepcn: Optional[str] = None
-    nacionalidade: Optional[str] = None
-    cidade: Optional[str] = None
-    estado: Optional[str] = None
-    ibge: Optional[str] = None
-    ceppcn: Optional[str] = None
     logpcn: Optional[str] = None
     numpcn: Optional[str] = None
     bairro_pcnte: Optional[str] = None
-    ddtel_pcnte: Optional[str] = None
-    tel_pcnte: Optional[str] = None
+    cidade: Optional[str] = None
+    estado: Optional[str] = None
+    ceppcn: Optional[str] = None
 
 
 class AtendimentoPsicologiaCreate(BaseSchema):

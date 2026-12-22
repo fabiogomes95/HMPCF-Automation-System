@@ -75,9 +75,10 @@ async def test_busca_por_nome_documento_e_regras(session: AsyncSession, paciente
     svc = PsicologiaService(session, u)
     achados = await svc.buscar_pacientes("maria sil")
     assert [p.id for p in achados] == [paciente.id]
-    # dados do BPA-I completos (CPF, SUS, nascimento, sexo)
-    assert (achados[0].num_cpf, achados[0].cns, achados[0].dtnasc, achados[0].sexo) == (
-        paciente.num_cpf, paciente.cns, paciente.dtnasc, paciente.sexo)
+    # só nome, CPF, nascimento, SUS e endereço -- nada de mãe, sexo, telefone
+    assert (achados[0].num_cpf, achados[0].cns, achados[0].dtnasc) == (paciente.num_cpf, paciente.cns, paciente.dtnasc)
+    campos = set(achados[0].model_dump())
+    assert campos == {"id", "nome", "num_cpf", "cns", "dtnasc", "logpcn", "numpcn", "bairro_pcnte", "cidade", "estado", "ceppcn"}
     por_doc = await svc.buscar_pacientes("123.456.789-01")
     assert [p.id for p in por_doc] == [paciente.id]
     assert (await svc.buscar_pacientes(paciente.cns))[0].id == paciente.id
