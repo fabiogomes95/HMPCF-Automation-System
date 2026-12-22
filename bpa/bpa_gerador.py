@@ -787,6 +787,9 @@ def garantir_pasta_lotes() -> str:
 
 
 def caminho_lote(nome_arquivo: str) -> str:
+    # O nome vem da tela: só um .txt dentro da pasta de lotes.
+    if not re.fullmatch(r"[^\\/:*?\"<>|]+\.txt", nome_arquivo or "", re.IGNORECASE):
+        raise LoteError("Nome de lote inválido.")
     pasta = garantir_pasta_lotes()
     return os.path.join(pasta, nome_arquivo)
 

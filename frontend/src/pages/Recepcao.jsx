@@ -59,6 +59,9 @@ function uc(v) {
 // `manual` (vindo da Correção, só TI): { documento, data: "DD/MM/AAAA", hora: "HH:MM" }
 // -- cadastra/registra um atendimento NOVO com data/hora escolhidas, usando
 // a A4 completa (mesmo fluxo da recepção). Relógio parado desde o início.
+// Até 22/12/2026 o endereço do botão Família ficava no navegador sem prazo.
+localStorage.removeItem("ultimo_endereco");
+
 export default function Recepcao({ edicao = null, manual = null, onVoltar = null, documentoInicial = null }) {
   const [form, setForm] = useState({ ...vazio });
   const [pacienteId, setPacienteId] = useState(null);
@@ -469,7 +472,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
         });
         // Salva endereço e telefone para o botão Família — só atualiza se o paciente tem algum dado
         if (dados.logpcn || dados.numpcn || dados.bairro_pcnte || dados.telefone) {
-          localStorage.setItem("ultimo_endereco", JSON.stringify({
+          sessionStorage.setItem("ultimo_endereco", JSON.stringify({
             logpcn:       dados.logpcn       || "",
             numpcn:       dados.numpcn       || "",
             bairro_pcnte: dados.bairro_pcnte || "",
@@ -493,7 +496,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
 
   function handleFamilia() {
     try {
-      const salvo = localStorage.getItem("ultimo_endereco");
+      const salvo = sessionStorage.getItem("ultimo_endereco");
       if (!salvo) return;
       const { logpcn, numpcn, bairro_pcnte, telefone } = JSON.parse(salvo);
       setForm(prev => ({
@@ -504,7 +507,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
         telefone: telefone || prev.telefone,
       }));
     } catch {
-      // localStorage corrompido — ignora
+      // valor corrompido — ignora
     }
   }
 

@@ -108,6 +108,7 @@ export default function App() {
   }, []);
 
   async function handleSair() {
+    sessionStorage.removeItem("ultimo_endereco"); // endereço do botão Família
     const usuarioAnterior = usuario;
     try {
       await logout();

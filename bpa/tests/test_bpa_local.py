@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import bpa_gerador as bpa
+from bpa_local import config
 from bpa_local.cache import cache
 from bpa_local.services import migracao, migracao_auto
 
@@ -25,7 +26,7 @@ def cliente(monkeypatch, tmp_path):
     monkeypatch.setattr(migracao_auto, "ARQUIVO", tmp_path / "migracao_auto.json")
     monkeypatch.setattr(migracao_auto, "_estado", {"situacao": "nunca"})
     from bpa_local.main import app
-    with TestClient(app) as c:
+    with TestClient(app, base_url=f"http://127.0.0.1:{config.PORTA}") as c:
         yield c
 
 

@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+import bpa_gerador as bpa
 from bpa_local import config
 from bpa_local.api.rotas import router
 from bpa_local.cache import cache
@@ -33,6 +34,10 @@ async def origem_autorizada(request: Request, call_next):
     """Aceita só o sistema do hospital e a própria página local; responde o
     preflight do navegador e devolve os cabeçalhos de CORS / Private Network
     Access que o Chrome exige pra uma página da rede chamar o próprio PC."""
+    # Contra DNS rebinding: um site que aponta o próprio nome pra 127.0.0.1 é
+    # "same-origin" pro navegador, mas chega com o nome dele no Host.
+    if request.headers.get("host", "").lower() not in config.ENDERECOS_LOCAIS:
+        return JSONResponse({"ok": False, "erro": "Endereço não autorizado"}, status_code=403)
     origem = (request.headers.get("origin") or "").rstrip("/")
     do_sistema = origem in config.ORIGENS_SISTEMA
     if origem and not do_sistema and origem not in config.ORIGENS_LOCAIS:
@@ -56,6 +61,11 @@ async def origem_autorizada(request: Request, call_next):
 
 
 app.include_router(router)
+
+
+@app.exception_handler(bpa.LoteError)
+def lote_invalido(request: Request, erro: bpa.LoteError):
+    return JSONResponse({"ok": False, "erro": str(erro)})
 
 
 # ── Estado (pra aba BPA do sistema saber se o BPA local está vivo) ────────────

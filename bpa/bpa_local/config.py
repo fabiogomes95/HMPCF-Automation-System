@@ -36,7 +36,8 @@ ORIGENS_SISTEMA = {
     ).split(",")
     if o.strip()
 }
-ORIGENS_LOCAIS = {f"http://localhost:{PORTA}", f"http://127.0.0.1:{PORTA}"}
+ENDERECOS_LOCAIS = {f"localhost:{PORTA}", f"127.0.0.1:{PORTA}"}
+ORIGENS_LOCAIS = {f"http://{e}" for e in ENDERECOS_LOCAIS}
 
 POSTGRES = {
     "host": os.getenv("POSTGRES_HOST", "localhost"),

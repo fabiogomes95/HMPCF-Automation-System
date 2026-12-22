@@ -4,6 +4,8 @@ Roda como serviço do nssm (HMPCF-Monitor-Svc, LocalSystem), como o agendador
 do backup -- o Agendador de Tarefas do Windows deste servidor não é confiável
 (ver agendador_backup.py). A cada 5 minutos confere:
   - sistema: GET http://127.0.0.1:8001/health
+  - celular: o HTTPS do Tailscale (8443), se instalado: /health e validade do
+             certificado (avisa 14 dias antes de vencer)
   - banco:   porta 5432 do PostgreSQL aceitando conexão
   - backup:  mesma regra da faixa do Painel (app/services/backup_status.py)
 
@@ -20,6 +22,7 @@ Teste: python monitor.py --teste   (manda uma mensagem e sai)
 """
 import json
 import socket
+import ssl
 import sys
 import time
 import urllib.parse
@@ -35,6 +38,9 @@ CONFIG = Path(r"C:\HMPCF\telegram.env")
 ESTADO = Path(r"C:\HMPCF\monitor_estado.json")
 PASTA_BACKUP = Path(r"C:\HMPCF\backups")
 HEALTH = "http://127.0.0.1:8001/health"
+PORTA_TLS = 8443  # HMPCF-Backend-TLS (instalar_https_tailscale.ps1)
+CERT_TLS = Path(r"C:\HMPCF\tls\hmpcf.crt")  # existe = o HTTPS está instalado
+DIAS_AVISO_CERT = 14
 INTERVALO_S = 5 * 60
 FALHAS_PARA_AVISAR = 2
 HORA_RESUMO = (7, 30)
@@ -72,6 +78,22 @@ def sistema_no_ar() -> bool:
             return json.load(r).get("status") == "ok"
     except Exception:
         return False
+
+
+def https_celular() -> tuple[bool, int | None]:
+    """(respondeu com certificado válido?, dias até o certificado vencer).
+    O certificado é do nome na rede do Tailscale, não de 127.0.0.1: confere
+    a cadeia e a validade, mas não o nome."""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    try:
+        with socket.create_connection(("127.0.0.1", PORTA_TLS), timeout=5) as s, ctx.wrap_socket(s) as t:
+            vence = ssl.cert_time_to_seconds(t.getpeercert()["notAfter"])
+        with urllib.request.urlopen(f"https://127.0.0.1:{PORTA_TLS}/health", context=ctx, timeout=10) as r:
+            ok = json.load(r).get("status") == "ok"
+        return ok, int((vence - time.time()) // 86400)
+    except Exception:
+        return False, None
 
 
 def banco_no_ar() -> bool:
@@ -130,6 +152,17 @@ def ciclo(estado: dict) -> None:
     conferir("banco", banco, estado, hora,
              "o banco de dados (PostgreSQL) não está respondendo", "o banco de dados voltou")
 
+    celular = None  # None = HTTPS não instalado neste servidor
+    if CERT_TLS.exists():
+        celular, dias = https_celular()
+        conferir("celular", celular, estado, hora,
+                 "o acesso do celular da diretoria (HTTPS) não está respondendo ou o certificado venceu",
+                 "o acesso do celular da diretoria voltou")
+        if dias is not None and dias < DIAS_AVISO_CERT and estado.get("cert_avisado_dia") != f"{agora:%Y-%m-%d}":
+            if enviar(f"🟠 HMPCF: o certificado do acesso do celular vence em {dias} dia(s).\n"
+                      "Ver a tarefa \"HMPCF Renovar HTTPS Tailscale\"."):
+                estado["cert_avisado_dia"] = f"{agora:%Y-%m-%d}"
+
     backup = problema_backup(agora)
     if backup and estado.get("backup_avisado_dia") != f"{agora:%Y-%m-%d}":
         if enviar(f"🟠 HMPCF: backup com problema — {backup}.\nVer o Painel (TI) e C:\\HMPCF\\backups\\backup.log."):
@@ -144,11 +177,14 @@ def ciclo(estado: dict) -> None:
             "banco no ar" if banco else "banco FORA DO AR",
             "backup em dia" if not backup else f"backup: {backup}",
         ]
-        tudo_ok = sistema and banco and not backup
+        if celular is not None:
+            partes.insert(1, "celular no ar" if celular else "celular FORA DO AR")
+        tudo_ok = sistema and banco and not backup and celular is not False
         if enviar(f"{'✅' if tudo_ok else '⚠️'} HMPCF bom dia: " + ", ".join(partes) + "."):
             estado["resumo_dia"] = f"{agora:%Y-%m-%d}"
 
     log(f"sistema={'ok' if sistema else 'FALHOU'} banco={'ok' if banco else 'FALHOU'} "
+        f"celular={'-' if celular is None else 'ok' if celular else 'FALHOU'} "
         f"backup={'ok' if not backup else backup}")
 
 

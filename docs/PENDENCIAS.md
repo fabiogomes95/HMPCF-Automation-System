@@ -60,6 +60,9 @@ os itens vão sendo feitos ou entrando na lista.
 | 47 | Um aviso de movimento por dia (antes um por processo); trava nos ajustes da Planilha e na reimportação | `services/push_service.py`, `services/planilha_ajustes_service.py` |
 | 48 | Backup não deixa `.sql` aberto no disco quando falha; guia de recuperação corrigido | `scripts/servidor/backup_postgres.bat`, `docs/RECUPERACAO_SERVIDOR.md` |
 | 49 | `decrypt_backup.ps1` gastava vários GB de memória num backup de 100 MB; agora abre em segundos (22/12/2026) | `scripts/servidor/decrypt_backup.ps1` |
+| 50 | O monitor vigia o HTTPS do celular e avisa antes de o certificado vencer (22/12/2026) | `scripts/servidor/monitor.py` |
+| 51 | BPA local só atende por localhost/127.0.0.1 e só abre `.txt` da pasta de lotes (22/12/2026) | `bpa/bpa_local/main.py`, `bpa/bpa_gerador.py` |
+| 52 | Endereço do botão Família some ao sair ou fechar o navegador (22/12/2026) | `frontend/src/pages/Recepcao.jsx` |
 
 ## Pendente
 
