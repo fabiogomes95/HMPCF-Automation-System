@@ -10,17 +10,21 @@ Duas fontes, escolhidas na tela:
 Busca por CPF (11 dígitos), SUS (15) ou nome (sem acento, partes em ordem:
 "MARIA SILVA" acha "MARIA DA SILVA"). Por CPF também traz as linhas da planilha
 SEM CPF com o mesmo nome (2021 não tinha CPF; e às vezes ficou em branco) —
-marcadas "pelo nome" pra conferir. Só leitura."""
+marcadas "pelo nome" pra conferir. Os dados são só leitura; toda busca fica na
+Auditoria (registrar_consultas)."""
 import re
 from collections import Counter
 from datetime import date, datetime, time
 from typing import Literal, Optional
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ValidationError
 from app.importacao.planilhas_recepcao import nome_busca
+from app.models.paciente import Paciente
+from app.models.usuario import Usuario
+from app.services.auditoria_service import BUSCAR_DOC, CONSULTAR, AuditoriaService
 
 Fonte = Literal["ambos", "sistema", "planilhas"]
 
@@ -211,3 +215,24 @@ async def buscar(session: AsyncSession, q: str, fonte: Fonte) -> dict:
         "limitado": len(pessoas) > MAX_PESSOAS,
         "gerado_em": datetime.now().isoformat(timespec="seconds"),
     }
+
+
+async def registrar_consultas(session: AsyncSession, usuario: Usuario, resultado: dict) -> None:
+    """LGPD: a resposta já traz as entradas de cada pessoa, então toda pessoa
+    listada conta como consultada. Quem só está nas planilhas E não tem cadastro
+    com o mesmo CPF não tem id pra registrar."""
+    ids: set[int] = set()
+    cpfs_sem_id: list[str] = []
+    for p in resultado["pessoas"]:
+        if p["paciente_ids"]:
+            ids.update(p["paciente_ids"])
+        elif p["cpf"]:  # achado só nas planilhas, mas pode ter cadastro no sistema
+            cpfs_sem_id.append(p["cpf"])
+    if cpfs_sem_id:
+        ids.update((await session.execute(
+            select(Paciente.id).where(Paciente.num_cpf.in_(cpfs_sem_id))
+        )).scalars())
+    acao = BUSCAR_DOC if resultado["criterio"] in ("cpf", "cns") else CONSULTAR
+    auditoria = AuditoriaService(session)
+    for paciente_id in sorted(ids):
+        await auditoria.registrar_consulta(usuario, paciente_id, acao)

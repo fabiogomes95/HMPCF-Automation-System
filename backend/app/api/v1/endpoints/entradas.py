@@ -12,11 +12,14 @@ router = APIRouter()
 @router.get("")
 async def buscar_entradas(
     session: DBSession,
-    _: ConsultaUser,
+    usuario: ConsultaUser,
     q: str = Query(..., description="CPF, SUS ou nome"),
     fonte: Fonte = Query("ambos"),
 ) -> dict:
-    return await entradas_service.buscar(session, q, fonte)
+    """Registra na auditoria quem foi consultado."""
+    resultado = await entradas_service.buscar(session, q, fonte)
+    await entradas_service.registrar_consultas(session, usuario, resultado)
+    return resultado
 
 
 @router.get("/planilhas")

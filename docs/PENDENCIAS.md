@@ -47,6 +47,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 34 | Perfil **diretoria** + app mobile (Hoje, Pacientes, Volume): só consulta, só as rotas `/auth` e `/diretoria`, CPF/SUS mascarados, busca registrada na auditoria; acesso de fora pelo Tailscale (15/12/2026) | `backend/app/services/diretoria_service.py`, `frontend/src/pages/diretoria/`, `docs/DIRETORIA.md` |
 | 29 | Guia de recuperação do servidor (montar tudo do zero a partir do backup) | `docs/RECUPERACAO_SERVIDOR.md` |
 | 36 | O commit passa a acontecer antes da resposta: se a gravação no banco falhar, a tela mostra erro em vez de "salvo" (22/12/2026) | `backend/app/api/deps.py`, `backend/tests/test_commit_antes_da_resposta.py` |
+| 37 | A busca do Histórico (computador) passa a ficar na Auditoria, como a do celular da diretoria (22/12/2026) | `backend/app/services/entradas_service.py`, `backend/tests/test_historico_auditoria.py` |
 
 ## Pendente
 

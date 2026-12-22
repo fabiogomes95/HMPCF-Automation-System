@@ -15,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.usuario import Usuario
 from app.services import entradas_service
-from app.services.auditoria_service import BUSCAR_DOC, CONSULTAR, AuditoriaService
 from app.services.painel_service import _FUSO, Periodo, _contar, _meia_noite, montar_painel
 
 # Coisa de TI: a diretoria não precisa e não deve ver.
@@ -163,13 +162,7 @@ def _para_diretoria(pessoa: dict) -> dict:
 async def buscar_pacientes(session: AsyncSession, usuario: Usuario, q: str) -> dict:
     resultado = await entradas_service.buscar(session, q, "ambos")
 
-    # A resposta já traz as entradas de cada pessoa, então toda pessoa listada
-    # conta como consultada. Quem só está nas planilhas (sem cadastro no
-    # sistema) não tem id pra registrar.
-    acao = BUSCAR_DOC if resultado["criterio"] in ("cpf", "cns") else CONSULTAR
-    auditoria = AuditoriaService(session)
-    for paciente_id in sorted({pid for p in resultado["pessoas"] for pid in p["paciente_ids"]}):
-        await auditoria.registrar_consulta(usuario, paciente_id, acao)
+    await entradas_service.registrar_consultas(session, usuario, resultado)
 
     return {
         "criterio": resultado["criterio"],
