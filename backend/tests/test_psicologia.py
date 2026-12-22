@@ -11,7 +11,7 @@ from app.core.exceptions import BusinessRuleError, ForbiddenError
 from app.models.log_auditoria import LogAuditoria
 from app.models.paciente import Paciente
 from app.models.usuario import Usuario
-from app.schemas.psicologia import AtendimentoPsicologiaCreate, AtendimentoPsicologiaUpdate, mascarar_cpf
+from app.schemas.psicologia import AtendimentoPsicologiaCreate, AtendimentoPsicologiaUpdate
 from app.services.auth_service import ttl_sessao_horas
 from app.core.config import settings
 from app.services.psicologia_service import PsicologiaService
@@ -67,11 +67,6 @@ def test_sessao_curta_so_para_diretor_pessoa():
     assert ttl_sessao_horas(_u("recepcao", "pc"), True) == settings.SESSION_TTL_LEMBRAR_HORAS
 
 
-def test_cpf_mascarado():
-    assert mascarar_cpf("15094095307") == "***.940.953-**"
-    assert mascarar_cpf(None) is None
-
-
 # ── Busca e CRUD ─────────────────────────────────────────────────────────────
 
 @pytest.mark.asyncio
@@ -80,7 +75,9 @@ async def test_busca_por_nome_documento_e_regras(session: AsyncSession, paciente
     svc = PsicologiaService(session, u)
     achados = await svc.buscar_pacientes("maria sil")
     assert [p.id for p in achados] == [paciente.id]
-    assert achados[0].cpf_mascarado == "***.456.789-**"
+    # dados do BPA-I completos (CPF, SUS, nascimento, sexo)
+    assert (achados[0].num_cpf, achados[0].cns, achados[0].dtnasc, achados[0].sexo) == (
+        paciente.num_cpf, paciente.cns, paciente.dtnasc, paciente.sexo)
     por_doc = await svc.buscar_pacientes("123.456.789-01")
     assert [p.id for p in por_doc] == [paciente.id]
     assert (await svc.buscar_pacientes(paciente.cns))[0].id == paciente.id

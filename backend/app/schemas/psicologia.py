@@ -19,21 +19,28 @@ def _texto(v: Optional[str]) -> Optional[str]:
     return v or None
 
 
-def mascarar_cpf(cpf: Optional[str]) -> Optional[str]:
-    """Só o meio do CPF aparece (***.456.789-**): dá pra conferir com o
-    documento na mão sem expor o número inteiro na tela da Psicologia."""
-    if not cpf or len(cpf) != 11:
-        return None
-    return f"***.{cpf[3:6]}.{cpf[6:9]}-**"
-
-
 class PacientePsicologia(BaseSchema):
-    """O mínimo pra reconhecer o paciente -- nada de endereço ou telefone."""
+    """Dados do cadastro que o BPA-I da Psicologia pede (o perfil só é usado
+    dentro do hospital). A busca por documento e cada atendimento ficam na Auditoria."""
     id: int
     nome: Optional[str] = None
+    nome_social: Optional[str] = None
+    num_cpf: Optional[str] = None
+    cns: Optional[str] = None
     dtnasc: Optional[str] = None  # AAAAMMDD, como no cadastro
+    sexo: Optional[str] = None
+    raca: Optional[str] = None
     maepcn: Optional[str] = None
-    cpf_mascarado: Optional[str] = None
+    nacionalidade: Optional[str] = None
+    cidade: Optional[str] = None
+    estado: Optional[str] = None
+    ibge: Optional[str] = None
+    ceppcn: Optional[str] = None
+    logpcn: Optional[str] = None
+    numpcn: Optional[str] = None
+    bairro_pcnte: Optional[str] = None
+    ddtel_pcnte: Optional[str] = None
+    tel_pcnte: Optional[str] = None
 
 
 class AtendimentoPsicologiaCreate(BaseSchema):

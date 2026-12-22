@@ -16,7 +16,7 @@ from app.models.paciente import Paciente
 from app.models.usuario import Usuario
 from app.schemas.psicologia import (
     AtendimentoPsicologiaCreate, AtendimentoPsicologiaOut, AtendimentoPsicologiaUpdate,
-    PacientePsicologia, mascarar_cpf,
+    PacientePsicologia,
 )
 from app.services.auditoria_service import AuditoriaService
 
@@ -26,8 +26,7 @@ LIMITE_BUSCA = 20
 
 
 def paciente_out(p: Paciente) -> PacientePsicologia:
-    return PacientePsicologia(id=p.id, nome=p.nome, dtnasc=p.dtnasc, maepcn=p.maepcn,
-                              cpf_mascarado=mascarar_cpf(p.num_cpf))
+    return PacientePsicologia.model_validate(p)
 
 
 def atendimento_out(a: AtendimentoPsicologia) -> AtendimentoPsicologiaOut:

@@ -18,6 +18,17 @@
 .psi-paciente > div { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-3); align-items: baseline; }
 .psi-obs { display: flex; margin: var(--esp-3) 0 var(--esp-4); }
 .psi-mes { margin-top: var(--esp-5); }
+/* Dados do BPA-I do paciente escolhido */
+.psi-dados { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--esp-2) var(--esp-4); margin: 0 0 var(--esp-4); }
+.psi-dados > div { min-width: 0; }
+.psi-dados dt { font-size: var(--texto-xs); color: var(--cor-texto-2); text-transform: uppercase; letter-spacing: 0.03em; }
+.psi-dados dd { margin: 2px 0 0; display: flex; align-items: center; gap: var(--esp-2); overflow-wrap: anywhere; }
+.psi-copiar {
+  border: 1px solid var(--cor-borda); background: var(--cor-superficie); color: var(--cor-marca);
+  border-radius: 4px; padding: 0 6px; line-height: 20px; cursor: pointer; font: inherit; font-size: var(--texto-xs);
+}
+.psi-copiar:hover, .psi-copiar:focus-visible { border-color: var(--cor-marca); }
+.psi-doc { white-space: nowrap; }
 .psi-mes-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--esp-4); flex-wrap: wrap; margin-bottom: var(--esp-3); }
 .psi-filtro { display: flex; gap: var(--esp-3); }
 .psi-totais { display: flex; align-items: center; gap: var(--esp-4); font-size: var(--texto-sm); color: var(--cor-texto-2); }
@@ -35,4 +46,4 @@
   .psi-tabela thead { display: table-header-group; }
   .psi-tabela th, .psi-tabela td { font-variant-numeric: tabular-nums; }
 }
-@page psicologia { size: A4; margin: 12mm 10mm 14mm; }
+@page psicologia { size: A4 landscape; margin: 10mm 10mm 12mm; }
