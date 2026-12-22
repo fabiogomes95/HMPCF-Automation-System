@@ -2,7 +2,8 @@
 
 Toda escrita vai pra Auditoria (recurso "psicologia"). Leitura também: a busca
 registra cada paciente mostrado e abrir a lista registra o mês ("psicologia_mes",
-AAAAMM). A TI entra pra suporte, mas não vê nem altera a observação."""
+AAAAMM). A TI entra pra suporte: consulta e registra, mas não edita, não exclui e não vê
+a observação. A lista por nome vem sem endereço/SUS e com o CPF mascarado."""
 import re
 from datetime import date, datetime, time
 from typing import Optional
@@ -11,7 +12,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import BusinessRuleError, NotFoundError
+from app.core.exceptions import BusinessRuleError, ForbiddenError, NotFoundError
 from app.models.atendimento_psicologia import AtendimentoPsicologia
 from app.models.paciente import Paciente
 from app.models.usuario import Usuario
@@ -20,6 +21,7 @@ from app.schemas.psicologia import (
     PacientePsicologia,
 )
 from app.services.auditoria_service import CONSULTAR, AuditoriaService
+from app.services.diretoria_service import mascarar_cpf
 
 _FUSO = ZoneInfo("America/Sao_Paulo")
 RECURSO = "psicologia"
@@ -74,7 +76,16 @@ class PsicologiaService:
         )).scalars().all()
         for p in pacientes:
             await self._auditoria.registrar_consulta(self.usuario, p.id)
-        return [paciente_out(p) for p in pacientes]
+        # Pra escolher basta nome, nascimento e CPF parcial; o resto só do escolhido.
+        return [PacientePsicologia(id=p.id, nome=p.nome, dtnasc=p.dtnasc, num_cpf=mascarar_cpf(p.num_cpf))
+                for p in pacientes]
+
+    async def obter_paciente(self, paciente_id: int) -> PacientePsicologia:
+        p = await self.session.get(Paciente, paciente_id)
+        if p is None:
+            raise NotFoundError("Paciente", paciente_id)
+        await self._auditoria.registrar_consulta(self.usuario, p.id)
+        return paciente_out(p)
 
     async def listar_mes(self, ano: int, mes: int) -> list[AtendimentoPsicologiaOut]:
         inicio, fim = limites_do_mes(ano, mes)
@@ -86,12 +97,16 @@ class PsicologiaService:
         await self._auditoria.registrar(self.usuario, CONSULTAR, f"{RECURSO}_mes", ano * 100 + mes)
         return [self._saida(a) for a in rows]
 
-    def _sem_observacao(self) -> bool:
+    def _eh_suporte(self) -> bool:
         return self.usuario is not None and self.usuario.role == "ti"
+
+    def _so_psicologia(self) -> None:
+        if self._eh_suporte():
+            raise ForbiddenError("Só a Psicologia edita ou exclui os atendimentos dela")
 
     def _saida(self, a: AtendimentoPsicologia) -> AtendimentoPsicologiaOut:
         saida = atendimento_out(a)
-        if self._sem_observacao():
+        if self._eh_suporte():
             saida.observacao = None
         return saida
 
@@ -118,11 +133,10 @@ class PsicologiaService:
         return self._saida(a)
 
     async def atualizar(self, atendimento_id: int, dados: AtendimentoPsicologiaUpdate) -> AtendimentoPsicologiaOut:
+        self._so_psicologia()
         a = await self._obter(atendimento_id)
         campos = []
         enviados = dados.model_dump(exclude_unset=True)
-        if self._sem_observacao():  # quem não vê também não apaga sem querer
-            enviados.pop("observacao", None)
         if enviados.get("data_atendimento") is not None and enviados["data_atendimento"] != a.data_atendimento:
             a.data_atendimento = enviados["data_atendimento"]
             campos.append("data_atendimento")
@@ -138,7 +152,11 @@ class PsicologiaService:
         return self._saida(a)
 
     async def remover(self, atendimento_id: int) -> None:
+        self._so_psicologia()
         a = await self._obter(atendimento_id)
+        paciente_id = a.paciente_id
         await self.session.delete(a)
         await self.session.flush()
         await self._auditoria.registrar(self.usuario, "remover", RECURSO, atendimento_id)
+        # com o atendimento apagado, é este registro que o filtro por paciente acha
+        await self._auditoria.registrar(self.usuario, "remover", f"{RECURSO}_paciente", paciente_id)

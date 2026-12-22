@@ -43,7 +43,7 @@
 .dr-faixa button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid #e3b48a; background: #fff; color: var(--dr-laranja-texto); font-weight: 600; }
 .dr-sair {
   flex: none; width: 44px; height: 44px; border-radius: 22px;
-  border: 1px solid #3f8aa6; background: transparent; color: #fff;
+  border: 1px solid #fca5a5; background: transparent; color: #fecaca;
   display: flex; align-items: center; justify-content: center;
 }
 

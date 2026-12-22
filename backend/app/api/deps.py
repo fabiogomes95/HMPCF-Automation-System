@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.rede import veio_pelo_tailscale
 from app.database.session import get_db
-from app.models.usuario import Usuario
+from app.models.usuario import PERFIS, Usuario
 from app.services.auth_service import AuthService
 
 # Tipo anotado para injeção de sessão nos endpoints.
@@ -75,6 +75,8 @@ async def get_current_user(
         usuario = await auth.usuario_para_auto_login(settings.AUTO_LOGIN_USERNAME)
         if usuario is None:
             raise
+    if usuario.role not in PERFIS:
+        raise ForbiddenError("Perfil do usuário não reconhecido — peça à TI para corrigir")
     barrar_de_fora(usuario, request)
     barrar_fora_da_area(usuario, request.url.path, request.method)
     return usuario

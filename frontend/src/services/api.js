@@ -148,6 +148,7 @@ export function atualizarDadosUsuario(id, { tipo, nome_exibicao }) { return api.
 
 // ── Psicologia ──────────────────────────────────────────────────────────────
 export function buscarPacientesPsicologia(q) { return api.get("/psicologia/pacientes", { params: { q } }); }
+export function obterPacientePsicologia(id) { return api.get(`/psicologia/pacientes/${id}`); }
 export function listarAtendimentosPsicologia(ano, mes) { return api.get("/psicologia/atendimentos", { params: { ano, mes } }); }
 export function criarAtendimentoPsicologia(dados) { return api.post("/psicologia/atendimentos", dados); }
 export function atualizarAtendimentoPsicologia(id, dados) { return api.put(`/psicologia/atendimentos/${id}`, dados); }

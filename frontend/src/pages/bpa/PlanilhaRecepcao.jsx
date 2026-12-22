@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { conferirPlanilhaRecepcao, mensagemErro } from "../../services/api";
 import { fmtNum } from "../../services/bpaLocal";
-import { formatCNS, formatCPF, isoParaBR } from "../../utils";
+import { formatCNS, formatCPF, isoParaBR, plural } from "../../utils";
 
 // Aba BPA › Migração › "Planilha da recepção": quando o sistema fica fora e a
 // recepção anota só na planilha, aqui se escolhe o .xlsx das meninas, o
@@ -127,9 +127,9 @@ export default function PlanilhaRecepcao() {
 
       {lancado && (
         <div className={`bp-aviso ${lancado.resumo.erros ? "alerta" : "ok"}`} style={{ marginTop: 12 }}>
-          <b>Lançamento concluído:</b> {fmtNum(lancado.resumo.pacientes_criados)} paciente(s) cadastrado(s) ·{" "}
-          {fmtNum(lancado.resumo.entradas_lancadas)} entrada(s) lançada(s) · {fmtNum(lancado.resumo.ja_existiam)} já
-          existiam · {fmtNum(lancado.resumo.pendente)} pendente(s) · {fmtNum(lancado.resumo.erros)} erro(s)
+          <b>Lançamento concluído:</b> {plural(lancado.resumo.pacientes_criados, "paciente cadastrado", "pacientes cadastrados")} ·{" "}
+          {plural(lancado.resumo.entradas_lancadas, "entrada lançada", "entradas lançadas")} · {fmtNum(lancado.resumo.ja_existiam)} já
+          existiam · {plural(lancado.resumo.pendente, "pendente", "pendentes")} · {plural(lancado.resumo.erros, "erro", "erros")}
         </div>
       )}
 

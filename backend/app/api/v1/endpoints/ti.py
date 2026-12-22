@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.api.deps import TIUser, DBSession
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
-from app.models.usuario import Usuario
+from app.models.usuario import PERFIS, Usuario
 from app.repositories.sessao_repository import SessaoRepository
 from app.repositories.usuario_repository import UsuarioRepository
 from app.services.auditoria_service import AuditoriaService
@@ -17,7 +17,7 @@ from app.services.painel_service import Periodo, montar_painel
 
 router = APIRouter()
 
-ROLES_VALIDOS = ("recepcao", "faturamento", "ti", "diretoria", "psicologia")
+ROLES_VALIDOS = PERFIS
 TIPOS_VALIDOS = ("pessoa", "pc")
 
 
@@ -101,7 +101,8 @@ async def criar_usuario(dados: CriarUsuarioInput, session: DBSession, usuario: T
 
 @router.patch("/usuarios/{usuario_id}", response_model=UsuarioOut)
 async def atualizar_dados_usuario(usuario_id: int, dados: DadosUsuarioInput, session: DBSession, usuario: TIUser) -> UsuarioOut:
-    """Muda tipo (pc/pessoa) e nome de exibição. Não mexe em senha, perfil nem sessão."""
+    """Muda tipo (pc/pessoa) e nome de exibição. Não mexe em senha nem perfil;
+    mudar o tipo derruba as sessões abertas do login."""
     repo = UsuarioRepository(session)
     user = await repo.get(usuario_id)
     if not user:
@@ -117,6 +118,9 @@ async def atualizar_dados_usuario(usuario_id: int, dados: DadosUsuarioInput, ses
             campos.append("nome_exibicao")
     if campos:
         await session.flush()
+        # A duração da sessão e o acesso de fora dependem do tipo: entra de novo.
+        if "tipo" in campos and usuario_id != usuario.id:
+            await SessaoRepository(session).delete_do_usuario(usuario_id)
         await AuditoriaService(session).registrar(usuario, "atualizar", "usuario", usuario_id, campos_alterados=campos)
     return UsuarioOut.model_validate(user)
 

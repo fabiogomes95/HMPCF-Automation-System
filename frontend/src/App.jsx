@@ -224,7 +224,7 @@ export default function App() {
       )}
       {telaAtual === "senha" && <AlterarSenha onCancelar={() => abrirTela(telaAnteriorRef.current && telaAnteriorRef.current !== "senha" ? telaAnteriorRef.current : telasPermitidas[0].id)} />}
       {telaAtual === "bpa" && <Bpa />}
-      {telaAtual === "psicologia" && <Psicologia verObservacao={usuario.role !== "ti"} />}
+      {telaAtual === "psicologia" && <Psicologia suporte={usuario.role === "ti"} />}
       {telaAtual === "painel-diretoria" && <Diretoria usuario={usuario} onSair={handleSair} embutido />}
 
       <footer className="app-rodape no-print">{AVISO_AUTORIA}</footer>
@@ -250,7 +250,7 @@ function MenuUsuario({ nome, itens, ativo, onAbrir, onSair }) {
   // Sem itens extras (recepção, faturamento): só o botão Sair, como sempre foi.
   if (!itens.length) {
     return (
-      <button className="app-nav-btn app-nav-usuario" onClick={onSair}>
+      <button className="app-nav-btn app-nav-usuario app-nav-sair" onClick={onSair}>
         Sair ({nome})
       </button>
     );

@@ -169,6 +169,8 @@ export function horaDe(iso) {
 
 // 1234 → "1.234"
 export const formatNumero = (n) => (n ?? 0).toLocaleString("pt-BR");
+// "1 entrada" / "2 entradas" (nunca "entrada(s)")
+export const plural = (n, um, varios) => `${formatNumero(n)} ${n === 1 ? um : varios}`;
 
 // Mínimo pra senha NOVA -- manter igual a SENHA_MIN em backend/app/services/auth_service.py
 // (o servidor confere de novo; aqui é só pra avisar antes de mandar).

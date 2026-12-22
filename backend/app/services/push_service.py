@@ -10,6 +10,7 @@ hora (diretoria_service.media_mesmo_dia_semana) e avisa uma vez por dia.
 import json
 import logging
 from datetime import date, datetime
+from pathlib import Path
 from typing import Optional
 
 from sqlalchemy import delete, select
@@ -98,7 +99,24 @@ async def enviar(session: AsyncSession, titulo: str, corpo: str,
 
 # ── Alerta de movimento ──────────────────────────────────────────────────────
 
-_ultimo_alerta: Optional[date] = None  # 1 por dia; reiniciar o servidor pode repetir o do dia
+def _marca(dia: date) -> Path:
+    pasta = settings.ALERTA_MARCA_DIR or Path(settings.PLANILHA_AJUSTES_FILE).parent
+    return Path(pasta) / f"alerta_movimento_{dia.isoformat()}"
+
+
+def _reservar(dia: date) -> bool:
+    """Um aviso por dia. Criar o arquivo é atômico: dos dois processos do
+    backend (8001 e 8443), só um consegue."""
+    marca = _marca(dia)
+    marca.parent.mkdir(parents=True, exist_ok=True)
+    for velha in marca.parent.glob("alerta_movimento_*"):
+        if velha.name != marca.name:
+            velha.unlink(missing_ok=True)
+    try:
+        marca.touch(exist_ok=False)
+    except FileExistsError:
+        return False
+    return True
 
 
 def mensagem_alerta(hoje: int, media: Optional[float], semanas: int, agora: datetime) -> Optional[str]:
@@ -117,17 +135,15 @@ def mensagem_alerta(hoje: int, media: Optional[float], semanas: int, agora: date
 
 async def checar_movimento(session: AsyncSession) -> bool:
     """Roda a cada 15 min (main.py). True se mandou o alerta."""
-    global _ultimo_alerta
     from app.services.diretoria_service import media_mesmo_dia_semana  # evita import circular
 
     agora = datetime.now(_FUSO)
-    if not ativo() or _ultimo_alerta == agora.date():
+    if not ativo() or _marca(agora.date()).exists():
         return False
     hoje = await _contar(session, _meia_noite(agora.date()), agora)
     base = await media_mesmo_dia_semana(session, agora)
     texto = mensagem_alerta(hoje, base["media"], base["semanas"], agora)
-    if not texto:
+    if not texto or not _reservar(agora.date()):
         return False
-    _ultimo_alerta = agora.date()
     await enviar(session, "Movimento acima do normal", texto)
     return True

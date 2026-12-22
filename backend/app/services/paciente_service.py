@@ -1,17 +1,19 @@
 import re
 from typing import Optional
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.models.atendimento_psicologia import AtendimentoPsicologia
 from app.models.paciente import Paciente
 from app.models.usuario import Usuario
 from app.repositories.paciente_repository import PacienteRepository
 from app.repositories.recepcao_repository import RecepcaoRepository
 from app.schemas.common import PaginatedResponse
 from app.schemas.paciente import PacienteCreate, PacienteResponse, PacienteUpdate
-from app.services.auditoria_service import BUSCAR_DOC, AuditoriaService
+from app.services.auditoria_service import BUSCAR_DOC, AuditoriaService, so_documento
 
 
 class PacienteService:
@@ -36,9 +38,14 @@ class PacienteService:
         page_size: int,
     ) -> PaginatedResponse[PacienteResponse]:
         offset = (page - 1) * page_size
+        documento = so_documento(q)
+        q = documento or q
         if q:
             items = await self._repo.search(q, limit=page_size, offset=offset)
             total = await self._repo.count_search(q)
+            if documento:  # busca por CPF/SUS fica na Auditoria
+                for p in items:
+                    await self._auditoria.registrar_consulta(self._usuario, p.id, "buscar_doc")
         else:
             items = await self._repo.list(
                 limit=page_size,
@@ -155,5 +162,9 @@ class PacienteService:
             raise NotFoundError("Paciente", paciente_id)
         if await RecepcaoRepository(self.session).count_by_paciente(paciente_id):
             raise BusinessRuleError("Paciente tem atendimentos -- mova ou exclua os atendimentos antes")
+        na_psicologia = await self.session.scalar(
+            select(AtendimentoPsicologia.id).where(AtendimentoPsicologia.paciente_id == paciente_id).limit(1))
+        if na_psicologia:
+            raise BusinessRuleError("Paciente tem atendimentos na Psicologia -- não pode ser excluído")
         await self._repo.delete(paciente)
         await self._auditoria.registrar(self._usuario, "remover", "paciente", paciente_id)

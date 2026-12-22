@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import BusinessRuleError, NotFoundError
+from app.core.exceptions import BusinessRuleError, ForbiddenError, NotFoundError
 from app.models.recepcao_atendimento import RecepcaoAtendimento
 from app.models.usuario import Usuario
 from app.repositories.paciente_repository import PacienteRepository
@@ -33,7 +33,7 @@ from app.schemas.recepcao import (
     RecepcaoResponse,
     RecepcaoUpdate,
 )
-from app.services.auditoria_service import AuditoriaService
+from app.services.auditoria_service import AuditoriaService, so_documento
 
 ACAO_RELOGIO = "relogio_pc"
 TOLERANCIA_RELOGIO = timedelta(minutes=10)
@@ -91,6 +91,8 @@ JANELA_REPETIDO_MIN = 15
 # Sem outro paciente no meio a janela é maior, mas tem limite: na madrugada
 # vazia, quem veio às 20h e voltou às 3h são duas idas de verdade.
 JANELA_EM_SEGUIDA_MIN = 60
+# Recepção e faturamento só mudam data ou paciente do que é recente.
+PRAZO_CORRECAO_H = 48
 
 
 def _chaves_paciente(a: RecepcaoAtendimento) -> set:
@@ -183,9 +185,14 @@ class RecepcaoService:
     ) -> PaginatedResponse[RecepcaoListResponse]:
         """Lista atendimentos com busca opcional por nome/CPF do paciente."""
         offset = (page - 1) * page_size
+        documento = so_documento(q)
+        q = documento or q
         if q and q.strip():
             items = await self._repo.list_by_query(q.strip(), limit=page_size, offset=offset)
             total = await self._repo.count_by_query(q.strip())
+            if documento:
+                for paciente_id in {a.paciente_id for a in items}:
+                    await self._auditoria.registrar_consulta(self._usuario, paciente_id, "buscar_doc")
         else:
             items = await self._repo.list_recent(limit=page_size, offset=offset)
             total = await self._repo.count_all()
@@ -252,9 +259,14 @@ class RecepcaoService:
     ) -> PaginatedResponse[PacienteAgrupadoResponse]:
         """Busca pacientes únicos agrupados com total de entradas e última data."""
         offset = (page - 1) * page_size
+        documento = so_documento(q)
+        q = documento or q
         if q and q.strip():
             rows = await self._repo.search_grouped_by_patient(q.strip(), limit=page_size, offset=offset)
             total = await self._repo.count_grouped_by_patient(q.strip())
+            if documento:
+                for row in rows:
+                    await self._auditoria.registrar_consulta(self._usuario, row.paciente_id, "buscar_doc")
         else:
             rows = []
             total = 0
@@ -347,6 +359,7 @@ class RecepcaoService:
                 update_data.pop("paciente_id")
             elif not await self._paciente_repo.get(novo):
                 raise NotFoundError("Paciente", novo)
+        self._checar_prazo(atendimento, update_data)
         for field, value in update_data.items():
             setattr(atendimento, field, value)
 
@@ -362,6 +375,19 @@ class RecepcaoService:
             campos_alterados=list(update_data.keys()),
         )
         return RecepcaoResponse.model_validate(atendimento)
+
+    def _checar_prazo(self, atendimento, mudancas: dict) -> None:
+        if self._usuario is None or self._usuario.role not in ("recepcao", "faturamento"):
+            return
+        minuto = lambda d: d.replace(second=0, microsecond=0)  # a tela não manda segundos
+        nova = mudancas.get("data_atendimento")
+        mudou_data = nova is not None and minuto(nova) != minuto(atendimento.data_atendimento)
+        if not mudou_data and "paciente_id" not in mudancas:
+            return
+        limite = datetime.now(timezone.utc) - timedelta(hours=PRAZO_CORRECAO_H)
+        if atendimento.data_atendimento < limite or (mudou_data and nova < limite):
+            raise ForbiddenError(
+                f"Data e paciente só podem ser corrigidos até {PRAZO_CORRECAO_H} horas depois — peça à TI")
 
     async def remover_repetido(self, atendimento_id: int) -> None:
         """Remove um atendimento SÓ se ele for duplicata (liberado pra recepção),

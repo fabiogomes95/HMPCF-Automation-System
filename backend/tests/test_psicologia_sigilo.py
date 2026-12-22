@@ -1,5 +1,5 @@
 """Sigilo da Psicologia: leitura fica na Auditoria e a TI, que entra pra
-suporte, não vê nem apaga a observação."""
+suporte, não vê a observação."""
 from datetime import datetime
 
 import pytest
@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.log_auditoria import LogAuditoria
 from app.models.paciente import Paciente
 from app.models.usuario import Usuario
-from app.schemas.psicologia import AtendimentoPsicologiaCreate, AtendimentoPsicologiaUpdate
+from app.schemas.psicologia import AtendimentoPsicologiaCreate
 from app.services.psicologia_service import PsicologiaService
 
 
@@ -36,14 +36,11 @@ async def test_abrir_o_mes_e_buscar_por_nome_ficam_na_auditoria(session: AsyncSe
 
 
 @pytest.mark.asyncio
-async def test_ti_nao_ve_nem_apaga_a_observacao(session: AsyncSession, paciente: Paciente):
+async def test_ti_nao_ve_a_observacao(session: AsyncSession, paciente: Paciente):
     psi, _ = await _svc(session, "psicologia")
     ti, _ = await _svc(session, "ti")
-    a = await psi.criar(AtendimentoPsicologiaCreate(
+    await psi.criar(AtendimentoPsicologiaCreate(
         paciente_id=paciente.id, data_atendimento=datetime(2026, 12, 10, 9, 0), observacao="Reservado"))
 
     assert (await ti.listar_mes(2026, 12))[0].observacao is None
-    # a tela da TI manda o campo vazio ao editar: não pode apagar o que existe
-    editado = await ti.atualizar(a.id, AtendimentoPsicologiaUpdate(tipo="Retorno", observacao=""))
-    assert editado.tipo == "Retorno" and editado.observacao is None
     assert (await psi.listar_mes(2026, 12))[0].observacao == "Reservado"

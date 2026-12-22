@@ -7,6 +7,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database.base import Base
 
 
+# Perfil fora desta lista não acessa nada (deps.get_current_user).
+PERFIS = ("recepcao", "faturamento", "ti", "diretoria", "psicologia")
+
+
 class Usuario(Base):
     """
     Conta de acesso. `role` diz o que o login pode fazer; `tipo` diz quem

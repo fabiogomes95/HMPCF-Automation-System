@@ -9,7 +9,7 @@ const LABEL_ACAO = {
   consultar: "Consultou", buscar_doc: "Buscou por CPF/SUS",
   relogio_pc: "Relógio do PC errado",
 };
-const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia", psicologia: "Psicologia", psicologia_mes: "Psicologia (lista do mês)" };
+const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia", psicologia: "Psicologia", psicologia_mes: "Psicologia (lista do mês)", psicologia_paciente: "Psicologia (paciente)" };
 
 // Tom do selo por ação: consulta neutra, criar/editar no acento, remover em vermelho
 const SELO_ACAO = { criar: " pg-selo-marca", atualizar: " pg-selo-marca", remover: " pg-selo-erro", relogio_pc: " pg-selo-alerta" };

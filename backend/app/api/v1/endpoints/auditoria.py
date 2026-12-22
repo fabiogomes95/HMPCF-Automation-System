@@ -8,6 +8,7 @@ from fastapi import APIRouter, Query
 from sqlalchemy import and_, or_, select
 
 from app.api.deps import TIUser, DBSession
+from app.models.atendimento_psicologia import AtendimentoPsicologia
 from app.models.log_auditoria import LogAuditoria
 from app.models.recepcao_atendimento import RecepcaoAtendimento
 from app.models.usuario import Usuario
@@ -51,7 +52,10 @@ async def listar_auditoria(
         if paciente is None:
             return PaginatedResponse(items=[], total=0, page=page, page_size=page_size, pages=1)
         atendimentos_dele = select(RecepcaoAtendimento.id).where(RecepcaoAtendimento.paciente_id == paciente.id)
+        psicologia_dele = select(AtendimentoPsicologia.id).where(AtendimentoPsicologia.paciente_id == paciente.id)
         filtros.append(or_(
+            and_(LogAuditoria.recurso == "psicologia", LogAuditoria.recurso_id.in_(psicologia_dele)),
+            and_(LogAuditoria.recurso == "psicologia_paciente", LogAuditoria.recurso_id == paciente.id),
             and_(LogAuditoria.recurso == "paciente", LogAuditoria.recurso_id == paciente.id),
             and_(LogAuditoria.recurso == "atendimento", LogAuditoria.recurso_id.in_(atendimentos_dele)),
         ))

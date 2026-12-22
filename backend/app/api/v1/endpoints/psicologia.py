@@ -18,6 +18,12 @@ async def buscar_pacientes(session: DBSession, usuario: PsicologiaUser,
     return await PsicologiaService(session, usuario).buscar_pacientes(q)
 
 
+@router.get("/pacientes/{paciente_id}", response_model=PacientePsicologia)
+async def obter_paciente(paciente_id: int, session: DBSession, usuario: PsicologiaUser) -> PacientePsicologia:
+    """CPF, Cartão SUS e endereço do paciente escolhido na lista por nome."""
+    return await PsicologiaService(session, usuario).obter_paciente(paciente_id)
+
+
 @router.get("/atendimentos", response_model=list[AtendimentoPsicologiaOut])
 async def listar(session: DBSession, usuario: PsicologiaUser,
                  ano: int = Query(...), mes: int = Query(...)) -> list[AtendimentoPsicologiaOut]:

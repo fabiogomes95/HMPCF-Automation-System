@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bpaLocal, arquivoGerado, arquivoParaData, fmtCpf, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
+import { plural } from "../../utils";
 import { confirmar as pedirConfirmacao } from "../../components/ui/Confirmar"; // a tela já tem uma função confirmar()
 
 // Digitação = MÉDICOS. Enfermeiros ficam na aba Enfermeiros (dividem os CPFs
@@ -16,7 +17,7 @@ function ResultadoGeracao({ r }) {
   const a = r.arquivos.medico;
   return (
     <div className="bp-aviso ok">
-      <b>{a.arquivo}</b> — {fmtNum(a.registros)} registros · {a.folhas} folha(s) · competência {a.competencia}
+      <b>{a.arquivo}</b> — {plural(a.registros, "registro", "registros")} · {plural(a.folhas, "folha", "folhas")} · competência {a.competencia}
       <small>Salvo em {a.caminho} — importe no BPA Magnético</small>
       {r.nao_encontrados?.length > 0 && (
         <small style={{ color: "var(--bp-alerta)", opacity: 1 }}>
@@ -75,8 +76,8 @@ function MigrarAgora({ aoTerminar }) {
         m = (await bpaLocal.status()).migracao_auto;
       } while (m?.situacao === "rodando");
       setRes(m?.situacao === "ok"
-        ? { ok: true, texto: `Migração concluída: ${fmtNum(m.inseridos)} paciente(s) novo(s)`
-            + (m.atualizados ? `, ${fmtNum(m.atualizados)} atualizado(s)` : "") + "." }
+        ? { ok: true, texto: `Migração concluída: ${plural(m.inseridos, "paciente novo", "pacientes novos")}`
+            + (m.atualizados ? `, ${plural(m.atualizados, "atualizado", "atualizados")}` : "") + "." }
         : { ok: false, texto: m?.erro || "Migração não terminou." });
       aoTerminar();
     } catch (e) {

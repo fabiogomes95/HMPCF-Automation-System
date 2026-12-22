@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { bpaLocal, fmtNum } from "../../services/bpaLocal";
 import PacientesEmDobro from "./PacientesEmDobro";
 import PlanilhaRecepcao from "./PlanilhaRecepcao";
+import { plural } from "../../utils";
 
 // Migração de pacientes servidor (PostgreSQL) → Firebird deste notebook.
 // A automática roda sozinha na 1ª abertura do dia (últimos 40 dias); a manual
@@ -206,7 +207,7 @@ export default function Migracao({ migracaoAuto, aoTerminar }) {
               <div className={`bp-aviso ${fim.erros ? "alerta" : "ok"}`}>
                 <b>Migração concluída:</b> {fmtNum(fim.inseridos)} novos ·
                 {" "}{fmtNum(fim.atualizados)} atualizados · {fmtNum(fim.duplicatas)} já estavam ·
-                {" "}{fmtNum(fim.cpf_invalidos)} CPF inválido · {fmtNum(fim.erros)} erro(s)
+                {" "}{fmtNum(fim.cpf_invalidos)} CPF inválido · {plural(fim.erros, "erro", "erros")}
               </div>
             )}
             {log.length > 0 && <div className="bp-log" ref={logRef}>{log.join("\n")}</div>}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { bpaLocal, arquivoGerado, dataParaArquivo, fmtCpf, fmtNum, mascaraData } from "../../services/bpaLocal";
 import { confirmar } from "../../components/ui/Confirmar";
+import { plural } from "../../utils";
 
 // Enfermeiros: divide os CPFs que os MÉDICOS já digitaram no dia entre os
 // enfermeiros marcados e gera o BPA dos enfermeiros. Refazer a divisão
@@ -141,7 +142,7 @@ export default function Enfermeiros({ profissionais }) {
         )}
         <button className="bp-btn largo" onClick={dividir} disabled={dividindo || !cpfsMedicos || !nMarcados}>
           {dividindo ? "Dividindo…"
-            : cpfsMedicos && nMarcados ? `Dividir os ${fmtNum(cpfsMedicos)} CPFs entre ${nMarcados} enfermeiro(s)`
+            : cpfsMedicos && nMarcados ? `Dividir os ${fmtNum(cpfsMedicos)} CPFs entre ${plural(nMarcados, "enfermeiro", "enfermeiros")}`
             : "Dividir CPFs"}
         </button>
         {erro && <div className="bp-aviso erro">{erro}</div>}
@@ -174,7 +175,7 @@ export default function Enfermeiros({ profissionais }) {
         {resGeracao && (resGeracao.ok ? (
           <div className="bp-aviso ok">
             <b>{resGeracao.arquivos.enfermeiro.arquivo}</b> — {fmtNum(resGeracao.arquivos.enfermeiro.registros)} registros
-            · {resGeracao.arquivos.enfermeiro.folhas} folha(s) · competência {resGeracao.arquivos.enfermeiro.competencia}
+            · {plural(resGeracao.arquivos.enfermeiro.folhas, "folha", "folhas")} · competência {resGeracao.arquivos.enfermeiro.competencia}
             <small>Salvo em {resGeracao.arquivos.enfermeiro.caminho} — importe no BPA Magnético</small>
             {resGeracao.nao_encontrados?.length > 0 && (
               <small style={{ color: "var(--bp-alerta)", opacity: 1 }}>

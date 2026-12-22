@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { buscarPlanilhaMensal, excluirAtendimentoRepetido, mensagemErro } from "../services/api";
-import { dataLocalISO, isoParaBR, parseDateFromDB, formatDataHora } from "../utils";
+import { dataLocalISO, isoParaBR, parseDateFromDB, formatDataHora, plural } from "../utils";
 import "./RepetidosMes.css";
 import EstadoVazio from "../components/ui/EstadoVazio";
 import { confirmar } from "../components/ui/Confirmar";
@@ -61,7 +61,7 @@ export default function RepetidosMes() {
     for (const r of [...repetidos]) {
       if (!(await remover(r.atendimento_id))) falhas++;
     }
-    aviso(falhas ? `${falhas} atendimento(s) não puderam ser removidos.` : "Todos os repetidos foram removidos.", falhas ? "erro" : "ok");
+    aviso(falhas ? `${plural(falhas, "atendimento não pôde ser removido", "atendimentos não puderam ser removidos")}.` : "Todos os repetidos foram removidos.", falhas ? "erro" : "ok");
   }
 
   return (

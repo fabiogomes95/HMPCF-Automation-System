@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { bpaLocal, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
 import { confirmar } from "../../components/ui/Confirmar";
+import { plural } from "../../utils";
 
 // Nutrição: lê a planilha do mês (DADOS NUTRIÇÃO.xlsx), mostra de quem é cada
 // dia e gera UM arquivo com as nutricionistas e todos os dias, pra importar no
@@ -123,7 +124,7 @@ export default function Nutricao() {
       const docs = d.pacientes.filter((p) => p.doc).map((p) => p.doc);
       if (!docs.length || d.ignorado) return;
       const dataOk = d.data.length === 10 && d.data.slice(3) === mesAba;
-      if (!dataOk) pendencias.push({ i, texto: `${fmtNum(d.pacientes.length)} paciente(s) sem dia — digite a data ou clique em "ignorar"` });
+      if (!dataOk) pendencias.push({ i, texto: `${plural(d.pacientes.length, "paciente", "pacientes")} sem dia — digite a data ou clique em "ignorar"` });
       else if (!d.nutricionistas.length) pendencias.push({ i, texto: `${d.data.slice(0, 5)} sem nutricionista — escolha de quem é` });
       if (d.nutricionistas.length) {
         Object.entries(dividir(docs, d.nutricionistas)).forEach(([c, q]) => { porNutri[c] = (porNutri[c] || 0) + q; });
@@ -241,12 +242,12 @@ export default function Nutricao() {
             </button>
             {resGeracao && (resGeracao.ok ? (
               <div className="bp-aviso ok">
-                <b>{resGeracao.arquivo}</b> — {fmtNum(resGeracao.registros)} registros · {resGeracao.folhas} folha(s)
+                <b>{resGeracao.arquivo}</b> — {plural(resGeracao.registros, "registro", "registros")} · {plural(resGeracao.folhas, "folha", "folhas")}
                 · competência {resGeracao.competencia}
                 <small>Salvo em {resGeracao.caminho} — importe no BPA Magnético</small>
                 {resGeracao.nutricionistas.filter((n) => n.ja_importados > 0).map((n) => (
                   <small key={n.nome} style={{ color: "var(--bp-alerta)", opacity: 1 }}>
-                    {n.nome} já tem {fmtNum(n.ja_importados)} atendimento(s) no BPA Magnético nesses dias — importar duplica.
+                    {n.nome} já tem {plural(n.ja_importados, "atendimento", "atendimentos")} no BPA Magnético nesses dias — importar duplica.
                   </small>
                 ))}
                 {resGeracao.nao_encontrados?.length > 0 && (

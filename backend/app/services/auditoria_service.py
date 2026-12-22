@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -14,6 +15,12 @@ CONSULTAR = "consultar"      # abriu a ficha/histórico do paciente
 BUSCAR_DOC = "buscar_doc"    # achou o paciente digitando CPF ou CNS
 ACOES_CONSULTA = (CONSULTAR, BUSCAR_DOC)
 DIAS_CONSULTAS = 365
+
+
+def so_documento(q: Optional[str]) -> Optional[str]:
+    """Os dígitos, se o texto buscado for um CPF (11) ou Cartão SUS (15)."""
+    d = re.sub(r"[\s.\-/]", "", q or "")
+    return d if d.isdigit() and len(d) in (11, 15) else None
 
 
 class AuditoriaService:

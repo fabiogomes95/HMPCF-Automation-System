@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { bpaLocal, fmtNum } from "../../services/bpaLocal";
 import { confirmar } from "../../components/ui/Confirmar";
+import { formatCPF, plural } from "../../utils";
 
 // Aba BPA › Migração: paciente com dois cadastros no Firebird DESTE notebook
 // (um sem CPF + um com CPF, mesmo nome e nascimento). "Verificar" só mostra;
@@ -14,7 +15,7 @@ export default function PacientesEmDobro() {
   async function chamar(aplicar) {
     if (aplicar && !(await confirmar({
       titulo: "Unificar pacientes",
-      mensagem: `Unificar ${r.total} paciente(s) no Firebird deste notebook? Um backup é gravado antes.`,
+      mensagem: `Unificar ${plural(r.total, "paciente", "pacientes")} no Firebird deste notebook? Um backup é gravado antes.`,
       botao: "Unificar",
     }))) return;
     setOcupado(aplicar ? "corrigindo" : "verificando");
@@ -51,7 +52,7 @@ export default function PacientesEmDobro() {
         <>
           <div className={`bp-aviso ${r.aplicado ? "ok" : r.total ? "alerta" : "ok"}`} style={{ marginTop: 12 }}>
             {r.aplicado
-              ? <><b>{fmtNum(r.total)} paciente(s) unificados.</b> Backup: {r.backup}</>
+              ? <><b>{plural(r.total, "paciente unificado", "pacientes unificados")}.</b> Backup: {r.backup}</>
               : r.total ? <><b>{r.total === 1 ? "1 paciente em dobro" : `${fmtNum(r.total)} pacientes em dobro`}</b> (um sem CPF + um com CPF).</>
                 : "Nenhum paciente em dobro (sem CPF + com CPF) neste notebook."}
           </div>
@@ -62,7 +63,7 @@ export default function PacientesEmDobro() {
                 <tbody>
                   {r.acoes.map((a) => (
                     <tr key={a.fica}>
-                      <td>{a.nome}</td><td>{a.nascimento}</td><td>{a.cpf}</td><td>{a.fica}</td><td>{a.sai.join(", ")}</td>
+                      <td>{a.nome}</td><td>{a.nascimento}</td><td>{formatCPF(a.cpf)}</td><td>{a.fica}</td><td>{a.sai.join(", ")}</td>
                       <td style={{ fontSize: 12 }}>{a.motivo}</td>
                     </tr>
                   ))}
@@ -76,7 +77,7 @@ export default function PacientesEmDobro() {
               <ul style={{ margin: "6px 0 0 18px" }}>
                 {r.cpfs_diferentes.map((g) => (
                   <li key={g.nome + g.nascimento}>
-                    {g.nome} ({g.nascimento}) — CPFs diferentes: {g.cadastros.map((c) => `${c.cpf || "sem CPF"} (ID ${c.id})`).join(", ")}
+                    {g.nome} ({g.nascimento}) — CPFs diferentes: {g.cadastros.map((c) => `${c.cpf ? formatCPF(c.cpf) : "sem CPF"} (ID ${c.id})`).join(", ")}
                   </li>
                 ))}
                 {r.avisos.map((a) => <li key={a}>{a}</li>)}

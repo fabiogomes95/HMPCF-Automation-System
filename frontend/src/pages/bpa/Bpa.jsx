@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { bpaLocal, BpaDesligado, fmtNum } from "../../services/bpaLocal";
-import { dataLocalISO } from "../../utils";
+import { dataLocalISO, plural } from "../../utils";
 import Digitacao from "./Digitacao";
 import Enfermeiros from "./Enfermeiros";
 import Nutricao from "./Nutricao";
@@ -53,7 +53,7 @@ function LinhaMigracaoAuto({ m }) {
     return (
       <p className="bp-sub ok">
         ✓ Migração automática de hoje ({hora(m.fim)}): {fmtNum(m.inseridos)} pacientes novos
-        {m.erros ? ` · ${m.erros} erro(s) — veja a aba Migração` : ""}
+        {m.erros ? ` · ${plural(m.erros, "erro", "erros")} — veja a aba Migração` : ""}
       </p>
     );
   }

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { bpaLocal, fmtCpf, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
+import { plural } from "../../utils";
 import { confirmar as pedirConfirmacao } from "../../components/ui/Confirmar"; // a tela já tem uma função confirmar()
 
 // Conferência: lotes digitados × produção que já entrou no BPA Magnético
@@ -23,7 +24,7 @@ function Reenvio({ dia, aoConcluir, aoFechar }) {
   async function confirmar() {
     if (!(await pedirConfirmacao({
       titulo: "Gravar na produção do BPA",
-      mensagem: `Gravar ${simulacao.total} atendimento(s) de ${dia} DIRETO na produção do BPA Magnético (S_PRD)?`,
+      mensagem: `Gravar ${plural(simulacao.total, "atendimento", "atendimentos")} de ${dia} DIRETO na produção do BPA Magnético (S_PRD)?`,
       botao: "Gravar", perigo: true,
     }))) return;
     setGravando(true);
@@ -55,8 +56,8 @@ function Reenvio({ dia, aoConcluir, aoFechar }) {
         <>
           <p className="bp-desc" style={{ marginTop: 6 }}>
             {gravado
-              ? <>Gravado na produção: <b>{fmtNum(gravado.total)}</b> atendimento(s).</>
-              : <>Simulação — nada foi gravado ainda. Seriam lançados <b>{fmtNum(simulacao.total)}</b> atendimento(s):</>}
+              ? <>Gravado na produção: <b>{plural(gravado.total, "atendimento", "atendimentos")}</b>.</>
+              : <>Simulação — nada foi gravado ainda. Seriam lançados <b>{plural(simulacao.total, "atendimento", "atendimentos")}</b>:</>}
           </p>
           <table className="bp-tabela">
             <thead><tr><th>Profissional</th><th className="num">Qtd</th><th>Folha / seq.</th><th>Observação</th></tr></thead>

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  buscarPacientesPsicologia, listarAtendimentosPsicologia, criarAtendimentoPsicologia,
+  buscarPacientesPsicologia, obterPacientePsicologia, listarAtendimentosPsicologia, criarAtendimentoPsicologia,
   atualizarAtendimentoPsicologia, excluirAtendimentoPsicologia, mensagemErro,
 } from "../../services/api";
-import { dataLocalISO, horaLocal, horaDe, parseDateFromDB, formatNumero, formatCPF, formatCNS } from "../../utils";
+import { dataLocalISO, horaLocal, horaDe, parseDateFromDB, formatNumero, formatCPF, formatCNS, plural } from "../../utils";
 import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../../components/impressao/Impressao";
 import EstadoVazio from "../../components/ui/EstadoVazio";
 import { avisar } from "../../components/ui/Avisos";
@@ -19,7 +19,6 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 
 const juntarDataHora = (data, hora) => `${data}T${hora || "00:00"}:00`;
 const diaDe = (iso) => new Date(iso).toLocaleDateString("pt-BR");
-const plural = (n, um, varios) => `${formatNumero(n)} ${n === 1 ? um : varios}`;
 const cpfDe = (p) => (p.num_cpf ? formatCPF(p.num_cpf) : "");
 const susDe = (p) => (p.cns ? formatCNS(p.cns) : "");
 // "Rua X, 12 · Bairro · Cidade/UF · CEP 59575-000" (o que tiver)
@@ -72,8 +71,9 @@ const doMes = (iso, ano, mes) => { const d = new Date(iso); return d.getFullYear
 // A lista é atualizada aqui mesmo com a resposta de cada gravação, sem precisar
 // pedir de novo ao servidor.
 
-// verObservacao: falso pra TI, que entra só pra suporte (o servidor também esconde).
-export default function Psicologia({ verObservacao }) {
+// suporte: a TI consulta e registra, mas não vê observação nem edita/exclui
+// (o servidor também barra).
+export default function Psicologia({ suporte }) {
   const hoje = new Date();
   const [ano, setAno] = useState(hoje.getFullYear());
   const [mes, setMes] = useState(hoje.getMonth() + 1);
@@ -90,6 +90,7 @@ export default function Psicologia({ verObservacao }) {
   // registro
   const [data, setData] = useState(dataLocalISO());
   const [hora, setHora] = useState(horaLocal());
+  const dataRetroativa = useRef(false); // escolheu outro dia: mantém entre um registro e outro
   const [tipo, setTipo] = useState("");
   const [observacao, setObservacao] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -118,12 +119,25 @@ export default function Psicologia({ verObservacao }) {
     try {
       const res = await buscarPacientesPsicologia(termo.trim());
       setAchados(res.data);
-      if (res.data.length === 1) setPaciente(res.data[0]);
+      if (res.data.length === 1) await escolher(res.data[0]);
     } catch (err) {
       setAchados(null);
       avisar(mensagemErro(err, "Erro na busca."), "erro");
     } finally {
       setBuscando(false);
+    }
+  }
+
+  // A lista por nome vem resumida; os dados do BPA-I chegam só do escolhido.
+  // A data e a hora são as deste momento, não as de quando a tela foi aberta.
+  async function escolher(p) {
+    try {
+      const res = await obterPacientePsicologia(p.id);
+      if (!dataRetroativa.current) setData(dataLocalISO());
+      setHora(horaLocal());
+      setPaciente(res.data);
+    } catch (err) {
+      avisar(mensagemErro(err, "Não foi possível abrir o paciente."), "erro");
     }
   }
 
@@ -147,7 +161,6 @@ export default function Psicologia({ verObservacao }) {
       });
       avisar(`Atendimento de ${paciente.nome} registrado.`);
       setTipo(""); setObservacao(""); trocarPaciente();
-      setHora(horaLocal());
       const [a, m] = data.split("-").map(Number);
       if (a === ano && m === mes) setLista((l) => ordenar([res.data, ...l])); else { setAno(a); setMes(m); }
     } catch (err) {
@@ -201,7 +214,7 @@ export default function Psicologia({ verObservacao }) {
     <div className="pg psi">
       <MargensImpressao pagina="psicologia" continuacao="Atendimentos da Psicologia" geradoEm={geradoEm} />
       <CabecalhoRelatorio titulo="Atendimentos da Psicologia" detalhe={`Mês: ${rotuloMes} · ${plural(lista.length, "atendimento", "atendimentos")}`}
-        geradoEm={geradoEm} soImpressao />
+        soImpressao />
 
       <div className="pg-topo no-print">
         <div>
@@ -229,7 +242,7 @@ export default function Psicologia({ verObservacao }) {
               <ul className="psi-achados">
                 {achados.map((p) => (
                   <li key={p.id}>
-                    <button type="button" onClick={() => setPaciente(p)}>
+                    <button type="button" onClick={() => escolher(p)}>
                       <span className="pg-forte">{p.nome}</span>
                       <span className="pg-mudo psi-num">
                         {parseDateFromDB(p.dtnasc) || "sem nascimento"}
@@ -253,7 +266,8 @@ export default function Psicologia({ verObservacao }) {
             <DadosBpa p={paciente} />
             <div className="pg-campos">
               <label className="pg-campo">Data
-                <input type="date" value={data} onChange={(e) => setData(e.target.value)} required max={dataLocalISO()} />
+                <input type="date" value={data} required max={dataLocalISO()}
+                  onChange={(e) => { setData(e.target.value); dataRetroativa.current = e.target.value !== dataLocalISO(); }} />
               </label>
               <label className="pg-campo">Hora
                 <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} required />
@@ -262,7 +276,7 @@ export default function Psicologia({ verObservacao }) {
                 <input list="psi-tipos" value={tipo} onChange={(e) => setTipo(e.target.value)} maxLength={60} placeholder="Opcional — ex.: Acolhimento" />
               </label>
             </div>
-            {verObservacao && (
+            {!suporte && (
               <label className="pg-campo psi-obs">Observação breve
                 <input value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={300}
                   placeholder="Opcional — até 300 letras (não é prontuário)" />
@@ -305,8 +319,8 @@ export default function Psicologia({ verObservacao }) {
               <thead>
                 <tr>
                   <th>Data</th><th>Hora</th><th>Paciente</th><th>CPF</th><th>Cartão SUS</th><th>Nascimento</th>
-                  <th>Tipo</th>{verObservacao && <th>Observação</th>}<th>Registrado por</th>
-                  <th className="no-print" aria-label="Ações"></th>
+                  <th>Tipo</th>{!suporte && <th>Observação</th>}<th>Registrado por</th>
+                  {!suporte && <th className="no-print" aria-label="Ações"></th>}
                 </tr>
               </thead>
               <tbody>
@@ -319,7 +333,7 @@ export default function Psicologia({ verObservacao }) {
                     <td className="psi-num psi-doc">{susDe(a.paciente)}</td>
                     <td className="psi-num">{parseDateFromDB(a.paciente.dtnasc)}</td>
                     <td><input className="pg-input" list="psi-tipos" value={edit.tipo} maxLength={60} onChange={(e) => setEdit({ ...edit, tipo: e.target.value })} aria-label="Tipo" /></td>
-                    {verObservacao && <td><input className="pg-input" value={edit.observacao} maxLength={300} onChange={(e) => setEdit({ ...edit, observacao: e.target.value })} aria-label="Observação" /></td>}
+                    {!suporte && <td><input className="pg-input" value={edit.observacao} maxLength={300} onChange={(e) => setEdit({ ...edit, observacao: e.target.value })} aria-label="Observação" /></td>}
                     <td className="pg-mudo">{a.registrado_por}</td>
                     <td className="no-print">
                       <span className="pg-acoes psi-acoes">
@@ -337,14 +351,16 @@ export default function Psicologia({ verObservacao }) {
                     <td className="psi-num psi-doc">{susDe(a.paciente) || <span className="pg-mudo">—</span>}</td>
                     <td className="psi-num">{parseDateFromDB(a.paciente.dtnasc)}</td>
                     <td>{a.tipo || <span className="pg-mudo">—</span>}</td>
-                    {verObservacao && <td className="psi-obs-celula">{a.observacao || <span className="pg-mudo">—</span>}</td>}
+                    {!suporte && <td className="psi-obs-celula">{a.observacao || <span className="pg-mudo">—</span>}</td>}
                     <td className="pg-mudo">{a.registrado_por}</td>
-                    <td className="no-print">
-                      <span className="pg-acoes psi-acoes">
-                        <button className="pg-botao pg-botao-pequeno" onClick={() => abrirEdicao(a)}>Editar</button>
-                        <button className="pg-botao pg-botao-pequeno pg-botao-perigo" onClick={() => excluir(a)}>Excluir</button>
-                      </span>
-                    </td>
+                    {!suporte && (
+                      <td className="no-print">
+                        <span className="pg-acoes psi-acoes">
+                          <button className="pg-botao pg-botao-pequeno" onClick={() => abrirEdicao(a)}>Editar</button>
+                          <button className="pg-botao pg-botao-pequeno pg-botao-perigo" onClick={() => excluir(a)}>Excluir</button>
+                        </span>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

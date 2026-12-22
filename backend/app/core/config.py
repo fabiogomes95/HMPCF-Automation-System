@@ -70,6 +70,9 @@ class Settings(BaseSettings):
     ALERTA_MOVIMENTO_MIN: int = 15
     ALERTA_HORA_INICIO: int = 7
     ALERTA_HORA_FIM: int = 22
+    # Pasta da marca "já avisou hoje" (vale pros dois processos). Vazio = a mesma
+    # dos ajustes da Planilha.
+    ALERTA_MARCA_DIR: str = ""
 
     # Acesso feito na própria máquina (loopback, ex.: terminal fixo da
     # recepção abrindo http://localhost:8001) pula a tela de login e usa

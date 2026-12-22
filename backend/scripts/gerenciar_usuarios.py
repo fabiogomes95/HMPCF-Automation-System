@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.models.usuario import Usuario  # noqa: E402
 
-ROLES_CONHECIDOS = {"recepcao", "faturamento", "ti", "diretoria"}
+ROLES_CONHECIDOS = {"recepcao", "faturamento", "ti", "diretoria", "psicologia"}
 
 
 def _engine():
@@ -52,10 +52,7 @@ def _pedir_senha_confirmada() -> str:
 
 def criar(username: str, role: str) -> None:
     if role not in ROLES_CONHECIDOS:
-        print(
-            f"AVISO: papel '{role}' fora do padrão conhecido "
-            f"({', '.join(sorted(ROLES_CONHECIDOS))}) — seguindo mesmo assim."
-        )
+        raise SystemExit(f"Papel '{role}' não existe. Use um destes: {', '.join(sorted(ROLES_CONHECIDOS))}.")
     senha = _pedir_senha_confirmada()
 
     with Session(_engine()) as session:
@@ -100,7 +97,7 @@ def main() -> None:
 
     p_criar = sub.add_parser("criar", help="Cria uma nova conta")
     p_criar.add_argument("--username", required=True)
-    p_criar.add_argument("--role", required=True, help="recepcao, faturamento, ti ou diretoria")
+    p_criar.add_argument("--role", required=True, help="recepcao, faturamento, ti, diretoria ou psicologia")
 
     p_reset = sub.add_parser("resetar-senha", help="Troca a senha de uma conta existente")
     p_reset.add_argument("--username", required=True)
