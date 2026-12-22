@@ -53,7 +53,8 @@ Rede (`C:\Program Files\PostgreSQL\16\data`):
 
 - `postgresql.conf`: `listen_addresses = '*'`
 - `pg_hba.conf`: `postgres` só local; pela rede **só** o `bpa_leitura`:
-  `host  hmpcf  bpa_leitura  0.0.0.0/0  scram-sha-256`
+  `host  hmpcf  bpa_leitura  192.168.1.0/24  scram-sha-256` (só a rede do
+  hospital; nunca `0.0.0.0/0`)
 - Firewall: liberar a porta 5432 (BPA) e a 8001 (sistema) na rede privada.
 - Reiniciar o serviço `postgresql-x64-16`.
 
@@ -87,6 +88,9 @@ $n = "C:\HMPCF-Automation-System\nssm\nssm.exe"   # nssm.exe fora do git: baixe 
 & $n start HMPCF-Backend-Svc
 
 powershell -ExecutionPolicy Bypass -File scripts\servidor\instalar_servico_backup.ps1
+# HTTPS do celular da diretoria (serviço HMPCF-Backend-TLS; precisa do
+# Tailscale instalado e logado -- ver docs\DIRETORIA.md)
+powershell -ExecutionPolicy Bypass -File scripts\servidor\instalar_https_tailscale.ps1
 powershell -ExecutionPolicy Bypass -File scripts\servidor\instalar_servico_monitor.ps1
 ```
 
@@ -95,8 +99,8 @@ do ar, backup atrasado e um "bom dia" às 07:30) precisa antes do arquivo
 `C:\HMPCF\telegram.env`, fora do git:
 
 ```
-TELEGRAM_TOKEN=<token do bot @hmpcf_avisos_bot; perdeu? /token no @BotFather>
-TELEGRAM_CHAT=-5452174424
+TELEGRAM_TOKEN=<token do bot de avisos; perdeu? /token no @BotFather>
+TELEGRAM_CHAT=<id do grupo HMPCF Avisos>
 ```
 
 Teste: `backend\.venv\Scripts\python.exe scripts\servidor\monitor.py --teste`.
@@ -165,7 +169,7 @@ cada acesso, nunca as senhas; elas vão em papel lacrado ou num gerenciador de s
 | **Senha de criptografia do backup** | abrir qualquer backup | [nome] (e cópia no cofre) |
 | Senha do `bpa_leitura` | reinstalar o BPA nos notebooks | [nome] |
 | Conta Google do Drive dos backups | conferir a cópia na nuvem | [nome] |
-| Grupo **HMPCF Avisos** no Telegram (e dono do bot `@hmpcf_avisos_bot`) | receber os avisos do monitor | adicionar ao grupo; passar o bot pelo @BotFather |
+| Grupo **HMPCF Avisos** no Telegram (e dono do bot de avisos) | receber os avisos do monitor | adicionar ao grupo; passar o bot pelo @BotFather |
 | Conta **TI** no sistema | Painel, Auditoria, Usuários | criar uma conta TI para o novo responsável; depois desativar a do anterior |
 
 - [ ] Todos os acessos da tabela entregues e testados por quem assume
@@ -182,5 +186,5 @@ suporte, manutenção e novas funções só mediante contratação específica.
 
 ## Se for só restaurar o banco (o servidor continua de pé)
 
-Pare o `HMPCF-Backend-Svc`, recrie o banco (passo 3), rode
-`alembic upgrade head` e suba o serviço de novo.
+Pare o `HMPCF-Backend-Svc` e o `HMPCF-Backend-TLS`, recrie o banco (passo 3), rode
+`alembic upgrade head` e suba os dois de novo.

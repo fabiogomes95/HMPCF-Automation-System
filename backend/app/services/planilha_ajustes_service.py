@@ -9,11 +9,17 @@ import json
 import os
 import re
 import threading
+from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
 from app.core.config import settings
 from app.core.exceptions import ValidationError
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 DIAS_GUARDADOS = 120
 _HORA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -38,6 +44,25 @@ def _gravar(dados: dict) -> None:
     tmp = arq.with_suffix(".tmp")
     tmp.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
     os.replace(tmp, arq)  # troca atômica: nunca fica um arquivo pela metade
+
+
+@contextmanager
+def _trava_entre_processos():
+    """A _trava só vale dentro de um processo, e a produção roda dois."""
+    arq = _arquivo().with_suffix(".lock")
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    with _trava, open(arq, "a+b") as f:
+        f.seek(0)
+        if os.name == "nt":
+            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)  # espera até ~10 s
+        else:
+            fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def chave(dia: date, turno: str) -> str:
@@ -69,7 +94,7 @@ def salvar(dia: date, turno: str, ordem: list[int], horas: dict[str, str]) -> di
         if not _HORA.match(h):
             raise ValidationError(f"Hora inválida: {h!r} (use HH:MM).")
     horas = {str(int(k)): v for k, v in horas.items()}
-    with _trava:
+    with _trava_entre_processos():
         dados = _ler()
         limite = (date.today() - timedelta(days=DIAS_GUARDADOS)).isoformat()
         dados = {k: v for k, v in dados.items() if k[:10] >= limite}

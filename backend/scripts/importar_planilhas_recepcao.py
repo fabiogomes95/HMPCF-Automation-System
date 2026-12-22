@@ -84,6 +84,9 @@ def main() -> None:
                            dbname=settings.POSTGRES_DB)
     try:
         with con, con.cursor() as cur:  # uma transação: tudo ou nada
+            # dois botões ao mesmo tempo (um em cada processo) não duplicam: o
+            # segundo espera; a aba Entradas continua lendo enquanto isso
+            cur.execute("LOCK TABLE atendimentos_planilha IN EXCLUSIVE MODE")
             cur.execute("DELETE FROM atendimentos_planilha")
             cur.copy_expert(f"COPY atendimentos_planilha ({', '.join(COLUNAS)}) FROM STDIN", buf)
             cur.execute("SELECT count(*) FROM atendimentos_planilha")

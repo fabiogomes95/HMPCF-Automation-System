@@ -53,6 +53,12 @@ os itens vão sendo feitos ou entrando na lista.
 | 40 | Sessão da TI cai em 12 horas, mesmo com "manter conectado" (22/12/2026) | `backend/app/services/auth_service.py` |
 | 41 | Psicologia: busca e lista do mês na Auditoria; TI não vê a observação (22/12/2026) | `backend/app/services/psicologia_service.py` |
 | 42 | `atualizar.ps1` reinicia e confere também o `HMPCF-Backend-TLS` (antes ficava com o código antigo) (22/12/2026) | `scripts/servidor/atualizar.ps1` |
+| 43 | Perfil desconhecido não acessa nada; mudar o tipo do login derruba as sessões dele (22/12/2026) | `backend/app/api/deps.py`, `endpoints/ti.py` |
+| 44 | Busca por CPF/SUS nas listas vai para a Auditoria; o filtro por paciente inclui a Psicologia | `services/auditoria_service.py`, `endpoints/auditoria.py` |
+| 45 | Psicologia: só ela edita/exclui; lista por nome resumida; data e hora do momento do atendimento | `services/psicologia_service.py`, `pages/psicologia/` |
+| 46 | Recepção e faturamento só mudam data ou paciente até 48 h depois | `services/recepcao_service.py` |
+| 47 | Um aviso de movimento por dia (antes um por processo); trava nos ajustes da Planilha e na reimportação | `services/push_service.py`, `services/planilha_ajustes_service.py` |
+| 48 | Backup não deixa `.sql` aberto no disco quando falha; guia de recuperação corrigido | `scripts/servidor/backup_postgres.bat`, `docs/RECUPERACAO_SERVIDOR.md` |
 
 ## Pendente
 
@@ -66,6 +72,12 @@ resolve.
 
 Seguir `docs/RECUPERACAO_SERVIDOR.md` passo 3 num banco de teste
 (`hmpcf_restauracao`), conferir contagens e apagar. Última: 23/09/2026.
+
+### Diferenças de design que restam
+
+Caixas do boletim com o azul do navegador, procedência sem destaque em
+Histórico/Correção e cabeçalho próprio na impressão do Histórico. Só quando
+essas telas forem mexidas.
 
 ### Testes automatizados do frontend
 

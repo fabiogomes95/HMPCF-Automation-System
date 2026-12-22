@@ -21,11 +21,11 @@ for /f "tokens=*" %%a in ('powershell -NoProfile -Command "Get-Date -Format 'yyy
 set OUTFILE=%BACKUP_DIR%\hmpcf_%DATESTAMP%.sql
 echo Iniciando backup...
 "C:\Program Files\PostgreSQL\16\bin\pg_dump.exe" -U postgres -h localhost -d %DB% -f "%OUTFILE%"
-if %ERRORLEVEL% EQU 0 (echo [OK] Backup: %OUTFILE%) else (echo [ERRO] Falha no backup! & exit /b 1)
+if %ERRORLEVEL% EQU 0 (echo [OK] Backup: %OUTFILE%) else (echo [ERRO] Falha no backup! & del /q "%OUTFILE%" 2>nul & exit /b 1)
 
 echo Criptografando backup...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0encrypt_backup.ps1" -Path "%OUTFILE%"
-if %ERRORLEVEL% NEQ 0 (echo [ERRO] Falha ao criptografar o backup! & exit /b 1)
+if %ERRORLEVEL% NEQ 0 (echo [ERRO] Falha ao criptografar o backup! & del /q "%OUTFILE%" 2>nul & exit /b 1)
 
 echo Copiando backup para fora da maquina (Google Drive)...
 REM 1) Pasta local que o app do Google Drive sincroniza ("Pastas do computador").

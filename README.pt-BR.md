@@ -6,7 +6,7 @@
 > digital, painel gerencial e faturamento SUS (BPA), num sistema só.
 
 **FastAPI + PostgreSQL 16 + React/Vite** no servidor da recepção, com menu por
-perfil (recepção, faturamento, TI, diretoria), e o **BPA local** em cada notebook do
+perfil (recepção, faturamento, TI, diretoria, psicologia), e o **BPA local** em cada notebook do
 faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 
 ---
@@ -22,12 +22,14 @@ faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 | **Auditoria e usuários** (TI) | quem criou/editou/apagou o quê e quem consultou cada paciente (LGPD); gestão de contas | servidor |
 | **Histórico** (todos os perfis) | em que dias o paciente deu entrada e quantas vezes — no sistema (com registro e procedência) e nas **planilhas manuais desde ago/2021** — pra achar o boletim impresso (guardado por data); **Abrir na Recepção** já carrega o paciente | servidor, `GET /api/v1/entradas` |
 | **Diretoria** (celular) | app só de consulta pro diretor, dentro e fora do hospital (Tailscale): **Hoje** (dia, plantão, mês, por hora), **Pacientes** (a busca do Histórico, CPF/SUS mascarados, toda consulta na auditoria) e **Volume** (por dia/mês, comparação com o mês anterior, faixa etária, bairros) | servidor, `/api/v1/diretoria` — guia: [`docs/DIRETORIA.md`](docs/DIRETORIA.md) |
+| **Psicologia** | registra quem foi atendido e quando (não é prontuário), com os dados do BPA-I; área fechada e leitura registrada na Auditoria | servidor, `/api/v1/psicologia` |
 | **BPA** (faturamento) | Digitação (médicos), Enfermeiros, **Nutrição do mês**, Migração pro Firebird, Conferência, Buscar prontuário → arquivos BPA-I pra importar no BPA Magnético | telas no servidor, trabalho no notebook (`bpa/`) |
 
 Perfis: **recepção** (Recepção, Histórico, Planilha) · **faturamento** (BPA —
 abre nela —, Recepção, Histórico, Planilha) · **TI** (tudo; Correção,
 Auditoria e Usuários ficam no fim do menu, e Trocar senha no menu do nome) ·
-**diretoria** (só o app da diretoria; o servidor barra qualquer outra rota).
+**diretoria** (o app da diretoria, mais Planilha e Histórico só para leitura) ·
+**psicologia** (só a tela dela). O servidor barra qualquer outra rota.
 
 <!-- Prints das telas (só com dados de demonstração, nunca de paciente real):
 ![Recepção](docs/img/recepcao.png)
@@ -218,6 +220,7 @@ perfil TI (403 para os outros).
 | `ti` | `GET/POST /ti/usuarios` · `PATCH /ti/usuarios/{id}/senha` · `PATCH /ti/usuarios/{id}/ativo` · `DELETE /ti/atendimentos/{id}` · `GET /ti/painel` — **TI** |
 | `entradas` | `GET /entradas?q=&fonte=ambos\|sistema\|planilhas` · `GET /entradas/planilhas` — todos os perfis do sistema · `GET/POST /entradas/planilhas/importacao` (reimportar) **TI** |
 | `diretoria` | `GET /diretoria/painel?periodo=` (painel sem backup/BPA/qualidade) · `GET /diretoria/pacientes?q=` (registra consulta na auditoria) · `/diretoria/push/*` (avisos no celular) — diretoria e TI |
+| `psicologia` | `GET /psicologia/pacientes?q=` · `/pacientes/{id}` · `GET/POST /psicologia/atendimentos` · `PUT/DELETE /psicologia/atendimentos/{id}` — psicologia e TI (a TI não edita nem exclui) |
 | `auditoria` | `GET /auditoria` (`paciente_documento=` CPF/CNS: todos os acessos a esse paciente) **TI** |
 | infra | `GET /health` |
 
