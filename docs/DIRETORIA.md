@@ -12,7 +12,9 @@ No celular: tocar numa barra mostra o valor; puxar a tela pra baixo ou o botão 
 
 | O quê | Onde |
 |---|---|
-| O perfil `diretoria` só acessa `/api/v1/auth/*` e `/api/v1/diretoria/*`; qualquer outra rota devolve 403. É uma lista do que **pode**: rota nova do sistema já nasce fechada pra diretoria | `backend/app/api/deps.py` (`barrar_diretoria_fora_da_area`) |
+| O perfil `diretoria` só acessa `/api/v1/auth/*` e `/api/v1/diretoria/*`, e só **lê** a Planilha e o Histórico; qualquer outra rota devolve 403. É uma lista do que **pode**: rota nova do sistema já nasce fechada pra diretoria | `backend/app/api/deps.py` (`barrar_diretoria_fora_da_area`) |
+| Pelo Tailscale (de fora) só entra o login do **celular** da diretoria: perfil `diretoria`, tipo **Pessoa**. O do PC da direção (tipo PC), a TI e os demais só entram dentro do hospital | `deps.barrar_de_fora` |
+| De fora, a Planilha e o Histórico vêm com CPF/SUS mascarados e a Planilha sem endereço e telefone; dentro do hospital, completos | `diretoria_service.mascarar_planilha` / `mascarar_historico` |
 | As rotas `/diretoria` aceitam `diretoria` e `ti` | `DiretoriaUser` |
 | O painel não manda backup, lotes do BPA nem qualidade do cadastro | `diretoria_service.CHAVES_SO_TI` |
 | A busca manda CPF/SUS mascarados e sem arquivo/aba/linha das planilhas | `diretoria_service._para_diretoria` |
@@ -47,7 +49,7 @@ O sistema continua **sem nenhuma porta aberta na internet**. O Tailscale cria um
 7. **Abra pelo ícone e faça o login ali**, marcando "manter conectado". O app da tela inicial não usa o login feito no Safari.
 8. No app do Tailscale do iPhone, ligue **VPN On Demand** (Ajustes do app). Sem isso, o diretor toca no ícone com a VPN desligada e acha que o sistema caiu.
 
-Recomendado no painel do Tailscale (Access controls): liberar só o aparelho do diretor (e o do TI) para `servidor:8001`, e ativar a expiração de chave dos aparelhos.
+Recomendado no painel do Tailscale (Access controls): liberar só o aparelho do diretor para `servidor:8001`, e ativar a expiração de chave dos aparelhos.
 
 ### Conferir antes de entregar
 

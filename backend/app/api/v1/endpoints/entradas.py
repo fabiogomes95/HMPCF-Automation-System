@@ -2,8 +2,8 @@
 sistema e/ou nas planilhas manuais — ver app/services/entradas_service.py."""
 from fastapi import APIRouter, Query
 
-from app.api.deps import ConsultaUser, DBSession, TIUser
-from app.services import entradas_service, importacao_planilhas_service
+from app.api.deps import ConsultaUser, DBSession, PeloTailscale, TIUser
+from app.services import diretoria_service, entradas_service, importacao_planilhas_service
 from app.services.entradas_service import Fonte
 
 router = APIRouter()
@@ -13,13 +13,14 @@ router = APIRouter()
 async def buscar_entradas(
     session: DBSession,
     usuario: ConsultaUser,
+    externo: PeloTailscale,
     q: str = Query(..., description="CPF, SUS ou nome"),
     fonte: Fonte = Query("ambos"),
 ) -> dict:
     """Registra na auditoria quem foi consultado."""
     resultado = await entradas_service.buscar(session, q, fonte)
     await entradas_service.registrar_consultas(session, usuario, resultado)
-    return resultado
+    return diretoria_service.mascarar_historico(resultado) if externo else resultado
 
 
 @router.get("/planilhas")

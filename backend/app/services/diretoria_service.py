@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.usuario import Usuario
+from app.schemas.recepcao import PlanilhaMensalResponse
 from app.services import entradas_service
 from app.services.painel_service import _FUSO, Periodo, _contar, _meia_noite, montar_painel
 
@@ -138,6 +139,24 @@ def mascarar_cns(cns: Optional[str]) -> Optional[str]:
     """Só os 4 últimos números."""
     d = re.sub(r"\D", "", cns or "")
     return f"*** **** **** {d[-4:]}" if len(d) == 15 else None
+
+
+# Planilha e Histórico vistos de fora do hospital (Tailscale). Dentro dele a
+# diretoria vê completo.
+
+def mascarar_planilha(planilha: PlanilhaMensalResponse) -> PlanilhaMensalResponse:
+    for linha in planilha.items:
+        linha.num_cpf = mascarar_cpf(linha.num_cpf)
+        linha.cns = mascarar_cns(linha.cns)
+        linha.endereco = linha.telefone = None
+    return planilha
+
+
+def mascarar_historico(resultado: dict) -> dict:
+    for p in resultado["pessoas"]:
+        p["cpf"] = mascarar_cpf(p["cpf"])
+        p["cns"] = mascarar_cns(p["cns"])
+    return resultado
 
 
 def _para_diretoria(pessoa: dict) -> dict:

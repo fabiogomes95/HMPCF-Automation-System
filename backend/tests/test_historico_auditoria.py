@@ -18,19 +18,19 @@ async def _registros(session: AsyncSession, usuario_id: int) -> list[tuple]:
 @pytest.mark.parametrize("fonte", ["ambos", "sistema", "planilhas"])
 async def test_busca_por_cpf_fica_na_auditoria_em_qualquer_fonte(session: AsyncSession, dados, fonte):
     usuario, paciente = dados
-    await buscar_entradas(session, usuario, q=CPF, fonte=fonte)
+    await buscar_entradas(session, usuario, externo=False, q=CPF, fonte=fonte)
     assert await _registros(session, usuario.id) == [("buscar_doc", "paciente", paciente.id)]
 
 
 @pytest.mark.asyncio
 async def test_busca_por_nome_registra_so_quem_tem_cadastro(session: AsyncSession, dados):
     usuario, paciente = dados
-    await buscar_entradas(session, usuario, q="jose conceicao", fonte="ambos")
+    await buscar_entradas(session, usuario, externo=False, q="jose conceicao", fonte="ambos")
     assert await _registros(session, usuario.id) == [("consultar", "paciente", paciente.id)]
 
 
 @pytest.mark.asyncio
 async def test_busca_sem_resultado_nao_registra(session: AsyncSession, dados):
     usuario, _ = dados
-    await buscar_entradas(session, usuario, q="ninguem com esse nome", fonte="ambos")
+    await buscar_entradas(session, usuario, externo=False, q="ninguem com esse nome", fonte="ambos")
     assert await _registros(session, usuario.id) == []

@@ -48,6 +48,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 29 | Guia de recuperação do servidor (montar tudo do zero a partir do backup) | `docs/RECUPERACAO_SERVIDOR.md` |
 | 36 | O commit passa a acontecer antes da resposta: se a gravação no banco falhar, a tela mostra erro em vez de "salvo" (22/12/2026) | `backend/app/api/deps.py`, `backend/tests/test_commit_antes_da_resposta.py` |
 | 37 | A busca do Histórico (computador) passa a ficar na Auditoria, como a do celular da diretoria (22/12/2026) | `backend/app/services/entradas_service.py`, `backend/tests/test_historico_auditoria.py` |
+| 38 | Pelo Tailscale só entra o login do celular da diretoria; de fora, Planilha e Histórico com CPF/SUS mascarados (22/12/2026) | `backend/app/core/rede.py`, `backend/app/api/deps.py`, `backend/tests/test_acesso_tailscale.py` |
 
 ## Pendente
 

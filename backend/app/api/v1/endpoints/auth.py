@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
-from app.api.deps import CurrentUser, DBSession
+from app.api.deps import CurrentUser, DBSession, barrar_de_fora
 from app.core.config import settings
 from app.schemas.auth import LoginRequest, UsuarioResponse
 from app.services.auditoria_service import AuditoriaService
@@ -26,6 +26,7 @@ async def login(
     usuario, token = await AuthService(session).autenticar(
         dados.username, dados.password, ip=ip, lembrar=dados.lembrar
     )
+    barrar_de_fora(usuario, request)  # a exceção desfaz a sessão recém-criada
     ttl_horas = ttl_sessao_horas(usuario, dados.lembrar)
     response.set_cookie(
         key=settings.SESSION_COOKIE_NAME,

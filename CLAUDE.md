@@ -68,6 +68,8 @@ Migração (em `backend/`):
   do que **podem**. A diretoria também lê (só GET) Planilha e Histórico.
 - Consulta a paciente vai para a Auditoria conforme a regra do
   `docs/ARQUITETURA.md`.
+- Pelo Tailscale só entra o login do celular da diretoria (tipo pessoa), com
+  CPF/SUS mascarados. Rota que devolva dado de paciente à diretoria trata isso.
 - **Nunca** proxy local na frente do backend (nginx, `tailscale serve`/`funnel`):
   quebra o auto-login por loopback e libera acesso sem senha.
 - Nunca dado real de paciente em teste, log, print, commit ou doc.

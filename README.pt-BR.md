@@ -270,7 +270,7 @@ cópia em `C:\HMPCF\legado` no servidor.
 ## Segurança
 
 - Rede local do hospital, não exposto à internet. De fora, só pelo Tailscale
-  (VPN), só os aparelhos autorizados — ver [`docs/DIRETORIA.md`](docs/DIRETORIA.md).
+  (VPN), só os aparelhos autorizados e só o login do celular da diretoria — ver [`docs/DIRETORIA.md`](docs/DIRETORIA.md).
 - Sessão por cookie httpOnly e perfis; ações de TI barradas no servidor; toda
   escrita vai pra auditoria.
 - O terminal da recepção entra sozinho só porque o pedido nasce nele mesmo

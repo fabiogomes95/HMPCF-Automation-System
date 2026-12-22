@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
+from app.core.rede import veio_pelo_tailscale
 from app.database.session import get_db
 from app.models.usuario import Usuario
 from app.services.auth_service import AuthService
@@ -26,6 +27,20 @@ _HOSTS_LOOPBACK = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
 # navegador (script local, curl). "cross-site" é uma aba de OUTRO site
 # chamando a API local -- isso não deve entrar pelo bypass.
 _SEC_FETCH_SITE_CONFIAVEIS = {None, "same-origin", "none"}
+
+
+# Pedido vindo de fora do hospital (Tailscale) -- usado pra mascarar CPF/SUS.
+PeloTailscale = Annotated[bool, Depends(veio_pelo_tailscale)]
+
+
+def barrar_de_fora(usuario: Usuario, request: Request) -> None:
+    """Pelo Tailscale só entra o login do CELULAR da diretoria (tipo pessoa).
+    O login do PC da direção, a TI e os demais só dentro do hospital."""
+    if not veio_pelo_tailscale(request):
+        return
+    if usuario.role == "diretoria" and usuario.tipo != "pc":
+        return
+    raise ForbiddenError("Fora do hospital só entra o login do celular da diretoria")
 
 
 def _auto_login_elegivel(request: Request) -> bool:
@@ -60,6 +75,7 @@ async def get_current_user(
         usuario = await auth.usuario_para_auto_login(settings.AUTO_LOGIN_USERNAME)
         if usuario is None:
             raise
+    barrar_de_fora(usuario, request)
     barrar_fora_da_area(usuario, request.url.path, request.method)
     return usuario
 

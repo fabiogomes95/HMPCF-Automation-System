@@ -4,7 +4,7 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
-from app.api.deps import CurrentUser, DBSession, FaturamentoUser, RecepcaoOuTIUser, TIUser
+from app.api.deps import CurrentUser, DBSession, FaturamentoUser, PeloTailscale, RecepcaoOuTIUser, TIUser
 from app.core.exceptions import ValidationError
 from app.models.usuario import Usuario
 from app.schemas.common import PaginatedResponse
@@ -17,6 +17,7 @@ from app.schemas.recepcao import (
     RecepcaoUpdate,
 )
 from app.services import planilha_ajustes_service
+from app.services import diretoria_service
 from app.services.auditoria_service import AuditoriaService
 from app.services.conferencia_planilha_service import TAMANHO_MAXIMO, ConferenciaPlanilhaService
 from app.services.recepcao_service import RecepcaoService
@@ -96,10 +97,12 @@ async def atendimentos_do_paciente(
 async def planilha_mensal(
     session: DBSession,
     usuario: CurrentUser,
+    externo: PeloTailscale,
     ano: int = Query(..., ge=2020, le=2100),
     mes: int = Query(..., ge=1, le=12),
 ) -> PlanilhaMensalResponse:
-    return await _svc(session, usuario).planilha_mensal(ano=ano, mes=mes)
+    planilha = await _svc(session, usuario).planilha_mensal(ano=ano, mes=mes)
+    return diretoria_service.mascarar_planilha(planilha) if externo else planilha
 
 
 @router.get(
@@ -110,10 +113,12 @@ async def planilha_mensal(
 async def planilha_plantao(
     session: DBSession,
     usuario: CurrentUser,
+    externo: PeloTailscale,
     dia: date = Query(..., description="Dia de referência do plantão (YYYY-MM-DD)"),
     turno: Literal["DIURNO", "NOTURNO"] = Query(...),
 ) -> PlanilhaMensalResponse:
-    return await _svc(session, usuario).planilha_plantao(dia=dia, turno=turno)
+    planilha = await _svc(session, usuario).planilha_plantao(dia=dia, turno=turno)
+    return diretoria_service.mascarar_planilha(planilha) if externo else planilha
 
 
 class AjustesPlantao(BaseModel):

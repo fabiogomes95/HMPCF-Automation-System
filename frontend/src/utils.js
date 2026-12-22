@@ -2,7 +2,10 @@ export function apenasNumeros(v) {
   return (v || "").replace(/\D/g, "");
 }
 
+// Valor com "*" já veio mascarado do servidor (acesso de fora do hospital):
+// mostra como está.
 export function formatCPF(v) {
+  if (String(v).includes("*")) return v;
   const d = apenasNumeros(v).slice(0, 11);
   if (d.length <= 3) return d;
   if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`;
@@ -12,6 +15,7 @@ export function formatCPF(v) {
 }
 
 export function formatCNS(v) {
+  if (String(v).includes("*")) return v;
   const d = apenasNumeros(v).slice(0, 15);
   if (d.length <= 3) return d;
   if (d.length <= 7) return `${d.slice(0, 3)} ${d.slice(3)}`;
