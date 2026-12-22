@@ -84,10 +84,13 @@ def _aware(dt: datetime) -> datetime:
 def ttl_sessao_horas(usuario: Usuario, lembrar: bool) -> int:
     """Validade da sessão nova. O diretor (login pessoa) usa o celular, que pode
     ser perdido: nunca passa de SESSION_TTL_DIRETORIA_HORAS, mesmo com
-    "lembrar". O PC fixo da direção (tipo "pc") fica conectado como os outros PCs."""
+    "lembrar". O PC fixo da direção (tipo "pc") fica conectado como os outros PCs.
+    A TI (qualquer tipo) nunca passa de SESSION_TTL_TI_HORAS."""
     ttl = settings.SESSION_TTL_LEMBRAR_HORAS if lembrar else settings.SESSION_TTL_HOURS
     if usuario.role == "diretoria" and getattr(usuario, "tipo", "pessoa") != "pc":
         ttl = min(ttl, settings.SESSION_TTL_DIRETORIA_HORAS)
+    if usuario.role == "ti":
+        ttl = min(ttl, settings.SESSION_TTL_TI_HORAS)
     return ttl
 
 
@@ -168,6 +171,9 @@ class AuthService:
             raise UnauthorizedError("Sessão expirada — faça login novamente")
         if not sessao.usuario.ativo:
             raise UnauthorizedError("Conta desativada")
+        # Vale também pra sessão longa aberta antes do limite existir.
+        if sessao.usuario.role == "ti" and _aware(sessao.criado_em) < agora - timedelta(hours=settings.SESSION_TTL_TI_HORAS):
+            raise UnauthorizedError("Sessão expirada — faça login novamente")
         return sessao.usuario
 
     async def alterar_senha(

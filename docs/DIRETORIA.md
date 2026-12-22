@@ -18,7 +18,7 @@ No celular: tocar numa barra mostra o valor; puxar a tela pra baixo ou o botão 
 | As rotas `/diretoria` aceitam `diretoria` e `ti` | `DiretoriaUser` |
 | O painel não manda backup, lotes do BPA nem qualidade do cadastro | `diretoria_service.CHAVES_SO_TI` |
 | A busca manda CPF/SUS mascarados e sem arquivo/aba/linha das planilhas | `diretoria_service._para_diretoria` |
-| A sessão do perfil `diretoria` vence em **30 dias**, mesmo com "manter conectado" (os outros perfis continuam com 1 ano) | `auth_service.ttl_sessao_horas`, `SESSION_TTL_DIRETORIA_HORAS` |
+| A sessão do perfil `diretoria` vence em **30 dias**, mesmo com "manter conectado" (a TI cai em 12 horas; os outros perfis continuam com 1 ano) | `auth_service.ttl_sessao_horas`, `SESSION_TTL_DIRETORIA_HORAS` |
 | "De fora" = cidade do cadastro diferente de `MUNICIPIO_SEDE` (padrão `EXTREMOZ`); sem cidade não entra na conta | `painel_service` (`fora_municipio`) |
 | Nos 12 meses e no ano anterior, antes do 1º atendimento do sistema contam as planilhas manuais; a partir dele, só o sistema (nunca os dois no mesmo dia) | `diretoria_service._por_mes` |
 | Cada paciente com cadastro no sistema que aparece numa busca fica na auditoria: `buscar_doc` (busca por CPF/SUS) ou `consultar` (busca por nome). Quem só está nas planilhas não tem cadastro e não tem como ser registrado | `diretoria_service.buscar_pacientes` |

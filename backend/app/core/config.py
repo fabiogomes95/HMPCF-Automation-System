@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     # Perfil diretoria entra pelo celular, que pode ser perdido: mesmo com
     # "manter conectado", a sessão vence em 30 dias e pede a senha de novo.
     SESSION_TTL_DIRETORIA_HORAS: int = 24 * 30
+    # A TI vê tudo e é fácil esquecer de sair: nunca passa disto.
+    SESSION_TTL_TI_HORAS: int = 12
 
     # Município do hospital -- o resto entra como "de fora" nas telas da diretoria.
     MUNICIPIO_SEDE: str = "EXTREMOZ"
