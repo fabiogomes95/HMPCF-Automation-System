@@ -1,7 +1,8 @@
 """Atendimentos da Psicologia: tabela própria, paciente da base da recepção.
 
-Toda escrita vai pra Auditoria (recurso "psicologia"); a busca por documento
-fica registrada como consulta ao paciente, igual à Recepção."""
+Toda escrita vai pra Auditoria (recurso "psicologia"). Leitura também: a busca
+registra cada paciente mostrado e abrir a lista registra o mês ("psicologia_mes",
+AAAAMM). A TI entra pra suporte, mas não vê nem altera a observação."""
 import re
 from datetime import date, datetime, time
 from typing import Optional
@@ -18,7 +19,7 @@ from app.schemas.psicologia import (
     AtendimentoPsicologiaCreate, AtendimentoPsicologiaOut, AtendimentoPsicologiaUpdate,
     PacientePsicologia,
 )
-from app.services.auditoria_service import AuditoriaService
+from app.services.auditoria_service import CONSULTAR, AuditoriaService
 
 _FUSO = ZoneInfo("America/Sao_Paulo")
 RECURSO = "psicologia"
@@ -71,6 +72,8 @@ class PsicologiaService:
             select(Paciente).where(func.upper(Paciente.nome).like(termo))
             .order_by(Paciente.nome).limit(LIMITE_BUSCA)
         )).scalars().all()
+        for p in pacientes:
+            await self._auditoria.registrar_consulta(self.usuario, p.id)
         return [paciente_out(p) for p in pacientes]
 
     async def listar_mes(self, ano: int, mes: int) -> list[AtendimentoPsicologiaOut]:
@@ -80,7 +83,17 @@ class PsicologiaService:
             .where(AtendimentoPsicologia.data_atendimento >= inicio, AtendimentoPsicologia.data_atendimento < fim)
             .order_by(AtendimentoPsicologia.data_atendimento.desc(), AtendimentoPsicologia.id.desc())
         )).scalars().unique().all()
-        return [atendimento_out(a) for a in rows]
+        await self._auditoria.registrar(self.usuario, CONSULTAR, f"{RECURSO}_mes", ano * 100 + mes)
+        return [self._saida(a) for a in rows]
+
+    def _sem_observacao(self) -> bool:
+        return self.usuario is not None and self.usuario.role == "ti"
+
+    def _saida(self, a: AtendimentoPsicologia) -> AtendimentoPsicologiaOut:
+        saida = atendimento_out(a)
+        if self._sem_observacao():
+            saida.observacao = None
+        return saida
 
     async def _obter(self, atendimento_id: int) -> AtendimentoPsicologia:
         a = await self.session.get(AtendimentoPsicologia, atendimento_id)
@@ -102,12 +115,14 @@ class PsicologiaService:
         await self.session.flush()
         await self.session.refresh(a, ["paciente", "usuario"])
         await self._auditoria.registrar(self.usuario, "criar", RECURSO, a.id)
-        return atendimento_out(a)
+        return self._saida(a)
 
     async def atualizar(self, atendimento_id: int, dados: AtendimentoPsicologiaUpdate) -> AtendimentoPsicologiaOut:
         a = await self._obter(atendimento_id)
         campos = []
         enviados = dados.model_dump(exclude_unset=True)
+        if self._sem_observacao():  # quem não vê também não apaga sem querer
+            enviados.pop("observacao", None)
         if enviados.get("data_atendimento") is not None and enviados["data_atendimento"] != a.data_atendimento:
             a.data_atendimento = enviados["data_atendimento"]
             campos.append("data_atendimento")
@@ -120,7 +135,7 @@ class PsicologiaService:
         if campos:
             await self.session.flush()
             await self._auditoria.registrar(self.usuario, "atualizar", RECURSO, a.id, campos_alterados=campos)
-        return atendimento_out(a)
+        return self._saida(a)
 
     async def remover(self, atendimento_id: int) -> None:
         a = await self._obter(atendimento_id)

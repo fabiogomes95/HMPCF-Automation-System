@@ -224,7 +224,7 @@ export default function App() {
       )}
       {telaAtual === "senha" && <AlterarSenha onCancelar={() => abrirTela(telaAnteriorRef.current && telaAnteriorRef.current !== "senha" ? telaAnteriorRef.current : telasPermitidas[0].id)} />}
       {telaAtual === "bpa" && <Bpa />}
-      {telaAtual === "psicologia" && <Psicologia />}
+      {telaAtual === "psicologia" && <Psicologia verObservacao={usuario.role !== "ti"} />}
       {telaAtual === "painel-diretoria" && <Diretoria usuario={usuario} onSair={handleSair} embutido />}
 
       <footer className="app-rodape no-print">{AVISO_AUTORIA}</footer>

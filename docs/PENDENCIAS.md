@@ -50,6 +50,8 @@ os itens vão sendo feitos ou entrando na lista.
 | 37 | A busca do Histórico (computador) passa a ficar na Auditoria, como a do celular da diretoria (22/12/2026) | `backend/app/services/entradas_service.py`, `backend/tests/test_historico_auditoria.py` |
 | 38 | Pelo Tailscale só entra o login do celular da diretoria; de fora, Planilha e Histórico com CPF/SUS mascarados (22/12/2026) | `backend/app/core/rede.py`, `backend/app/api/deps.py`, `backend/tests/test_acesso_tailscale.py` |
 | 39 | "Repetido" em linhas seguidas passa a valer só até 1 hora (antes não tinha limite e podia apagar um retorno real) (22/12/2026) | `backend/app/services/recepcao_service.py`, `backend/tests/test_recepcao_service.py` |
+| 40 | Sessão da TI cai em 12 horas, mesmo com "manter conectado" (22/12/2026) | `backend/app/services/auth_service.py` |
+| 41 | Psicologia: busca e lista do mês na Auditoria; TI não vê a observação (22/12/2026) | `backend/app/services/psicologia_service.py` |
 
 ## Pendente
 

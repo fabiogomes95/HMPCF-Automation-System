@@ -72,7 +72,8 @@ const doMes = (iso, ano, mes) => { const d = new Date(iso); return d.getFullYear
 // A lista é atualizada aqui mesmo com a resposta de cada gravação, sem precisar
 // pedir de novo ao servidor.
 
-export default function Psicologia() {
+// verObservacao: falso pra TI, que entra só pra suporte (o servidor também esconde).
+export default function Psicologia({ verObservacao }) {
   const hoje = new Date();
   const [ano, setAno] = useState(hoje.getFullYear());
   const [mes, setMes] = useState(hoje.getMonth() + 1);
@@ -261,10 +262,12 @@ export default function Psicologia() {
                 <input list="psi-tipos" value={tipo} onChange={(e) => setTipo(e.target.value)} maxLength={60} placeholder="Opcional — ex.: Acolhimento" />
               </label>
             </div>
-            <label className="pg-campo psi-obs">Observação breve
-              <input value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={300}
-                placeholder="Opcional — até 300 letras (não é prontuário)" />
-            </label>
+            {verObservacao && (
+              <label className="pg-campo psi-obs">Observação breve
+                <input value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={300}
+                  placeholder="Opcional — até 300 letras (não é prontuário)" />
+              </label>
+            )}
             <div className="pg-acoes">
               <button type="submit" className="pg-botao pg-botao-primario" disabled={salvando}>{salvando ? "Registrando…" : "Registrar atendimento"}</button>
             </div>
@@ -302,7 +305,7 @@ export default function Psicologia() {
               <thead>
                 <tr>
                   <th>Data</th><th>Hora</th><th>Paciente</th><th>CPF</th><th>Cartão SUS</th><th>Nascimento</th>
-                  <th>Tipo</th><th>Observação</th><th>Registrado por</th>
+                  <th>Tipo</th>{verObservacao && <th>Observação</th>}<th>Registrado por</th>
                   <th className="no-print" aria-label="Ações"></th>
                 </tr>
               </thead>
@@ -316,7 +319,7 @@ export default function Psicologia() {
                     <td className="psi-num psi-doc">{susDe(a.paciente)}</td>
                     <td className="psi-num">{parseDateFromDB(a.paciente.dtnasc)}</td>
                     <td><input className="pg-input" list="psi-tipos" value={edit.tipo} maxLength={60} onChange={(e) => setEdit({ ...edit, tipo: e.target.value })} aria-label="Tipo" /></td>
-                    <td><input className="pg-input" value={edit.observacao} maxLength={300} onChange={(e) => setEdit({ ...edit, observacao: e.target.value })} aria-label="Observação" /></td>
+                    {verObservacao && <td><input className="pg-input" value={edit.observacao} maxLength={300} onChange={(e) => setEdit({ ...edit, observacao: e.target.value })} aria-label="Observação" /></td>}
                     <td className="pg-mudo">{a.registrado_por}</td>
                     <td className="no-print">
                       <span className="pg-acoes psi-acoes">
@@ -334,7 +337,7 @@ export default function Psicologia() {
                     <td className="psi-num psi-doc">{susDe(a.paciente) || <span className="pg-mudo">—</span>}</td>
                     <td className="psi-num">{parseDateFromDB(a.paciente.dtnasc)}</td>
                     <td>{a.tipo || <span className="pg-mudo">—</span>}</td>
-                    <td className="psi-obs-celula">{a.observacao || <span className="pg-mudo">—</span>}</td>
+                    {verObservacao && <td className="psi-obs-celula">{a.observacao || <span className="pg-mudo">—</span>}</td>}
                     <td className="pg-mudo">{a.registrado_por}</td>
                     <td className="no-print">
                       <span className="pg-acoes psi-acoes">

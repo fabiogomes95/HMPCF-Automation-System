@@ -9,7 +9,7 @@ const LABEL_ACAO = {
   consultar: "Consultou", buscar_doc: "Buscou por CPF/SUS",
   relogio_pc: "Relógio do PC errado",
 };
-const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia", psicologia: "Psicologia" };
+const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia", psicologia: "Psicologia", psicologia_mes: "Psicologia (lista do mês)" };
 
 // Tom do selo por ação: consulta neutra, criar/editar no acento, remover em vermelho
 const SELO_ACAO = { criar: " pg-selo-marca", atualizar: " pg-selo-marca", remover: " pg-selo-erro", relogio_pc: " pg-selo-alerta" };
@@ -33,6 +33,7 @@ const nomeCampo = (c) => LABEL_CAMPO[c] ?? c;
 // Na planilha o "id" é o dia do plantão (AAAAMMDD)
 function idRegistro(log) {
   const id = String(log.recurso_id);
+  if (log.recurso === "psicologia_mes") return `${id.slice(4)}/${id.slice(0, 4)}`;
   return log.recurso === "planilha" && id.length === 8 ? `${id.slice(6)}/${id.slice(4, 6)}/${id.slice(0, 4)}` : `#${id}`;
 }
 const RESUMO_CAMPOS = 4;

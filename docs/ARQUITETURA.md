@@ -61,6 +61,12 @@ inclusive na busca por nome. Registros de
 consulta com mais de 1 ano saem sozinhos (`app/main.py`, 1x por dia); escritas
 ficam pra sempre.
 
+**Psicologia**: busca e abertura da lista do mês também são registradas; a TI
+entra pra suporte sem ver a observação.
+
+**Sessão**: a da TI dura no máximo 12 h; a da diretoria no celular, 30 dias; as
+demais, até 1 ano com "manter conectado".
+
 **Painel** (`services/painel_service.py`): só agregados (contagens, médias,
 faixas), nenhum nome/CPF sai; inclui a saúde do backup
 (`services/backup_status.py`, lê `C:\HMPCF\backups`).
