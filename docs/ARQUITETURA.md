@@ -31,7 +31,9 @@ database/           engine async, get_db() (um commit por requisição)
 
 Fluxo: **endpoint → service → repository → PostgreSQL**. O service recebe a
 sessão e instancia o repository com ela (mesma transação); o `get_db()` faz o
-commit no fim da requisição ou o rollback se der erro.
+commit no fim da requisição ou o rollback se der erro. O commit acontece
+**antes** de a resposta sair (`DBSession` usa `scope="function"`): se ele
+falhar, quem pediu recebe erro, nunca "salvo".
 
 **Dependências anotadas** (`api/deps.py`): `DBSession`, `CurrentUser` (sessão
 válida; auto-login só no acesso local do terminal da recepção quando

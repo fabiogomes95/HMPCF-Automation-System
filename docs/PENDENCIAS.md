@@ -46,6 +46,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 35 | App da diretoria v2: média do mesmo dia da semana, mesmo mês do ano anterior (com planilhas), de fora de Extremoz, resumo do mês em PDF, sessão de 30 dias, aviso de sem conexão, puxar pra atualizar, gesto de voltar, notificações (Web Push) e HTTPS pelo Tailscale (18/12/2026) | `backend/app/services/diretoria_service.py`, `backend/app/services/push_service.py`, `scripts/servidor/instalar_https_tailscale.ps1`, `docs/DIRETORIA.md` |
 | 34 | Perfil **diretoria** + app mobile (Hoje, Pacientes, Volume): só consulta, só as rotas `/auth` e `/diretoria`, CPF/SUS mascarados, busca registrada na auditoria; acesso de fora pelo Tailscale (15/12/2026) | `backend/app/services/diretoria_service.py`, `frontend/src/pages/diretoria/`, `docs/DIRETORIA.md` |
 | 29 | Guia de recuperação do servidor (montar tudo do zero a partir do backup) | `docs/RECUPERACAO_SERVIDOR.md` |
+| 36 | O commit passa a acontecer antes da resposta: se a gravação no banco falhar, a tela mostra erro em vez de "salvo" (22/12/2026) | `backend/app/api/deps.py`, `backend/tests/test_commit_antes_da_resposta.py` |
 
 ## Pendente
 

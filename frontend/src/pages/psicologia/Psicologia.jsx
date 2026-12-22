@@ -69,8 +69,8 @@ function DadosBpa({ p }) {
 // Mais recente primeiro (mesma ordem do servidor).
 const ordenar = (lista) => [...lista].sort((a, b) => (b.data_atendimento.localeCompare(a.data_atendimento)) || b.id - a.id);
 const doMes = (iso, ano, mes) => { const d = new Date(iso); return d.getFullYear() === ano && d.getMonth() + 1 === mes; };
-// A lista é atualizada aqui mesmo com a resposta de cada gravação, sem pedir de
-// novo ao servidor logo em seguida (ele grava no banco só depois de responder).
+// A lista é atualizada aqui mesmo com a resposta de cada gravação, sem precisar
+// pedir de novo ao servidor.
 
 export default function Psicologia() {
   const hoje = new Date();

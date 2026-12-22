@@ -11,7 +11,10 @@ from app.services.auth_service import AuthService
 
 # Tipo anotado para injeção de sessão nos endpoints.
 # Uso: async def endpoint(session: DBSession) -> ...
-DBSession = Annotated[AsyncSession, Depends(get_db)]
+# scope="function": o commit do get_db roda ANTES de a resposta sair. No padrão
+# do FastAPI ele rodaria depois, e a tela receberia "salvo" mesmo com o commit
+# falhando.
+DBSession = Annotated[AsyncSession, Depends(get_db, scope="function")]
 
 # Auto-login do terminal da recepção: só pedido que nasce NESTE PC (loopback).
 # Por isso nada de proxy local na frente do backend (nginx, `tailscale serve`/
