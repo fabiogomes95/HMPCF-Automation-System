@@ -143,6 +143,15 @@ export function listarUsuarios() { return api.get("/ti/usuarios"); }
 export function criarUsuario(dados) { return api.post("/ti/usuarios", dados); }
 export function resetarSenhaUsuario(id, nova_senha) { return api.patch(`/ti/usuarios/${id}/senha`, { nova_senha }); }
 export function toggleAtivoUsuario(id, ativo) { return api.patch(`/ti/usuarios/${id}/ativo`, { ativo }); }
+// Tipo (pc/pessoa) e nome de exibição -- não mexe em senha, perfil nem sessão.
+export function atualizarDadosUsuario(id, { tipo, nome_exibicao }) { return api.patch(`/ti/usuarios/${id}`, { tipo, nome_exibicao }); }
+
+// ── Psicologia ──────────────────────────────────────────────────────────────
+export function buscarPacientesPsicologia(q) { return api.get("/psicologia/pacientes", { params: { q } }); }
+export function listarAtendimentosPsicologia(ano, mes) { return api.get("/psicologia/atendimentos", { params: { ano, mes } }); }
+export function criarAtendimentoPsicologia(dados) { return api.post("/psicologia/atendimentos", dados); }
+export function atualizarAtendimentoPsicologia(id, dados) { return api.put(`/psicologia/atendimentos/${id}`, dados); }
+export function excluirAtendimentoPsicologia(id) { return api.delete(`/psicologia/atendimentos/${id}`); }
 // Painel gerencial (TI) -- só agregados; periodo: hoje | 7d | 30d | mes | tudo
 export function buscarPainel(periodo) { return api.get("/ti/painel", { params: { periodo } }); }
 

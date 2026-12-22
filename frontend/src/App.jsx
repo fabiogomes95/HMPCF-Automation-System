@@ -10,6 +10,7 @@ import Correcao from "./pages/Correcao";
 import AlterarSenha from "./pages/AlterarSenha";
 import Login from "./pages/Login";
 import Diretoria from "./pages/diretoria/Diretoria";
+import Psicologia from "./pages/psicologia/Psicologia";
 import { getMe, logout } from "./services/auth";
 import { setOnUnauthorized } from "./services/api";
 import { AVISO_AUTORIA } from "./autoria";
@@ -22,11 +23,16 @@ import "./App.css";
 // grupo "ti": ferramentas de administração, no fim do menu depois de um divisor.
 // "senha" não vira aba: fica no menu do nome do usuário (canto direito).
 const TELAS = [
+  // Diretoria no computador: as telas dela (Hoje, Pacientes, Volume) dentro do menu do sistema.
+  { id: "painel-diretoria", rotulo: "Painel", papeis: ["diretoria"] },
   { id: "recepcao",  rotulo: "Recepção",  papeis: ["recepcao", "ti", "faturamento"] },
   // Em que dias o paciente veio (sistema + planilhas manuais desde 2021) — achar o boletim impresso.
   // Juntou o antigo Histórico e as Entradas (dez/2026).
-  { id: "historico", rotulo: "Histórico", papeis: ["recepcao", "ti", "faturamento"] },
-  { id: "planilha",  rotulo: "Planilha",  papeis: ["recepcao", "ti", "faturamento"] },
+  // Diretoria só consulta Histórico e Planilha (o backend só deixa ela LER essas rotas).
+  { id: "historico", rotulo: "Histórico", papeis: ["recepcao", "ti", "faturamento", "diretoria"] },
+  { id: "planilha",  rotulo: "Planilha",  papeis: ["recepcao", "ti", "faturamento", "diretoria"] },
+  // Psicologia: área fechada (sigilo) -- o perfil psicologia só vê esta tela; a TI entra pra suporte.
+  { id: "psicologia", rotulo: "Psicologia", papeis: ["psicologia", "ti"] },
   // BPA fala com o BPA local do notebook (Firebird/BPA Magnético) -- em PC sem BPA mostra "desligado"
   { id: "bpa",       rotulo: "BPA",       papeis: ["faturamento", "ti"] },
   { id: "painel",    rotulo: "Painel",    papeis: ["ti"] },
@@ -34,12 +40,26 @@ const TELAS = [
   { id: "correcao",  rotulo: "Correção",  papeis: ["ti"], grupo: "ti" },
   { id: "auditoria", rotulo: "Auditoria", papeis: ["ti"], grupo: "ti" },
   { id: "usuarios",  rotulo: "Usuários",  papeis: ["ti"], grupo: "ti" },
-  { id: "senha",     rotulo: "Trocar senha", papeis: ["ti"], noMenuDoUsuario: true },
+  { id: "senha",     rotulo: "Trocar senha", papeis: ["ti", "diretoria", "psicologia"], noMenuDoUsuario: true },
 ];
 
 // Abas que vêm primeiro no menu de cada papel (a 1ª é a que abre ao entrar) --
 // o faturamento trabalha no BPA e no Histórico.
 const PRIMEIRAS = { faturamento: ["bpa", "historico"] };
+
+// Diretoria no celular continua com o app próprio; no computador (tela larga)
+// entra no menu do sistema, só com as telas de consulta.
+const TELA_LARGA = "(min-width: 900px)";
+function useTelaLarga() {
+  const [larga, setLarga] = useState(() => window.matchMedia(TELA_LARGA).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(TELA_LARGA);
+    const mudou = () => setLarga(mq.matches);
+    mq.addEventListener("change", mudou);
+    return () => mq.removeEventListener("change", mudou);
+  }, []);
+  return larga;
+}
 
 export default function App() {
   const [tela, setTelaState] = useState(() => {
@@ -62,6 +82,7 @@ export default function App() {
 
   // null = ainda verificando sessão · undefined-like "sem usuário" = false
   const [usuario, setUsuario]     = useState(null);
+  const telaLarga = useTelaLarga();
   const [verificando, setVerificando] = useState(true);
 
   // Busca /auth/me e reflete no estado. Usado tanto na carga inicial quanto
@@ -138,8 +159,8 @@ export default function App() {
     );
   }
 
-  // Diretoria: app próprio feito pro celular, sem o menu do sistema.
-  if (usuario.role === "diretoria") {
+  // Diretoria no celular: app próprio, sem o menu do sistema.
+  if (usuario.role === "diretoria" && !telaLarga) {
     return <Diretoria usuario={usuario} onSair={handleSair} />;
   }
 
@@ -171,7 +192,7 @@ export default function App() {
           </span>
         ))}
         <MenuUsuario
-          nome={usuario.username}
+          nome={usuario.nome_exibicao || usuario.username}
           itens={doUsuario}
           ativo={telaAtual}
           onAbrir={abrirTela}
@@ -189,7 +210,10 @@ export default function App() {
         />
       )}
       {telaAtual === "historico" && (
-        <Historico podeImportar={usuario.role === "ti"} onAbrirRecepcao={abrirNaRecepcao} />
+        <Historico
+          podeImportar={usuario.role === "ti"}
+          onAbrirRecepcao={usuario.role === "diretoria" ? undefined : abrirNaRecepcao}
+        />
       )}
       {telaAtual === "planilha" && <PlanilhaAtendimentos podeAjustar={["recepcao", "ti"].includes(usuario.role)} />}
       {telaAtual === "painel" && <Painel />}
@@ -200,6 +224,8 @@ export default function App() {
       )}
       {telaAtual === "senha" && <AlterarSenha onCancelar={() => abrirTela(telaAnteriorRef.current && telaAnteriorRef.current !== "senha" ? telaAnteriorRef.current : telasPermitidas[0].id)} />}
       {telaAtual === "bpa" && <Bpa />}
+      {telaAtual === "psicologia" && <Psicologia />}
+      {telaAtual === "painel-diretoria" && <Diretoria usuario={usuario} onSair={handleSair} embutido />}
 
       <footer className="app-rodape no-print">{AVISO_AUTORIA}</footer>
       <ConfirmacaoHost />

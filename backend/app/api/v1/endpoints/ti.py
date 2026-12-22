@@ -17,11 +17,36 @@ from app.services.painel_service import Periodo, montar_painel
 
 router = APIRouter()
 
-ROLES_VALIDOS = ("recepcao", "faturamento", "ti", "diretoria")
+ROLES_VALIDOS = ("recepcao", "faturamento", "ti", "diretoria", "psicologia")
+TIPOS_VALIDOS = ("pessoa", "pc")
+
+
 class CriarUsuarioInput(BaseModel):
     username: str
     password: str
-    role: str  # "recepcao" | "faturamento" | "ti" | "diretoria"
+    role: str  # "recepcao" | "faturamento" | "ti" | "diretoria" | "psicologia"
+    tipo: str = "pessoa"  # "pessoa" | "pc"
+    nome_exibicao: Optional[str] = None
+
+
+class DadosUsuarioInput(BaseModel):
+    """Só o que dá pra mudar sem afetar o login: tipo e nome de exibição.
+    O login (username) não muda -- pra padronizar, cria o novo e desativa o antigo."""
+    tipo: Optional[str] = None
+    nome_exibicao: Optional[str] = None
+
+
+def _checar_tipo(tipo: str) -> str:
+    if tipo not in TIPOS_VALIDOS:
+        raise BusinessRuleError("Tipo inválido: use pessoa ou pc")
+    return tipo
+
+
+def _limpar_nome(nome: Optional[str]) -> Optional[str]:
+    nome = (nome or "").strip()
+    if len(nome) > 80:
+        raise BusinessRuleError("Nome de exibição: no máximo 80 letras")
+    return nome or None
 
 
 class ResetarSenhaInput(BaseModel):
@@ -36,6 +61,8 @@ class UsuarioOut(BaseModel):
     id: int
     username: str
     role: str
+    tipo: str = "pessoa"
+    nome_exibicao: Optional[str] = None
     ativo: bool
     last_login_at: Optional[datetime] = None
     created_at: datetime
@@ -57,13 +84,40 @@ async def criar_usuario(dados: CriarUsuarioInput, session: DBSession, usuario: T
         raise BusinessRuleError("Login é obrigatório")
     if dados.role not in ROLES_VALIDOS:
         raise BusinessRuleError(f"Perfil inválido: use {' ou '.join(ROLES_VALIDOS)}")
+    if len(username) > 50 or not all(c.isalnum() or c in "-_." for c in username):
+        raise BusinessRuleError("Login: até 50 letras, números, hífen, ponto ou sublinhado (sem espaço)")
+    tipo = _checar_tipo(dados.tipo)
+    nome = _limpar_nome(dados.nome_exibicao)
     checar_senha_nova(dados.password)
     repo = UsuarioRepository(session)
     if await repo.get_by_username(username):
         raise ConflictError(f"Usuário '{username}' já existe")
     pw_hash = await gerar_hash_senha(dados.password)
-    user = await repo.add(Usuario(username=username, password_hash=pw_hash, role=dados.role))
-    await AuditoriaService(session).registrar(usuario, "criar", "usuario", user.id, campos_alterados=["role"])
+    user = await repo.add(Usuario(username=username, password_hash=pw_hash, role=dados.role,
+                                  tipo=tipo, nome_exibicao=nome))
+    await AuditoriaService(session).registrar(usuario, "criar", "usuario", user.id, campos_alterados=["role", "tipo"])
+    return UsuarioOut.model_validate(user)
+
+
+@router.patch("/usuarios/{usuario_id}", response_model=UsuarioOut)
+async def atualizar_dados_usuario(usuario_id: int, dados: DadosUsuarioInput, session: DBSession, usuario: TIUser) -> UsuarioOut:
+    """Muda tipo (pc/pessoa) e nome de exibição. Não mexe em senha, perfil nem sessão."""
+    repo = UsuarioRepository(session)
+    user = await repo.get(usuario_id)
+    if not user:
+        raise NotFoundError("Usuário", usuario_id)
+    campos = []
+    if dados.tipo is not None and dados.tipo != user.tipo:
+        user.tipo = _checar_tipo(dados.tipo)
+        campos.append("tipo")
+    if dados.nome_exibicao is not None:
+        nome = _limpar_nome(dados.nome_exibicao)
+        if nome != user.nome_exibicao:
+            user.nome_exibicao = nome
+            campos.append("nome_exibicao")
+    if campos:
+        await session.flush()
+        await AuditoriaService(session).registrar(usuario, "atualizar", "usuario", usuario_id, campos_alterados=campos)
     return UsuarioOut.model_validate(user)
 
 

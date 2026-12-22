@@ -1,6 +1,6 @@
 """Telas da diretoria (celular) -- só leitura. Ver app/services/diretoria_service.py.
 
-O perfil diretoria só acessa /auth e /diretoria (ver deps.barrar_diretoria_fora_da_area);
+O perfil diretoria acessa /auth e /diretoria, e só LÊ Planilha e Histórico (ver deps.AREAS_FECHADAS);
 a TI também entra aqui, pra conferir."""
 from fastapi import APIRouter, Body, Query
 

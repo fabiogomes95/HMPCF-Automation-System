@@ -9,7 +9,7 @@ const LABEL_ACAO = {
   consultar: "Consultou", buscar_doc: "Buscou por CPF/SUS",
   relogio_pc: "Relógio do PC errado",
 };
-const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia" };
+const LABEL_RECURSO = { paciente: "Paciente", atendimento: "Atendimento", usuario: "Usuário", planilha: "Planilha do dia", psicologia: "Psicologia" };
 
 // Tom do selo por ação: consulta neutra, criar/editar no acento, remover em vermelho
 const SELO_ACAO = { criar: " pg-selo-marca", atualizar: " pg-selo-marca", remover: " pg-selo-erro", relogio_pc: " pg-selo-alerta" };
@@ -25,7 +25,7 @@ const LABEL_CAMPO = {
   data_atendimento: "Data/hora", registro: "Registro", procedencia: "Procedência", idade: "Idade",
   classificacao_risco: "Classificação de risco", hipotese_diagnostica: "Hipótese diagnóstica",
   historia_clinica: "História clínica", observacoes: "Observações", paciente_id: "Paciente",
-  username: "Login", role: "Perfil", ativo: "Ativo", senha: "Senha",
+  username: "Login", role: "Perfil", ativo: "Ativo", senha: "Senha", tipo: "Tipo", nome_exibicao: "Nome de exibição", observacao: "Observação",
   plantao_diurno: "Plantão diurno", plantao_noturno: "Plantão noturno",
   ordem_planilha: "Ordem", ordem_automatica: "Voltou à ordem automática", hora_planilha: "Hora",
 };
@@ -119,6 +119,7 @@ export default function Auditoria() {
               <option value="atendimento">Atendimento</option>
               <option value="usuario">Usuário</option>
               <option value="planilha">Planilha</option>
+              <option value="psicologia">Psicologia</option>
             </select>
           </label>
           <label className="pg-campo">
@@ -177,7 +178,10 @@ export default function Auditoria() {
                   {logs.map((log, i) => (
                     <tr key={i}>
                       <td className="pg-mudo aud-data">{formatDataHora(log.criado_em)}</td>
-                      <td className="pg-forte">{log.usuario_username}</td>
+                      <td className="pg-forte">
+                        {log.usuario_username}
+                        {log.usuario_tipo === "pc" && <span className="aud-tipo" title="Login de PC de setor">PC</span>}
+                      </td>
                       <td>
                         <span className={`pg-selo aud-acao${SELO_ACAO[log.acao] ?? ""}`}>
                           {LABEL_ACAO[log.acao] ?? log.acao}

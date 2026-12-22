@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { listarUsuarios, criarUsuario, resetarSenhaUsuario, toggleAtivoUsuario, mensagemErro } from "../services/api";
+import { listarUsuarios, criarUsuario, resetarSenhaUsuario, toggleAtivoUsuario, atualizarDadosUsuario, mensagemErro } from "../services/api";
 import { SENHA_MIN, formatDataHora } from "../utils";
 import "./GerenciarUsuarios.css";
 import EstadoVazio from "../components/ui/EstadoVazio";
 import { avisar } from "../components/ui/Avisos";
 import { confirmar } from "../components/ui/Confirmar";
 
-const ROLES = ["recepcao", "faturamento", "ti", "diretoria"];
+const ROLES = ["recepcao", "faturamento", "ti", "diretoria", "psicologia"];
 // Nome que aparece na tela; o valor gravado continua o de ROLES.
-const ROTULO_PERFIL = { recepcao: "Recepção", faturamento: "Faturamento", ti: "TI", diretoria: "Diretoria" };
+const ROTULO_PERFIL = { recepcao: "Recepção", faturamento: "Faturamento", ti: "TI", diretoria: "Diretoria", psicologia: "Psicologia" };
+// "pc": login fixo de uma estação de setor (várias pessoas no mesmo PC);
+// "pessoa": login individual. Padrão de nomes: pc-<setor>[-n] para PCs.
+const ROTULO_TIPO = { pc: "PC", pessoa: "Pessoa" };
 
 export default function GerenciarUsuarios({ usuarioAtual = null }) {
   const [usuarios, setUsuarios] = useState([]);
@@ -20,7 +23,14 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
   const [novoUsername, setNovoUsername] = useState("");
   const [novoSenha, setNovoSenha]       = useState("");
   const [novoRole, setNovoRole]         = useState("recepcao");
+  const [novoTipo, setNovoTipo]         = useState("pessoa");
+  const [novoNome, setNovoNome]         = useState("");
   const [salvando, setSalvando]         = useState(false);
+
+  // Edição inline de tipo e nome de exibição
+  const [editId, setEditId]     = useState(null);
+  const [editTipo, setEditTipo] = useState("pessoa");
+  const [editNome, setEditNome] = useState("");
 
   // Reset de senha inline
   const [resetId, setResetId]     = useState(null);
@@ -48,9 +58,12 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
     if (!novoUsername.trim() || !novoSenha.trim()) return;
     setSalvando(true);
     try {
-      await criarUsuario({ username: novoUsername.trim(), password: novoSenha, role: novoRole });
+      await criarUsuario({
+        username: novoUsername.trim(), password: novoSenha, role: novoRole,
+        tipo: novoTipo, nome_exibicao: novoNome.trim() || null,
+      });
       setNovoForm(false);
-      setNovoUsername(""); setNovoSenha(""); setNovoRole("recepcao");
+      setNovoUsername(""); setNovoSenha(""); setNovoRole("recepcao"); setNovoTipo("pessoa"); setNovoNome("");
       aviso("Usuário criado.");
       carregar();
     } catch (err) {
@@ -69,6 +82,22 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
       aviso("Senha redefinida — sessões abertas desse usuário foram encerradas.");
     } catch (err) {
       aviso(mensagemErro(err, "Erro ao redefinir senha."), "erro");
+    }
+  }
+
+  function abrirEdicao(u) {
+    setResetId(null);
+    setEditId(u.id); setEditTipo(u.tipo || "pessoa"); setEditNome(u.nome_exibicao || "");
+  }
+
+  async function handleSalvarDados(u) {
+    try {
+      await atualizarDadosUsuario(u.id, { tipo: editTipo, nome_exibicao: editNome.trim() });
+      setEditId(null);
+      aviso("Dados do login atualizados.");
+      carregar();
+    } catch (err) {
+      aviso(mensagemErro(err, "Erro ao salvar."), "erro");
     }
   }
 
@@ -92,7 +121,7 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
       <div className="pg-topo">
         <div>
           <h2 className="pg-titulo">Usuários</h2>
-          <p className="pg-subtitulo">Logins do sistema. Cada pessoa tem o seu: é ele que aparece na auditoria.</p>
+          <p className="pg-subtitulo">Logins do sistema. <b>PC</b> é o login fixo de uma estação de setor; <b>Pessoa</b> é login individual. É o login que aparece na auditoria.</p>
         </div>
         {!novoForm && (
           <button className="pg-botao pg-botao-primario" onClick={() => setNovoForm(true)}>+ Novo usuário</button>
@@ -107,7 +136,20 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
           <div className="pg-campos">
             <label className="pg-campo">
               Login
-              <input value={novoUsername} onChange={e => setNovoUsername(e.target.value)} required autoFocus autoComplete="off" />
+              <input value={novoUsername} onChange={e => setNovoUsername(e.target.value)} required autoFocus autoComplete="off"
+                placeholder={novoTipo === "pc" ? "pc-setor" : "nome"} maxLength={50} />
+            </label>
+            <label className="pg-campo">
+              Tipo
+              <select value={novoTipo} onChange={e => setNovoTipo(e.target.value)}>
+                <option value="pessoa">Pessoa</option>
+                <option value="pc">PC de setor</option>
+              </select>
+            </label>
+            <label className="pg-campo">
+              Nome de exibição
+              <input value={novoNome} onChange={e => setNovoNome(e.target.value)} maxLength={80} autoComplete="off"
+                placeholder={novoTipo === "pc" ? "Opcional — ex.: PC da Direção" : "Opcional — nome da pessoa"} />
             </label>
             <label className="pg-campo">
               Senha
@@ -120,7 +162,7 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
               </select>
             </label>
           </div>
-          <p className="pg-dica">A senha precisa ter pelo menos {SENHA_MIN} caracteres.</p>
+          <p className="pg-dica">A senha precisa ter pelo menos {SENHA_MIN} caracteres. Login de PC: <b>pc-</b> e o setor (ex.: pc-direcao, pc-faturamento-1).</p>
           <div className="pg-acoes">
             <button type="submit" className="pg-botao pg-botao-primario" disabled={salvando}>{salvando ? "Salvando…" : "Criar usuário"}</button>
             <button type="button" className="pg-botao" onClick={() => setNovoForm(false)}>Cancelar</button>
@@ -136,6 +178,7 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
             <thead>
               <tr>
                 <th>Login</th>
+                <th>Tipo</th>
                 <th>Perfil</th>
                 <th>Último acesso</th>
                 <th aria-label="Ações"></th>
@@ -149,11 +192,33 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
                     {usuarioAtual?.username === u.username && <span className="gu-voce">você</span>}
                     {/* Destaque por exceção: só o inativo ganha selo */}
                     {!u.ativo && <span className="pg-selo pg-selo-alerta gu-selo">Inativo</span>}
+                    {editId === u.id ? (
+                      <input className="pg-input gu-nome-edit" value={editNome} onChange={e => setEditNome(e.target.value)}
+                        placeholder="Nome de exibição" aria-label={`Nome de exibição de ${u.username}`} maxLength={80} autoFocus
+                        onKeyDown={e => { if (e.key === "Enter") handleSalvarDados(u); if (e.key === "Escape") setEditId(null); }} />
+                    ) : (
+                      u.nome_exibicao && <span className="gu-nome">{u.nome_exibicao}</span>
+                    )}
+                  </td>
+                  <td>
+                    {editId === u.id ? (
+                      <select className="pg-input gu-tipo-edit" value={editTipo} onChange={e => setEditTipo(e.target.value)} aria-label={`Tipo de ${u.username}`}>
+                        <option value="pessoa">Pessoa</option>
+                        <option value="pc">PC</option>
+                      </select>
+                    ) : (
+                      <span className={`gu-tipo gu-tipo-${u.tipo || "pessoa"}`}>{ROTULO_TIPO[u.tipo] ?? "Pessoa"}</span>
+                    )}
                   </td>
                   <td>{ROTULO_PERFIL[u.role] ?? u.role}</td>
                   <td className="pg-mudo">{formatDataHora(u.last_login_at)}</td>
                   <td>
-                    {resetId === u.id ? (
+                    {editId === u.id ? (
+                      <span className="pg-acoes gu-acoes">
+                        <button className="pg-botao pg-botao-pequeno pg-botao-primario" onClick={() => handleSalvarDados(u)}>Salvar</button>
+                        <button className="pg-botao pg-botao-pequeno" onClick={() => setEditId(null)}>Cancelar</button>
+                      </span>
+                    ) : resetId === u.id ? (
                       <span className="pg-acoes gu-acoes">
                         <input
                           className="pg-input gu-senha"
@@ -174,7 +239,8 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
                       </span>
                     ) : (
                       <span className="pg-acoes gu-acoes">
-                        <button className="pg-botao pg-botao-pequeno" onClick={() => { setResetId(u.id); setResetSenha(""); }}>Redefinir senha</button>
+                        <button className="pg-botao pg-botao-pequeno" onClick={() => abrirEdicao(u)}>Editar</button>
+                        <button className="pg-botao pg-botao-pequeno" onClick={() => { setEditId(null); setResetId(u.id); setResetSenha(""); }}>Redefinir senha</button>
                         {/* não deixa desativar o próprio login (ficaria sem acesso) */}
                         {usuarioAtual?.username !== u.username && (
                           <button className={`pg-botao pg-botao-pequeno${u.ativo ? " pg-botao-perigo" : ""}`} onClick={() => handleToggleAtivo(u)}>

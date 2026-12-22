@@ -1,8 +1,8 @@
-"""Aba Histórico (antes "Entradas"; recepção, faturamento e TI): em que dias o paciente deu entrada, no
+"""Aba Histórico (antes "Entradas"; recepção, faturamento, TI e, só consultando, a diretoria): em que dias o paciente deu entrada, no
 sistema e/ou nas planilhas manuais — ver app/services/entradas_service.py."""
 from fastapi import APIRouter, Query
 
-from app.api.deps import DBSession, EquipeUser, TIUser
+from app.api.deps import ConsultaUser, DBSession, TIUser
 from app.services import entradas_service, importacao_planilhas_service
 from app.services.entradas_service import Fonte
 
@@ -12,7 +12,7 @@ router = APIRouter()
 @router.get("")
 async def buscar_entradas(
     session: DBSession,
-    _: EquipeUser,
+    _: ConsultaUser,
     q: str = Query(..., description="CPF, SUS ou nome"),
     fonte: Fonte = Query("ambos"),
 ) -> dict:
@@ -20,7 +20,7 @@ async def buscar_entradas(
 
 
 @router.get("/planilhas")
-async def resumo_planilhas(session: DBSession, _: EquipeUser) -> dict:
+async def resumo_planilhas(session: DBSession, _: ConsultaUser) -> dict:
     """Quantas entradas das planilhas estão carregadas, de quando a quando."""
     return await entradas_service.resumo_planilhas(session)
 

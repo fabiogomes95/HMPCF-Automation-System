@@ -6,3 +6,13 @@
 .gu-acoes { justify-content: flex-end; flex-wrap: nowrap; }
 .gu-senha { height: 30px; width: 160px; font-size: var(--texto-sm); }
 .gu-voce { margin-left: var(--esp-2); font-size: var(--texto-xs); color: var(--cor-texto-3); }
+.gu-nome { display: block; font-size: var(--texto-xs); color: var(--cor-texto-2); }
+.gu-nome-edit { display: block; margin-top: var(--esp-1); height: 30px; width: 200px; font-size: var(--texto-sm); }
+.gu-tipo-edit { height: 30px; font-size: var(--texto-sm); }
+/* Tipo do login: selo discreto; PC em tom de marca, Pessoa neutro */
+.gu-tipo {
+  display: inline-block; padding: 1px 8px; border-radius: 999px;
+  font-size: var(--texto-xs); font-weight: 600; letter-spacing: 0.02em;
+  border: 1px solid var(--cor-borda); color: var(--cor-texto-2); background: var(--cor-superficie);
+}
+.gu-tipo-pc { border-color: var(--cor-marca); color: var(--cor-marca); }

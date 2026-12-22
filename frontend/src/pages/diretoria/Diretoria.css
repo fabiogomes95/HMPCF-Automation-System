@@ -239,3 +239,15 @@
 .dr-proc-normal { font-size: 12px; color: var(--dr-mudo); }
 .dr-chip-proc { color: var(--cor-alerta); background: var(--cor-alerta-fundo); border: 1px solid var(--cor-alerta-borda); }
 .dr-carregar-mais { margin-top: 10px; }
+
+/* No computador, dentro do menu do sistema: coluna central um pouco mais larga,
+   seções logo abaixo do título (sem barra fixa no rodapé). */
+.dr-app.dr-embutido { display: flex; flex-direction: column; min-height: 0; max-width: 760px; margin: 16px auto; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 27, 36, 0.08); }
+.dr-embutido .dr-topo { position: static; padding: 16px 20px 14px; }
+.dr-embutido .dr-abas { position: static; transform: none; order: 1; max-width: none; padding: 6px 8px; border-top: none; border-bottom: 1px solid var(--dr-linha); }
+.dr-embutido .dr-abas button { min-height: 48px; }
+.dr-embutido .dr-conteudo { order: 2; padding-bottom: 24px; }
+.dr-embutido .dr-puxar { display: none; }
+@media print {
+  .dr-app.dr-embutido { margin: 0; max-width: none; box-shadow: none; border-radius: 0; }
+}

@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 from app.schemas.common import BaseSchema
@@ -15,3 +17,5 @@ class UsuarioResponse(BaseSchema):
     """Nunca expõe password_hash nem qualquer dado da tabela sessoes."""
     username: str
     role: str
+    tipo: str = "pessoa"
+    nome_exibicao: Optional[str] = None

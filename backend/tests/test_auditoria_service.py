@@ -205,7 +205,7 @@ async def test_gestao_de_usuarios_gera_log_sem_senha(session: AsyncSession):
 
     logs = [l for l in await _logs(session) if l.recurso == "usuario"]
     assert [(l.acao, l.recurso_id, l.campos_alterados) for l in logs] == [
-        ("criar", novo.id, ["role"]),
+        ("criar", novo.id, ["role", "tipo"]),
         ("atualizar", novo.id, ["senha"]),
         ("atualizar", novo.id, ["ativo"]),
     ]

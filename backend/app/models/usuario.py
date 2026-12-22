@@ -9,9 +9,10 @@ from app.database.base import Base
 
 class Usuario(Base):
     """
-    Conta de acesso à recepção. V1: login por papel (recepcao/coordenacao/
-    bpa), não por pessoa — várias pessoas podem compartilhar o mesmo
-    `username`. `password_hash` é sempre bcrypt, nunca texto puro.
+    Conta de acesso. `role` diz o que o login pode fazer; `tipo` diz quem
+    usa: "pc" é o login fixo de uma estação de setor (várias pessoas no mesmo
+    PC, ex.: recepcao, pc-direcao) e "pessoa" é login individual (ti, diretor,
+    psicologia). `password_hash` é sempre bcrypt, nunca texto puro.
     """
 
     __tablename__ = "usuarios"
@@ -22,6 +23,8 @@ class Usuario(Base):
     password_hash: Mapped[str] = mapped_column(String(60), nullable=False)
     role:          Mapped[str] = mapped_column(String(30), nullable=False)
     ativo:         Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
+    tipo:          Mapped[str] = mapped_column(String(10), nullable=False, server_default="pessoa")
+    nome_exibicao: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
 
     tentativas_falhas: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
     bloqueado_ate:     Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

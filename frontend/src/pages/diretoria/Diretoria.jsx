@@ -576,7 +576,9 @@ export function Comparacao({ d, geradoEm }) {
 
 // ── App ──────────────────────────────────────────────────────────────────────
 
-export default function Diretoria({ usuario, onSair }) {
+// embutido: no computador, dentro do menu do sistema -- sem o "Sair" próprio
+// (fica no menu do nome) e com as seções em cima em vez do rodapé do celular.
+export default function Diretoria({ usuario, onSair, embutido = false }) {
   const [aba, setAbaState] = useState(() => {
     const salva = sessionStorage.getItem("hmpcf_diretoria_aba");
     return ABAS.some((a) => a.id === salva) ? salva : "hoje";
@@ -588,10 +590,11 @@ export default function Diretoria({ usuario, onSair }) {
   useVoltarFecha(resumo, fecharResumo);
 
   useEffect(() => {
+    if (embutido) return undefined;
     const anterior = document.title;
     document.title = "HMPCF — Diretoria";
     return () => { document.title = anterior; };
-  }, []);
+  }, [embutido]);
 
   function setAba(id) {
     sessionStorage.setItem("hmpcf_diretoria_aba", id);
@@ -608,7 +611,7 @@ export default function Diretoria({ usuario, onSair }) {
   const atual = ABAS.find((a) => a.id === aba);
 
   return (
-    <div className="dr-app">
+    <div className={`dr-app${embutido ? " dr-embutido" : ""}`}>
       <header className="dr-topo">
         <div>
           <span className="dr-hospital">Hosp. Mun. Pres. Café Filho</span>
@@ -620,9 +623,11 @@ export default function Diretoria({ usuario, onSair }) {
               <Icone nome="atualizar" />
             </button>
           )}
-          <button className="dr-sair" onClick={onSair} aria-label={`Sair (${usuario.username})`} title="Sair">
-            <Icone nome="sair" />
-          </button>
+          {!embutido && (
+            <button className="dr-sair" onClick={onSair} aria-label={`Sair (${usuario.username})`} title="Sair">
+              <Icone nome="sair" />
+            </button>
+          )}
         </div>
       </header>
 

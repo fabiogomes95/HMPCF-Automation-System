@@ -6,5 +6,6 @@ from app.models.log_auditoria import LogAuditoria  # noqa: F401
 from app.models.bpa_lote_backup import BpaLoteBackup  # noqa: F401
 from app.models.atendimento_planilha import AtendimentoPlanilha  # noqa: F401
 from app.models.push_inscricao import PushInscricao  # noqa: F401
+from app.models.atendimento_psicologia import AtendimentoPsicologia  # noqa: F401
 
-__all__ = ["Paciente", "RecepcaoAtendimento", "Usuario", "Sessao", "LogAuditoria", "BpaLoteBackup", "AtendimentoPlanilha", "PushInscricao"]
+__all__ = ["Paciente", "RecepcaoAtendimento", "Usuario", "Sessao", "LogAuditoria", "BpaLoteBackup", "AtendimentoPlanilha", "PushInscricao", "AtendimentoPsicologia"]

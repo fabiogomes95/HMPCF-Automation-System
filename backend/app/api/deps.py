@@ -57,19 +57,46 @@ async def get_current_user(
         usuario = await auth.usuario_para_auto_login(settings.AUTO_LOGIN_USERNAME)
         if usuario is None:
             raise
-    barrar_diretoria_fora_da_area(usuario, request.url.path)
+    barrar_fora_da_area(usuario, request.url.path, request.method)
     return usuario
 
 
-# Diretoria: login pessoal do diretor, acessado também de fora do hospital
-# (Tailscale). Só consulta, e só as rotas feitas pra ela -- lista do que PODE,
-# não do que não pode: rota nova do sistema já nasce fechada pra diretoria.
-PREFIXOS_DIRETORIA = ("/api/v1/auth/", "/api/v1/diretoria/")
+# Perfis de área fechada -- lista do que PODEM, não do que não podem: rota nova
+# do sistema já nasce fechada pra eles.
+#   diretoria: telas dela (celular e computador) + SÓ LEITURA da Planilha e do
+#     Histórico. Acessada também de fora do hospital (Tailscale).
+#   psicologia: só a tela dela (sigilo), mais login/troca de senha.
+AREAS_FECHADAS: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
+    # papel: (prefixos com qualquer método, prefixos só GET, mensagem)
+    "diretoria": (
+        ("/api/v1/auth/", "/api/v1/diretoria/"),
+        ("/api/v1/recepcao/planilha", "/api/v1/entradas"),
+        "A diretoria só consulta: Painel, Planilha e Histórico",
+    ),
+    "psicologia": (
+        ("/api/v1/auth/", "/api/v1/psicologia/"),
+        (),
+        "A psicologia acessa só a tela da Psicologia",
+    ),
+}
+# compatibilidade com quem importava o nome antigo
+PREFIXOS_DIRETORIA = AREAS_FECHADAS["diretoria"][0]
 
 
-def barrar_diretoria_fora_da_area(usuario: Usuario, caminho: str) -> None:
-    if usuario.role == "diretoria" and not caminho.startswith(PREFIXOS_DIRETORIA):
-        raise ForbiddenError("A diretoria acessa só as telas da diretoria")
+def barrar_fora_da_area(usuario: Usuario, caminho: str, metodo: str = "GET") -> None:
+    area = AREAS_FECHADAS.get(usuario.role)
+    if area is None:
+        return
+    livres, so_leitura, mensagem = area
+    if caminho.startswith(livres):
+        return
+    if metodo in ("GET", "HEAD") and so_leitura and caminho.startswith(so_leitura):
+        return
+    raise ForbiddenError(mensagem)
+
+
+def barrar_diretoria_fora_da_area(usuario: Usuario, caminho: str, metodo: str = "GET") -> None:
+    barrar_fora_da_area(usuario, caminho, metodo)
 
 
 # Tipo anotado para exigir sessão válida num endpoint.
@@ -105,6 +132,16 @@ async def get_equipe_user(usuario: CurrentUser) -> Usuario:
 EquipeUser = Annotated[Usuario, Depends(get_equipe_user)]
 
 
+async def get_consulta_user(usuario: CurrentUser) -> Usuario:
+    """Quem CONSULTA o Histórico: a equipe e a diretoria (só leitura, ver AREAS_FECHADAS)."""
+    if usuario.role not in ("recepcao", "faturamento", "ti", "diretoria"):
+        raise ForbiddenError("Acesso restrito à equipe e à diretoria")
+    return usuario
+
+
+ConsultaUser = Annotated[Usuario, Depends(get_consulta_user)]
+
+
 async def get_recepcao_ou_ti_user(usuario: CurrentUser) -> Usuario:
     """Quem monta a planilha do mês: recepção e TI (faturamento e diretoria só olham)."""
     if usuario.role not in ("recepcao", "ti"):
@@ -123,3 +160,13 @@ async def get_diretoria_user(usuario: CurrentUser) -> Usuario:
 
 
 DiretoriaUser = Annotated[Usuario, Depends(get_diretoria_user)]
+
+
+async def get_psicologia_user(usuario: CurrentUser) -> Usuario:
+    # TI entra também, pra suporte e administração.
+    if usuario.role not in ("psicologia", "ti"):
+        raise ForbiddenError("Acesso restrito à psicologia e à TI")
+    return usuario
+
+
+PsicologiaUser = Annotated[Usuario, Depends(get_psicologia_user)]

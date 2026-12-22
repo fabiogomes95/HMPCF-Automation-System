@@ -7,6 +7,8 @@ from app.schemas.common import BaseSchema
 class LogAuditoriaResponse(BaseSchema):
     """Nunca inclui valor de campo nenhum — só metadados de quem/quando/o quê."""
     usuario_username: str
+    # "pc" ou "pessoa" do login que fez (None = login já apagado)
+    usuario_tipo: Optional[str] = None
     acao: str
     recurso: str
     recurso_id: int

@@ -10,3 +10,9 @@
 }
 .aud-mais:hover { text-decoration: underline; }
 .aud-mais:focus-visible { outline: none; box-shadow: var(--foco); border-radius: var(--raio-sm); }
+/* Login de PC de setor: selo discreto ao lado do login (pessoa não ganha selo) */
+.aud-tipo {
+  margin-left: var(--esp-2); padding: 0 6px; border-radius: 999px;
+  border: 1px solid var(--cor-marca); color: var(--cor-marca);
+  font-size: var(--texto-xs); font-weight: 600; vertical-align: 1px;
+}

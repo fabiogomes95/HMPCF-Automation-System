@@ -1,0 +1,38 @@
+/* Psicologia: só o que é desta tela; o resto vem de estilos/padrao.css */
+.psi-num { font-variant-numeric: tabular-nums; }
+.psi-busca { display: flex; gap: var(--esp-2); max-width: 560px; }
+.psi-busca .pg-input { flex: 1; }
+.psi-achados { list-style: none; margin: var(--esp-3) 0 0; padding: 0; border: 1px solid var(--cor-borda); border-radius: var(--raio, 8px); max-width: 720px; }
+.psi-achados li + li { border-top: 1px solid var(--cor-borda); }
+.psi-achados button {
+  width: 100%; display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-3); align-items: baseline;
+  padding: var(--esp-2) var(--esp-3); background: none; border: none; text-align: left; cursor: pointer; font: inherit; color: inherit;
+}
+.psi-achados button:hover, .psi-achados button:focus-visible { background: var(--cor-marca-suave); outline: none; }
+.psi-achados .pg-dica { padding: var(--esp-2) var(--esp-3); margin: 0; }
+.psi-paciente {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--esp-3);
+  padding: var(--esp-3); margin-bottom: var(--esp-4);
+  border-left: 3px solid var(--cor-marca); background: var(--cor-marca-suave); border-radius: 4px;
+}
+.psi-paciente > div { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-3); align-items: baseline; }
+.psi-obs { display: flex; margin: var(--esp-3) 0 var(--esp-4); }
+.psi-mes { margin-top: var(--esp-5); }
+.psi-mes-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--esp-4); flex-wrap: wrap; margin-bottom: var(--esp-3); }
+.psi-filtro { display: flex; gap: var(--esp-3); }
+.psi-totais { display: flex; align-items: center; gap: var(--esp-4); font-size: var(--texto-sm); color: var(--cor-texto-2); }
+.psi-totais b { font-size: var(--texto-lg, 1.25rem); color: var(--cor-texto); margin-right: 4px; }
+.psi-tabela td { vertical-align: top; }
+.psi-obs-celula { max-width: 320px; }
+.psi-acoes { justify-content: flex-end; flex-wrap: nowrap; }
+.psi-editando .pg-input { height: 30px; font-size: var(--texto-sm); min-width: 0; width: 100%; }
+
+@media print {
+  .psi { page: psicologia; max-width: none; padding: 0; }
+  .psi .pg-tabela-caixa { box-shadow: none; border: none; }
+  .psi-tabela { font-size: 9pt; }
+  .psi-tabela tr { break-inside: avoid; }
+  .psi-tabela thead { display: table-header-group; }
+  .psi-tabela th, .psi-tabela td { font-variant-numeric: tabular-nums; }
+}
+@page psicologia { size: A4; margin: 12mm 10mm 14mm; }

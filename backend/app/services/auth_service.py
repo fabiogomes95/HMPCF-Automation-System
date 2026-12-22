@@ -82,10 +82,11 @@ def _aware(dt: datetime) -> datetime:
 
 
 def ttl_sessao_horas(usuario: Usuario, lembrar: bool) -> int:
-    """Validade da sessão nova. A diretoria usa o celular (pode ser perdido),
-    então nunca passa de SESSION_TTL_DIRETORIA_HORAS, mesmo com "lembrar"."""
+    """Validade da sessão nova. O diretor (login pessoa) usa o celular, que pode
+    ser perdido: nunca passa de SESSION_TTL_DIRETORIA_HORAS, mesmo com
+    "lembrar". O PC fixo da direção (tipo "pc") fica conectado como os outros PCs."""
     ttl = settings.SESSION_TTL_LEMBRAR_HORAS if lembrar else settings.SESSION_TTL_HOURS
-    if usuario.role == "diretoria":
+    if usuario.role == "diretoria" and getattr(usuario, "tipo", "pessoa") != "pc":
         ttl = min(ttl, settings.SESSION_TTL_DIRETORIA_HORAS)
     return ttl
 

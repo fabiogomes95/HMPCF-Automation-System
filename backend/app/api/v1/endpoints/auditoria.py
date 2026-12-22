@@ -10,6 +10,7 @@ from sqlalchemy import and_, or_, select
 from app.api.deps import TIUser, DBSession
 from app.models.log_auditoria import LogAuditoria
 from app.models.recepcao_atendimento import RecepcaoAtendimento
+from app.models.usuario import Usuario
 from app.repositories.log_auditoria_repository import LogAuditoriaRepository
 from app.repositories.paciente_repository import PacienteRepository
 from app.schemas.common import PaginatedResponse
@@ -67,8 +68,16 @@ async def listar_auditoria(
     )
     total = await repo.count(*filtros)
     pages = max(1, (total + page_size - 1) // page_size)
+    # tipo do login (pc/pessoa) -- uma consulta só pros logins da página
+    ids = {log.usuario_id for log in items if log.usuario_id is not None}
+    tipos = dict((await session.execute(select(Usuario.id, Usuario.tipo).where(Usuario.id.in_(ids)))).all()) if ids else {}
+    respostas = []
+    for log in items:
+        r = LogAuditoriaResponse.model_validate(log)
+        r.usuario_tipo = tipos.get(log.usuario_id)
+        respostas.append(r)
     return PaginatedResponse(
-        items=[LogAuditoriaResponse.model_validate(log) for log in items],
+        items=respostas,
         total=total,
         page=page,
         page_size=page_size,

@@ -41,12 +41,29 @@ def test_diretoria_entra_nas_rotas_dela(caminho):
 
 @pytest.mark.parametrize("caminho", [
     "/api/v1/pacientes/", "/api/v1/pacientes/1", "/api/v1/recepcao/", "/api/v1/recepcao/1",
-    "/api/v1/entradas", "/api/v1/ti/painel", "/api/v1/ti/usuarios", "/api/v1/auditoria/",
+    "/api/v1/ti/painel", "/api/v1/ti/usuarios", "/api/v1/auditoria/", "/api/v1/psicologia/atendimentos",
     "/api/v1/diretoriaX/painel",  # prefixo parecido não engana
 ])
 def test_diretoria_barrada_no_resto_do_sistema(caminho):
     with pytest.raises(ForbiddenError):
         barrar_diretoria_fora_da_area(_usuario("diretoria"), caminho)
+
+
+@pytest.mark.parametrize("caminho", [
+    "/api/v1/recepcao/planilha", "/api/v1/recepcao/planilha/plantao", "/api/v1/recepcao/planilha/ajustes",
+    "/api/v1/entradas", "/api/v1/entradas/planilhas",
+])
+def test_diretoria_consulta_planilha_e_historico(caminho):
+    barrar_diretoria_fora_da_area(_usuario("diretoria"), caminho, "GET")  # não levanta
+
+
+@pytest.mark.parametrize("metodo,caminho", [
+    ("PUT", "/api/v1/recepcao/planilha/ajustes"), ("POST", "/api/v1/entradas/planilhas/importacao"),
+    ("POST", "/api/v1/recepcao/"), ("DELETE", "/api/v1/recepcao/1"),
+])
+def test_diretoria_nao_grava_nada_fora_da_area(metodo, caminho):
+    with pytest.raises(ForbiddenError):
+        barrar_diretoria_fora_da_area(_usuario("diretoria"), caminho, metodo)
 
 
 @pytest.mark.parametrize("role", ["recepcao", "faturamento", "ti"])
@@ -257,3 +274,15 @@ def test_chaves_vapid_geradas_servem_pro_pywebpush():
     from scripts.gerar_chaves_push import gerar
     publica, privada = gerar()
     assert len(publica) == 87 and Vapid.from_string(privada)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("role,pode", [("diretoria", True), ("recepcao", True), ("faturamento", True),
+                                       ("ti", True), ("psicologia", False)])
+async def test_quem_consulta_o_historico(role, pode):
+    from app.api.deps import get_consulta_user
+    if pode:
+        assert await get_consulta_user(_usuario(role))
+    else:
+        with pytest.raises(ForbiddenError):
+            await get_consulta_user(_usuario(role))
