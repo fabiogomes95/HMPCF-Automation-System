@@ -17,7 +17,18 @@ Ler antes de mexer: `README.pt-BR.md` (operação), `docs/ARQUITETURA.md`,
 
 ## Fluxo de trabalho
 
-`Dev (C:\HMPCF-Dev) -> testar -> commit/push -> atualizar.ps1 na produção`
+`Dev (C:\HMPCF-Dev, ramo dev) -> testar -> janela -> main -> atualizar.ps1`
+
+- **Ramo `dev`:** é onde se trabalha. Enviar `dev` ao GitHub serve de cópia de
+  segurança (ninguém é atualizado por ele): pode sem pedir.
+- **Ramo `main`:** é o que o servidor e os notebooks recebem. Só com ok:
+  `git push origin dev:main`, depois o `atualizar.ps1` e o botão Atualizar.
+- **Janela de atualização:** quinta-feira à tarde, a cada 15 dias, a partir de
+  07/01/2027. Sem nada acumulado, não atualiza. Antes da janela só vai o que for
+  crítico (sistema parado, dado errado ou perdido, segurança, faturamento
+  travado) ou o que o Fabio pedir.
+- O número em `VERSAO` e o bloco no `CHANGELOG.md` são feitos no envio ao
+  `main`, juntando os `feat`/`fix` acumulados.
 
 - Nada se edita na pasta de produção. O Dev tem banco `hmpcf_dev` (só dados
   inventados), porta 8002, só neste PC:
@@ -132,7 +143,7 @@ não se corrige sem pedido.
 
 - Commits em português, `tipo(escopo): texto` (feat, fix, chore). O texto de
   `feat` e `fix` em linguagem de quem usa.
-- **Versão:** a cada envio que muda o sistema, subir o número em `VERSAO` e
+- **Versão:** a cada envio ao `main` que muda o sistema, subir o número em `VERSAO` e
   escrever o bloco no `CHANGELOG.md` (último número: correção; do meio: função
   nova; primeiro: mudança grande).
   **Nunca** `Co-Authored-By`, "Generated with Claude Code" ou qualquer
