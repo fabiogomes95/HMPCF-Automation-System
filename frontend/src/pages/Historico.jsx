@@ -3,7 +3,7 @@ import {
   buscarEntradas, mensagemErro, reimportarPlanilhas, resumoPlanilhas, situacaoImportacao,
 } from "../services/api";
 import "./Historico.css";
-import { formatCNS, formatCPF, formatNumero, isoParaBR, plural } from "../utils";
+import { calcularIdade, formatCNS, formatCPF, formatNumero, isoParaBR, plural } from "../utils";
 import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../components/impressao/Impressao";
 
 // Aba Histórico (recepção, faturamento e TI) -- juntou o antigo Histórico e as
@@ -20,6 +20,8 @@ const FONTES = [
 const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 // "OBS" é como a UBS está gravada no banco (ver ProcedenciaSelector)
 const ROTULO_PROCEDENCIA = { OBS: "UBS" };
+// no impresso, em formato de frase (SAMU e UBS são siglas)
+const ROTULO_IMPRESSO = { TROCA: "Troca", GUARDA: "Guarda" };
 
 const fmtData = (iso) => isoParaBR(iso) || "—";
 function diaSemana(iso) {
@@ -110,6 +112,79 @@ function Pessoa({ p, abertoInicial, mostrarFonte, onAbrirRecepcao }) {
       ))}
       </div>
     </article>
+  );
+}
+
+// Versão de impressão / PDF (na tela não aparece): tabela de colunas fixas, um
+// bloco por paciente. O nome e os títulos das colunas ficam no thead, que o
+// navegador repete quando o paciente continua na folha seguinte.
+function PessoaImpressa({ p }) {
+  const porAno = {};
+  p.entradas.forEach((e) => { (porAno[e.data.slice(0, 4)] ||= []).push(e); });
+  const anos = Object.keys(porAno).sort((a, b) => b - a);
+  const idade = p.nascimento ? calcularIdade(fmtData(p.nascimento))?.anos : null;
+
+  const linha = (e, i) => {
+    const proc = e.procedencia ? ROTULO_PROCEDENCIA[e.procedencia] || ROTULO_IMPRESSO[e.procedencia] || e.procedencia : null;
+    const origem = [...e.origens.filter((o) => o !== "Sistema"), e.atendimento_id ? `nº ${e.atendimento_id}` : null]
+      .filter(Boolean).join(" · ");
+    return (
+      <tr key={`${e.data}-${i}`}>
+        <td>{fmtData(e.data)} <small>{diaSemana(e.data)}</small></td>
+        <td>{e.hora || "—"}</td>
+        <td>
+          {!proc ? "—" : e.procedencia === "NORMAL"
+            ? <span className="imp-normal">Normal</span>
+            : <span className="imp-selo">{proc}</span>}
+        </td>
+        <td>{e.registro ?? "—"}</td>
+        <td className="imp-origem">
+          {origem || "—"}
+          {e.pelo_nome && <span className="imp-selo">pelo nome</span>}
+        </td>
+      </tr>
+    );
+  };
+
+  return (
+    <div className="imp-pac">
+      <table>
+        <colgroup><col className="c-data" /><col className="c-hora" /><col className="c-proc" /><col className="c-reg" /><col /></colgroup>
+        <thead>
+          <tr>
+            <th colSpan={5} className="imp-pac-topo">
+              <div>
+                <div>
+                  <strong>{p.nome}</strong>
+                  <span>
+                    CPF <b>{fmtCpf(p.cpf)}</b> · Nascimento <b>{fmtData(p.nascimento)}</b>
+                    {idade != null && ` (${plural(idade, "ano", "anos")})`}
+                    {p.cns && <> · CNS <b>{formatCNS(p.cns)}</b></>}
+                  </span>
+                  {p.outros_nomes.length > 0 && <span>Também escrito: {p.outros_nomes.join(" · ")}</span>}
+                </div>
+                <div className="imp-pac-total">
+                  <strong>{plural(p.total, "entrada", "entradas")}</strong>
+                  <span>{p.total > 1 ? `de ${fmtData(p.primeira)} a ${fmtData(p.ultima)}` : fmtData(p.ultima)}</span>
+                </div>
+              </div>
+            </th>
+          </tr>
+          <tr className="imp-colunas"><th>Data</th><th>Hora</th><th>Procedência</th><th>Registro</th><th>Nº / origem</th></tr>
+        </thead>
+        {anos.map((ano) => {
+          const [primeira, ...resto] = porAno[ano];
+          return [
+            // o ano e a 1ª entrada dele não se separam na virada de folha
+            <tbody key={ano} className="imp-junto">
+              <tr className="imp-ano"><th colSpan={5}>{ano} · {plural(porAno[ano].length, "entrada", "entradas")}</th></tr>
+              {linha(primeira, 0)}
+            </tbody>,
+            <tbody key={`${ano}-resto`}>{resto.map((e, i) => linha(e, i + 1))}</tbody>,
+          ];
+        })}
+      </table>
+    </div>
   );
 }
 
@@ -261,8 +336,9 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
             </div>
             <MargensImpressao pagina="entradas" continuacao="Histórico do paciente" geradoEm={geradoEm} />
             <CabecalhoRelatorio soImpressao titulo="Histórico do paciente" detalhe={[
-              `Busca: ${termoImpresso(ultima.current.q)}`,
-              FONTES.find((f) => f.valor === resultado.fonte)?.rotulo,
+              `Filtro: "${termoImpresso(ultima.current.q)}"`,
+              `Fonte: ${FONTES.find((f) => f.valor === resultado.fonte)?.rotulo}`,
+              plural(resultado.pessoas.length, "paciente", "pacientes"),
               plural(resultado.pessoas.reduce((s, p) => s + p.total, 0), "entrada", "entradas"),
             ].join(" · ")} />
             {resultado.limitado && (
@@ -280,6 +356,9 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
                 onAbrirRecepcao={onAbrirRecepcao}
               />
             ))}
+            <div className="en-impresso">
+              {resultado.pessoas.map((p, i) => <PessoaImpressa key={`${p.cpf || p.nome}-${i}`} p={p} />)}
+            </div>
           </>
         )
       )}

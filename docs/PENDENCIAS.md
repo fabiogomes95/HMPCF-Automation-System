@@ -66,7 +66,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 53 | Backup feito antes das 23h não cancela mais o da noite (23/12/2026) | `scripts/servidor/agendador_backup.py` |
 | 54 | Recepção: outro CPF/SUS completo digitado depois de registrar começa uma ficha nova (23/12/2026) | `frontend/src/pages/Recepcao.jsx` |
 | 55 | BPA: exclusão no BPA Magnético não faz repetir folha/sequência (23/12/2026) | `bpa/bpa_gerador.py`, `bpa/bpa_local/services/nutricao.py` |
-| 56 | Impressão do Histórico com o cabeçalho e o rodapé institucionais (23/12/2026) | `frontend/src/pages/Historico.jsx` |
+| 56 | Impressão do Histórico no padrão: cabeçalho, rodapé, tabela e destaque por exceção (23/12/2026) | `frontend/src/pages/Historico.jsx` |
 
 ## Pendente
 

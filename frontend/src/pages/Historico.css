@@ -126,22 +126,57 @@
   padding: 7px 16px; font-size: 14px; font-weight: 600; color: var(--en-texto); cursor: pointer;
 }
 .en-barra button:hover { border-color: var(--en-azul); color: var(--en-azul); }
-/* Folha com nome próprio: um @page sem nome valeria para todos os relatórios
-   e deixava a Planilha (A4 deitada) em pé. */
+/* Impressão / PDF. Folha com nome próprio: um @page sem nome valeria para todos
+   os relatórios e deixava a Planilha (A4 deitada) em pé. */
 @page entradas { size: A4; margin: 10mm 10mm 12mm; }
 
+.en-impresso { display: none; }
+
 @media print {
-  .entradas { page: entradas; }
+  .entradas { page: entradas; background: #fff; padding: 0; min-height: 0; max-width: none; }
   .no-print { display: none !important; }
-  .en-pessoa.fechada .en-pessoa-corpo { display: block; } /* imprime tudo aberto */
-  .entradas { background: #fff; padding: 0; min-height: 0; font-size: 11pt; }
-  .en-pessoa { border: 1px solid #999; border-radius: 0; padding: 10px 12px; margin-bottom: 10px; break-inside: auto; }
-  .en-pessoa-topo { break-inside: avoid; }
-  .en-total strong { color: #000; }
-  .en-ano { break-inside: auto; }
-  .en-ano h3 { color: #000; break-after: avoid; }
-  .en-ano li { break-inside: avoid; padding: 3px 2px; font-size: 10pt; grid-template-columns: 34mm 14mm 18mm auto 1fr; border-top-color: #ccc; }
-  .en-origem { white-space: normal; color: #444; font-size: 8.5pt; }
-  .en-tag { border: 1px solid #999; background: #fff !important; color: #000 !important; }
-  .en-aviso { border-color: #999; background: #fff; color: #000; }
+  .entradas .imp-cabecalho { margin-bottom: 16px; }
+  .entradas .en-pessoa { display: none; } /* os cartões são da tela */
+  .en-aviso { border-color: var(--cor-borda-forte); background: #fff; color: var(--cor-texto); }
+
+  .en-impresso {
+    display: block; color: var(--cor-texto); font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .imp-pac {
+    border: 1px solid var(--cor-borda-forte); border-radius: 8px; margin-bottom: 14px;
+    padding-bottom: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .imp-pac table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10pt; }
+  .imp-pac .c-data { width: 34mm; }
+  .imp-pac .c-hora { width: 18mm; }
+  .imp-pac .c-proc { width: 32mm; }
+  .imp-pac .c-reg { width: 22mm; }
+  .imp-pac thead { display: table-header-group; }
+  .imp-pac tr, .imp-pac .imp-junto { break-inside: avoid; }
+  .imp-pac th, .imp-pac td { text-align: left; vertical-align: middle; padding: 4px 10px; }
+  .imp-pac td { border-top: 1px solid var(--cor-borda); overflow-wrap: anywhere; }
+  .imp-pac td small { color: var(--cor-texto-2); font-size: 8.5pt; }
+
+  .imp-pac th.imp-pac-topo {
+    background: var(--cor-marca-suave); border-radius: 7px 7px 0 0; padding: 8px 10px; font-weight: 400;
+  }
+  .imp-pac-topo > div { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .imp-pac-topo > div > div { display: flex; flex-direction: column; gap: 2px; font-size: 9pt; color: var(--cor-texto-2); }
+  .imp-pac-topo strong { font-size: 12pt; color: var(--cor-texto); }
+  .imp-pac-topo b { color: var(--cor-texto); font-weight: 600; }
+  .imp-pac-topo .imp-pac-total { text-align: right; flex: none; }
+
+  .imp-colunas th {
+    font-size: 7.5pt; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--cor-texto-2); border-bottom: 1px solid var(--cor-borda-forte);
+  }
+  .imp-ano th { padding-top: 8px; font-size: 9.5pt; font-weight: 700; color: var(--cor-marca); }
+  .imp-normal { color: var(--cor-texto-2); }
+  .imp-selo {
+    display: inline-block; padding: 0 7px; border: 1px solid var(--cor-alerta); border-radius: 999px;
+    background: var(--cor-alerta-fundo); color: var(--cor-alerta); font-size: 8.5pt; font-weight: 700;
+  }
+  .imp-origem { font-size: 8.5pt; color: var(--cor-texto-2); }
+  .imp-origem .imp-selo { margin-left: 6px; }
 }
