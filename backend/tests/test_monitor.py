@@ -22,6 +22,7 @@ def monitor(monitor_real, monkeypatch, tmp_path):
     m = monitor_real
     monkeypatch.setattr(m, "disco_livre_gb", lambda: 100.0)
     monkeypatch.setattr(m, "memoria_livre_mb", lambda: 2000)
+    monkeypatch.setattr(m, "https_celular", lambda: (True, 60))  # nunca o servidor de verdade
     cert = tmp_path / "hmpcf.crt"
     cert.write_text("x")
     m.CERT_TLS = cert
