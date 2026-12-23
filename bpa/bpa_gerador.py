@@ -589,6 +589,14 @@ def _linha_detalhe(pac, proc, cbo, cns_prof, data_aten, competencia, folha, seq)
     )
 
 
+def posicao_folha_seq(folha, seq) -> int:
+    """Posição de um lançamento na produção do mês (folha 2, seq 01 = 100)."""
+    try:
+        return (int(folha) - 1) * 99 + int(seq)
+    except (TypeError, ValueError):
+        return 0
+
+
 def contar_producao_real(con, cns_prof: str, competencia: str, excluir_data: str | None = None) -> int:
     """Conta quantos atendimentos esse profissional JÁ TEM REALMENTE IMPORTADOS
     no Firebird (S_PRD) para a competência — consulta a produção de verdade
@@ -608,19 +616,25 @@ def contar_producao_real(con, cns_prof: str, competencia: str, excluir_data: str
     `excluir_data` — PRD_DTATEN (AAAAMMDD) do próprio dia sendo (re)gerado
     agora, pra não contar a produção que esse dia já tem importada e
     duplicar a contagem ao regerar o mesmo dia.
+
+    Devolve a maior posição já ocupada quando ela passa da contagem: depois de
+    uma exclusão no BPA Magnético, contar repetiria a folha/sequência do último.
     """
     cur = con.cursor()
     if excluir_data:
         cur.execute(
-            "SELECT COUNT(*) FROM S_PRD WHERE PRD_CNSMED = ? AND PRD_CMP = ? AND PRD_DTATEN <> ?",
+            "SELECT COUNT(*), MAX(PRD_FLH || PRD_SEQ) FROM S_PRD "
+            "WHERE PRD_CNSMED = ? AND PRD_CMP = ? AND PRD_DTATEN <> ?",
             (cns_prof, competencia, excluir_data),
         )
     else:
         cur.execute(
-            "SELECT COUNT(*) FROM S_PRD WHERE PRD_CNSMED = ? AND PRD_CMP = ?",
+            "SELECT COUNT(*), MAX(PRD_FLH || PRD_SEQ) FROM S_PRD WHERE PRD_CNSMED = ? AND PRD_CMP = ?",
             (cns_prof, competencia),
         )
-    return cur.fetchone()[0]
+    total, maior = cur.fetchone()
+    maior = str(maior or "").strip()
+    return max(total, posicao_folha_seq(maior[:3], maior[3:]))
 
 
 # ── Lançamento direto em produção (S_PRD) — corrige pendências sem depender

@@ -143,15 +143,16 @@ def _producao_fora_das_datas(con, cns_prof: str, competencia: str, datas: list[s
     nestas datas — importar de novo duplicaria. Quem também atende com outro
     CBO (ex. médico) no mesmo dia não gera esse aviso.)"""
     cur = con.cursor()
-    cur.execute("SELECT PRD_DTATEN, PRD_CBO FROM S_PRD WHERE PRD_CNSMED = ? AND PRD_CMP = ?", (cns_prof, competencia))
-    fora = dentro = 0
+    cur.execute("SELECT PRD_DTATEN, PRD_CBO, PRD_FLH, PRD_SEQ FROM S_PRD WHERE PRD_CNSMED = ? AND PRD_CMP = ?", (cns_prof, competencia))
+    fora = dentro = ultima = 0
     conjunto = set(datas)
-    for dt, cbo in cur.fetchall():
+    for dt, cbo, folha, seq in cur.fetchall():
         if str(dt).strip() in conjunto and str(cbo).strip() == planilha.CBO_NUTRI:
             dentro += 1
         else:
             fora += 1
-    return fora, dentro
+            ultima = max(ultima, bpa.posicao_folha_seq(folha, seq))
+    return max(fora, ultima), dentro  # exclusão no meio não repete folha/seq
 
 
 def gerar(d: dict) -> dict:

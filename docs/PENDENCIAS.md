@@ -102,7 +102,5 @@ o arquivo principal.
 - **Recepção, ficha depois de registrada:** corrigido para CPF e SUS (item 54).
   Quem começa o próximo paciente pelo **nome**, sem clicar em "Limpar", ainda
   fica na ficha anterior.
-- **BPA, folha e sequência** (suspeita): o lançamento direto conta os registros
-  já lançados; uma exclusão no BPA Magnético pode fazer repetir um número.
 - **BPA, lote muito grande** (suspeita): mais de 1.500 pacientes diferentes de
   uma vez pode passar do limite da consulta ao Firebird.

@@ -157,7 +157,7 @@ def test_calcular_atendimentos_producao_rollover_nas_fronteiras(
     """Valores de fronteira (98/99/197/198) são os que colidiram em produção
     na auditoria de 06/2026 -- ver docs/historico/AUDITORIA_BPA_2026-06.md."""
     con = MagicMock()
-    con.cursor.return_value.fetchone.return_value = (producao_anterior,)
+    con.cursor.return_value.fetchone.return_value = (producao_anterior, None)
 
     resultado = bpa.calcular_atendimentos_producao(
         con, "123456789012345", "medico", "20260615", [_pac_exemplo()], gravar=False,
@@ -168,7 +168,7 @@ def test_calcular_atendimentos_producao_rollover_nas_fronteiras(
 
 def test_calcular_atendimentos_producao_gravar_false_nao_executa_insert():
     con = MagicMock()
-    con.cursor.return_value.fetchone.return_value = (0,)
+    con.cursor.return_value.fetchone.return_value = (0, None)
 
     bpa.calcular_atendimentos_producao(
         con, "123456789012345", "medico", "20260615", [_pac_exemplo(), _pac_exemplo()], gravar=False,
@@ -398,3 +398,19 @@ def test_sus_nunca_vai_no_arquivo():
     linha = bpa._linha_detalhe(pacientes[0], PROC_MEDICO, CBO_MEDICO, "111111111111111", "20260801", "202608", 1, 1)
     assert linha[59:74] == " " * 15 and linha[-1] == "n"
 
+
+
+@pytest.mark.parametrize("contagem,maior,esperado", [
+    (4, "00105", {"folha": 1, "seq": 6}),   # excluíram o 3 de 5: não repete o 5
+    (98, "00201", {"folha": 2, "seq": 2}),  # o buraco não faz voltar de folha
+    (5, "00105", {"folha": 1, "seq": 6}),   # sem exclusão, nada muda
+])
+def test_exclusao_no_bpa_magnetico_nao_repete_folha_e_sequencia(contagem, maior, esperado):
+    con = MagicMock()
+    con.cursor.return_value.fetchone.return_value = (contagem, maior)
+
+    resultado = bpa.calcular_atendimentos_producao(
+        con, "123456789012345", "medico", "20260615", [_pac_exemplo()], gravar=False,
+    )
+
+    assert resultado == [esperado]

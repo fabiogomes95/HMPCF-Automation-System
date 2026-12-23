@@ -119,7 +119,7 @@ class _Cur:
         if "CADMED" in sql:
             self.res = list(NUTRIS)
         elif "S_PRD" in sql:
-            self.res = [(dt, cbo) for cns, dt, cbo in self.s_prd if cns == params[0]]
+            self.res = [(dt, cbo, None, None) for cns, dt, cbo in self.s_prd if cns == params[0]]
 
     def fetchall(self):
         return self.res
