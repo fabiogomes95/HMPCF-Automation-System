@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
     branches: [main]
 
@@ -40,7 +40,8 @@ jobs:
 
       - name: Instalar dependências
         working-directory: backend
-        run: pip install -r requirements-dev.txt
+        # o 2o pacote escreve o nome do teste que falhou na pagina da execucao
+        run: pip install -r requirements-dev.txt pytest-github-actions-annotate-failures
 
       - name: Rodar testes
         working-directory: backend
