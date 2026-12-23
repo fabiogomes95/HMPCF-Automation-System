@@ -65,6 +65,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 52 | Endereço do botão Família some ao sair ou fechar o navegador (22/12/2026) | `frontend/src/pages/Recepcao.jsx` |
 | 53 | Backup feito antes das 23h não cancela mais o da noite (23/12/2026) | `scripts/servidor/agendador_backup.py` |
 | 54 | Recepção: outro CPF/SUS digitado depois de registrar começa uma ficha nova (23/12/2026) | `frontend/src/pages/Recepcao.jsx` |
+| 55 | BPA: exclusão no BPA Magnético não faz repetir folha/sequência (23/12/2026) | `bpa/bpa_gerador.py`, `bpa/bpa_local/services/nutricao.py` |
 
 ## Pendente
 
