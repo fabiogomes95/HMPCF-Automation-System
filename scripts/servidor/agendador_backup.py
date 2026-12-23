@@ -2,7 +2,8 @@
 
 Roda como serviço do nssm (HMPCF-Backup-Svc, conta LocalSystem) e chama o
 mesmo backup_postgres.bat de sempre:
-  - todo dia a partir das 23:00, uma vez por dia;
+  - todo dia a partir das 23:00, uma vez por dia (backup feito mais cedo
+    não conta);
   - ao ligar, se o último backup tem mais de 26 h (PC desligado às 23:00),
     faz na hora;
   - se existir C:\\HMPCF\\backups\\RODAR_AGORA, faz no próximo minuto e apaga o arquivo.
@@ -49,11 +50,14 @@ def backup_mais_novo() -> datetime | None:
 
 
 def rodar_backup(motivo: str) -> None:
+    inicio = datetime.now()
     log(f"Iniciando backup ({motivo})")
     r = subprocess.run(["cmd.exe", "/c", str(BAT)], cwd=BAT.parent)
     log(f"Backup terminou com código {r.returncode} (detalhes em {PASTA / 'backup.log'})")
+    if inicio.hour < HORA:
+        return  # backup manual ou atrasado não substitui o das 23:00
     PASTA.mkdir(parents=True, exist_ok=True)
-    ESTADO.write_text(json.dumps({"dia": f"{datetime.now():%Y-%m-%d}", "codigo": r.returncode,
+    ESTADO.write_text(json.dumps({"dia": f"{inicio:%Y-%m-%d}", "codigo": r.returncode,
                                   "quando": datetime.now().isoformat(timespec="seconds")}), encoding="utf-8")
 
 

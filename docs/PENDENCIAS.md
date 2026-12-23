@@ -63,6 +63,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 50 | O monitor vigia o HTTPS do celular e avisa antes de o certificado vencer (22/12/2026) | `scripts/servidor/monitor.py` |
 | 51 | BPA local só atende por localhost/127.0.0.1 e só abre `.txt` da pasta de lotes (22/12/2026) | `bpa/bpa_local/main.py`, `bpa/bpa_gerador.py` |
 | 52 | Endereço do botão Família some ao sair ou fechar o navegador (22/12/2026) | `frontend/src/pages/Recepcao.jsx` |
+| 53 | Backup feito antes das 23h não cancela mais o da noite (23/12/2026) | `scripts/servidor/agendador_backup.py` |
 
 ## Pendente
 
