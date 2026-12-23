@@ -29,7 +29,7 @@ if (-not $SemBuild) {
 $Endereco = "127.0.0.1"
 if ($NaRede) {
     # so o endereco da rede local: assim o Tailscale (100.x) nao alcanca
-    $Endereco = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -like "192.168.*" } | Select-Object -First 1).IPAddress
+    $Endereco = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -like "192.168.*" } | Sort-Object { $_.PrefixOrigin -ne "Manual" } | Select-Object -First 1).IPAddress
     if (-not $Endereco) { Write-Host "Nao achei o endereco da rede local." -ForegroundColor Red; exit 1 }
 }
 Write-Host "Dev em http://${Endereco}:8002  (Ctrl+C para encerrar)" -ForegroundColor Yellow
