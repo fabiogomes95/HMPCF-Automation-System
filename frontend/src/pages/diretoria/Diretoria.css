@@ -251,3 +251,6 @@
 @media print {
   .dr-app.dr-embutido { margin: 0; max-width: none; box-shadow: none; border-radius: 0; }
 }
+
+/* a dica do iPhone não vale no computador */
+.dr-embutido .dr-dica-celular { display: none; }

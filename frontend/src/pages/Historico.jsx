@@ -102,7 +102,7 @@ function Pessoa({ p, abertoInicial, mostrarFonte, ti, onAbrirRecepcao }) {
                 <span className="en-reg">{e.registro != null ? <>Reg. <b>{e.registro}</b></> : ""}</span>
                 <span className="en-fontes">
                   {e.procedencia && e.procedencia !== "NORMAL" && (
-                    <span className="pg-selo">{ROTULO_PROCEDENCIA[e.procedencia] || e.procedencia}</span>
+                    <span className="pg-selo pg-selo-alerta">{ROTULO_PROCEDENCIA[e.procedencia] || e.procedencia}</span>
                   )}
                   {/* Destaque por exceção: "Sistema" é o normal e não ganha selo;
                       "Planilha" só quando a busca junta as duas fontes. */}

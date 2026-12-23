@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { buscarPainel, mensagemErro } from "../services/api";
 import "./Painel.css";
 import { formatNumero } from "../utils";
+import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../components/impressao/Impressao";
+import ResumoMes from "./diretoria/ResumoMes";
 
 // Painel gerencial (só TI) -- substitui o antigo dashboard Streamlit. Só números
 // agregados; nenhum dado pessoal vem do backend (ver painel_service.py).
@@ -217,6 +219,8 @@ export default function Painel() {
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
+  const [resumo, setResumo] = useState(false);
+  const geradoEm = useGeradoEm();
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -245,8 +249,23 @@ export default function Painel() {
   const nomePeriodo = PERIODOS.find((p) => p.valor === periodo)?.rotulo.toLowerCase();
   const soHoje = dados?.periodo === "hoje";
 
+  // o mesmo relatório de uma página que a diretoria usa
+  if (resumo) {
+    return (
+      <div className="dr-app dr-embutido">
+        <div className="dr-conteudo"><ResumoMes onVoltar={() => setResumo(false)} /></div>
+      </div>
+    );
+  }
+
   return (
     <div className="painel">
+      {dados && (
+        <>
+          <CabecalhoRelatorio titulo="Painel gerencial" detalhe={`Período: ${nomePeriodo}`} geradoEm={geradoEm} soImpressao />
+          <MargensImpressao pagina="painel" continuacao="Painel gerencial" geradoEm={geradoEm} />
+        </>
+      )}
       <div className="pn-topo">
         <div>
           <h1>Painel gerencial</h1>
@@ -256,6 +275,10 @@ export default function Painel() {
               : "Carregando…"}
             {carregando && dados && <span className="pn-girando" aria-label="atualizando" />}
           </p>
+        </div>
+        <div className="pn-acoes">
+          <button className="pg-botao" disabled={!dados} onClick={() => window.print()}>Imprimir</button>
+          <button className="pg-botao" onClick={() => setResumo(true)}>Resumo do mês</button>
         </div>
         <div className="pn-periodos" role="tablist" aria-label="Período">
           {PERIODOS.map((p) => (

@@ -431,7 +431,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
                           <td>
                             {/* Destaque por exceção: NORMAL fica sem selo */}
                             {at.procedencia && at.procedencia !== "NORMAL"
-                              ? <span className="pg-selo">{ROTULO_PROCEDENCIA[at.procedencia] || at.procedencia}</span>
+                              ? <span className="pg-selo pg-selo-alerta">{ROTULO_PROCEDENCIA[at.procedencia] || at.procedencia}</span>
                               : <span className="pg-mudo">Normal</span>}
                           </td>
                           <td>

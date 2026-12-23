@@ -307,3 +307,18 @@
 .pn-saude.ruim b { color: var(--cor-erro); }
 .pn-saude.ruim .pn-saude-ponto { background: var(--pn-desce); }
 .pn-saude-lotes { color: var(--pn-texto-3); }
+
+.pn-acoes { display: flex; gap: var(--esp-2); margin-left: auto; }
+
+/* Impressão: folha deitada, cabeçalho do hospital e nenhum cartão cortado */
+@page painel { size: A4 landscape; margin: 12mm 10mm 14mm; }
+
+@media print {
+  .painel { page: painel; max-width: none; padding: 0; background: none; }
+  .painel, .painel * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pn-topo, .pn-saude, .pn-tip { display: none !important; }
+  .pn-cartao, .pn-destaque { break-inside: avoid; box-shadow: none; }
+  .pn-destaques { grid-template-columns: repeat(4, 1fr); }
+  .pn-grade { grid-template-columns: repeat(2, 1fr); }
+  .pn-largo { grid-column: 1 / -1; }
+}

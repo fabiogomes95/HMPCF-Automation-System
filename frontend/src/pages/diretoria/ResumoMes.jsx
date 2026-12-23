@@ -37,7 +37,7 @@ export default function ResumoMes({ onVoltar }) {
           <Icone nome="documento" /> Salvar PDF
         </button>
       </div>
-      <p className="dr-sub dr-nao-imprime">
+      <p className="dr-sub dr-nao-imprime dr-dica-celular">
         No iPhone: toque em Salvar PDF, depois no botão de compartilhar da tela de impressão e em “Salvar em Arquivos”
         (ou mande direto pelo WhatsApp/e-mail).
       </p>

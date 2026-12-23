@@ -404,3 +404,10 @@ table.tabela-risco td {
   /* Remove borda solida final do hipotese — linhas do gradiente ja fazem o limite */
   .ha-hipotese { border-bottom: none; }
 }
+
+/* Na tela, as caixas seguem o azul do sistema. A impressão do boletim não muda. */
+@media screen {
+  .priority-item input, .checkbox-group input, .field input[type="radio"], .field input[type="checkbox"] {
+    accent-color: var(--cor-marca);
+  }
+}
