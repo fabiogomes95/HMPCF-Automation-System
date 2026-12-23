@@ -74,6 +74,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   // próximo desenho -- um clique duplo no Imprimir ainda via "não registrado")
   // e gravacaoRef guarda a gravação em andamento, que o 2º clique reaproveita.
   const registradoRef = useRef(false);
+  const docsRegistradosRef = useRef({ num_cpf: "", cns: "" });
   const gravacaoRef = useRef(null);
   const [erroCpf, setErroCpf] = useState("");
   const [erroCns, setErroCns] = useState("");
@@ -482,6 +483,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
           }));
         }
         registradoRef.current = true;
+        docsRegistradosRef.current = { num_cpf: dados.num_cpf, cns: dados.cns };
         setMsg("✓ Registrado!");
         setRegistrado(true);
       }
@@ -513,11 +515,14 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     }
   }
 
-  // Atendimento já gravado e outro CPF/SUS digitado sem clicar em Limpar: é o
-  // próximo paciente. Sem isso o Imprimir saía sem gravar, na ficha anterior.
+  // Atendimento já gravado e outro CPF/SUS COMPLETO digitado sem clicar em
+  // Limpar: é o próximo paciente. Sem isso o Imprimir saía sem gravar, na ficha
+  // anterior. Apagar ou redigitar o mesmo número não mexe na ficha (limpar aí
+  // faria a recepção registrar de novo, em dobro).
   function novaFichaSeRegistrada(campo, valor) {
-    if (edicao || manual || !registradoRef.current || valor === form[campo]) return;
-    limparFicha();
+    if (edicao || manual || !registradoRef.current) return;
+    const completo = valor.length === (campo === "num_cpf" ? 11 : 15);
+    if (completo && valor !== docsRegistradosRef.current[campo]) limparFicha();
   }
 
   function handleLimpar() {
