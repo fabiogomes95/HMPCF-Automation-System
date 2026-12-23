@@ -26,13 +26,9 @@ Depois de instalado, o notebook se atualiza sozinho: toda vez que o BPA liga, o
 - Só atualiza se o BPA estiver fechado, no ramo `main` e sem arquivo alterado à mão.
 - O que aconteceu fica em `bpa\atualizacao.log`.
 
-Para pegar a versão nova na hora, sem reiniciar o Windows: atalho
-**HMPCF - Atualizar BPA** na área de trabalho (fecha o BPA, atualiza e liga de
-novo; recusa se a migração estiver rodando).
-
-Notebook que já tem o sistema mas ainda não se atualiza sozinho: dois cliques em
-`bpa\Instalar-BPA.bat` (pode ir num pendrive). Faz o `git pull` e o `instalar.ps1`.
-Onde o atalho de atualizar não existir, o próprio BPA cria ao ligar.
+Para pegar a versão nova na hora: botão **Atualizar** na barra de estado da aba BPA.
+Ele procura versão nova, pede confirmação (avisando se precisa reinstalar, o que
+reinicia o BPA e não o computador), atualiza e recarrega a tela.
 
 Para ativar num notebook já instalado, rode **uma vez** os três comandos acima.
 O que for enviado ao GitHub chega aos notebooks sozinho: só enviar o que foi

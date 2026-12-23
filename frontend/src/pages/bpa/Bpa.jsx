@@ -7,6 +7,7 @@ import Nutricao from "./Nutricao";
 import Migracao from "./Migracao";
 import Conferencia from "./Conferencia";
 import Prontuario from "./Prontuario";
+import AtualizarBpa from "./AtualizarBpa";
 import "./Bpa.css";
 
 // Aba BPA (faturamento). As telas são do sistema, mas o trabalho é feito pelo
@@ -88,6 +89,7 @@ export default function Bpa() {
       setAntigo(false);
       return true;
     } catch (e) {
+      if (sessionStorage.getItem("hmpcf_bpa_atualizando")) return false;
       if (e instanceof BpaDesligado) setDesligado(true);
       else setAntigo(true);
       return false;
@@ -168,6 +170,8 @@ export default function Bpa() {
               <button className="bp-btn-sec" onClick={recarregar} disabled={recarregando}>
                 {recarregando ? "Recarregando…" : "Recarregar"}
               </button>
+              {/* BPA antigo não informa a versão: ainda não tem o botão */}
+              {status.versao && <AtualizarBpa status={status} />}
             </>
           )}
         </div>

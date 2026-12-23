@@ -1,4 +1,4 @@
-"""Atalho "HMPCF - Atualizar BPA" (bpa/reiniciar_bpa.ps1), com um BPA de mentira."""
+"""Botão "Atualizar" (bpa/reiniciar_bpa.ps1 e o serviço que o chama), com um BPA de mentira."""
 import json
 import shutil
 import subprocess
@@ -69,11 +69,11 @@ def notebook(repos):  # noqa: F811
     derrubar(porta)
 
 
-def reiniciar(note, porta):
+def reiniciar(note, porta, instalar=False):
     # saída pra DEVNULL: o BPA religado herda o canal e prenderia a captura
     return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                            str(note / "bpa" / "reiniciar_bpa.ps1"), "-Porta", str(porta), "-Python", sys.executable,
-                           "-Tarefa", "nao-existe", "-ServicoServidor", "nao-existe", "-SemPausa"],
+                           "-Tarefa", "nao-existe", "-ServicoServidor", "nao-existe", *(["-Instalar"] if instalar else [])],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=200).returncode
 
 
@@ -91,3 +91,62 @@ def test_nao_fecha_com_migracao_rodando(notebook):
     (note / "bpa" / "situacao.log").write_text("rodando")
     assert reiniciar(note, porta) == 1
     assert ligado.poll() is None
+
+
+# Instalador de mentira: só registra que rodou e deixa a marca, como o de verdade
+INSTALAR = """
+Set-Content (Join-Path $PSScriptRoot "rodou.log") "sim"
+Set-Content (Join-Path $PSScriptRoot "instalado.log") (Get-FileHash $PSCommandPath).Hash
+"""
+
+
+@pytest.mark.parametrize("instalar,rodou", [(True, True), (False, False)])
+def test_instalador_so_roda_quando_confirmado(notebook, instalar, rodou):
+    autor, note, porta, _ = notebook
+    publicar(autor, {"bpa/instalar.ps1": INSTALAR})
+    assert reiniciar(note, porta, instalar) == 0
+    assert (note / "bpa" / "rodou.log").exists() is rodou
+
+
+def test_instalador_ja_rodado_nao_roda_de_novo(notebook):
+    autor, note, porta, _ = notebook
+    publicar(autor, {"bpa/instalar.ps1": INSTALAR})
+    reiniciar(note, porta, True)
+    (note / "bpa" / "rodou.log").unlink()
+    assert reiniciar(note, porta, True) == 0
+    assert not (note / "bpa" / "rodou.log").exists()
+    assert no_ar(porta)
+
+
+def test_bpa_dispara_a_propria_atualizacao(notebook, monkeypatch):
+    """O caso do botão: quem chama o script é o próprio BPA, que o script fecha."""
+    autor, note, porta, ligado = notebook
+    novo = publicar(autor, {"bpa/bpa_local/main.py": "VERSAO = 3\n"})
+    ligado.kill()
+    ligado.wait()
+    # BPA de mentira que, ao receber o pedido, chama o serviço de verdade
+    chama = FALSO.replace("    def log_message", """    def do_POST(self):
+        import sys, types
+        sys.path.insert(0, %r)
+        from bpa_local import config
+        from bpa_local.services import atualizacao
+        config.BASE = AQUI
+        atualizacao.aplicar(False, ("-Porta", (AQUI / "porta.log").read_text(), "-Python", sys.executable,
+                                    "-Tarefa", "nao-existe", "-ServicoServidor", "nao-existe"))
+        self.send_response(200); self.end_headers()
+    def log_message""" % str(BPA))
+    (note / "bpa" / "executar.py").write_text(chama, encoding="utf-8")
+    git(note, "update-index", "--assume-unchanged", "bpa/executar.py")
+    antigo = subprocess.Popen([sys.executable, "executar.py"], cwd=note / "bpa")
+    try:
+        assert esperar(porta)
+        urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{porta}/", method="POST"), timeout=10)
+        assert antigo.wait(timeout=60) is not None
+        for _ in range(600):
+            if git(note, "rev-parse", "HEAD") == novo and no_ar(porta):
+                break
+            time.sleep(0.1)
+        assert git(note, "rev-parse", "HEAD") == novo
+        assert no_ar(porta)
+    finally:
+        antigo.kill()

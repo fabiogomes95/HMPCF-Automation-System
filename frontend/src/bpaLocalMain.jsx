@@ -6,9 +6,13 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "./tokens.css"; // as cores do BPA (--bp-*) apontam para estes tokens
 import Bpa from "./pages/bpa/Bpa";
+import { ConfirmacaoHost } from "./components/ui/Confirmar";
+import { AvisosHost } from "./components/ui/Avisos";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Bpa />
+    <ConfirmacaoHost />
+    <AvisosHost />
   </React.StrictMode>
 );

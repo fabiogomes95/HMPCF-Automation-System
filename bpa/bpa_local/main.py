@@ -2,7 +2,7 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Body, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -10,7 +10,7 @@ import bpa_gerador as bpa
 from bpa_local import config
 from bpa_local.api.rotas import router
 from bpa_local.cache import cache
-from bpa_local.services import atalho, backup_lotes, migracao_auto
+from bpa_local.services import atualizacao, backup_lotes, migracao_auto
 
 
 @asynccontextmanager
@@ -18,7 +18,6 @@ async def lifespan(app: FastAPI):
     cache.carregar_tudo()
     migracao_auto.executar_se_preciso()  # 1ª abertura do dia: migra em segundo plano
     backup_lotes.iniciar()               # lotes de digitação -> servidor (e dali pro Google Drive)
-    atalho.criar_em_segundo_plano()
     yield
 
 
@@ -83,7 +82,24 @@ def status():
         "migracao_auto": migracao_auto.estado(),
         "backup_lotes": backup_lotes.estado(),
         "pasta_lotes": os.environ.get("BPA_LOTES_DIR", ""),
+        "versao": atualizacao.VERSAO,
+        "inicio": atualizacao.INICIO,
+        "aviso_atualizacao": atualizacao.ultimo_aviso(),
     }
+
+
+# ── Botão "Atualizar" da aba BPA ──────────────────────────────────────────────
+@app.get("/api/atualizacao")
+def atualizacao_disponivel():
+    return atualizacao.verificar()
+
+
+@app.post("/api/atualizacao")
+def atualizar_bpa(instalar: bool = Body(False, embed=True)):
+    if migracao_auto.estado().get("situacao") == "rodando":
+        return {"ok": False, "erro": "A migração está rodando. Espere terminar e tente de novo."}
+    atualizacao.aplicar(instalar)
+    return {"ok": True}
 
 
 # ── Telas novas servidas pelo próprio BPA (sem o servidor do hospital) ────────

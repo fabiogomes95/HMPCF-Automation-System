@@ -40,6 +40,10 @@ export const bpaLocal = {
   status: () => req("/api/status", { timeout: 5000 }),
   recarregar: () => req("/api/recarregar", { metodo: "POST", timeout: LONGO }),
   profissionais: () => req("/api/profissionais"),
+
+  // Botão "Atualizar" (o BPA deste notebook se atualiza e reinicia)
+  versaoNova: () => req("/api/atualizacao", { timeout: 40000 }),
+  atualizar: (instalar) => req("/api/atualizacao", { metodo: "POST", corpo: { instalar } }),
   competencias: () => req("/api/competencias"),
 
   // Digitação
