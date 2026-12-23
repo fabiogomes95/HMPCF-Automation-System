@@ -79,8 +79,12 @@ def _chaves_dos_ids(con, tokens: set[str]) -> dict[str, str]:
     if not ids:
         return {}
     cur = con.cursor()
-    cur.execute(f"SELECT ID_CADCNS, NOME, DTNASC FROM CADCNS WHERE ID_CADCNS IN ({','.join('?' * len(ids))})", ids)
-    return {bpa.doc_por_id(i): _chave_sem_doc(nome, nasc) for i, nome, nasc in cur.fetchall()}
+    chaves = {}
+    for ini in range(0, len(ids), bpa.BLOCO_IN):  # limite do IN (...) no Firebird
+        bloco = ids[ini:ini + bpa.BLOCO_IN]
+        cur.execute(f"SELECT ID_CADCNS, NOME, DTNASC FROM CADCNS WHERE ID_CADCNS IN ({','.join('?' * len(bloco))})", bloco)
+        chaves.update({bpa.doc_por_id(i): _chave_sem_doc(nome, nasc) for i, nome, nasc in cur.fetchall()})
+    return chaves
 
 
 def conferir_dia(dt: date, nome_arquivo: str, con, profs_raw: list[tuple[str, str]]) -> dict:

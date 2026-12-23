@@ -416,6 +416,9 @@ def _normalizar_dtnasc(valor) -> str:
     return s[:8] if len(s) >= 8 else "19000101"
 
 
+BLOCO_IN = 1400
+
+
 def _buscar_dados_pacientes(con, cns_list: list[str], cpf_list: list[str], id_list: list[str] = ()) -> dict[str, dict]:
     """Consulta a CADCNS e retorna {documento: dados} para CNS, CPF e "ID:n" buscados.
     Paciente sem CPF sai com "sem_doc" = True: SUS em branco e "s" no campo
@@ -424,32 +427,40 @@ def _buscar_dados_pacientes(con, cns_list: list[str], cpf_list: list[str], id_li
     cpf_unicos = list(set(cpf_list))
     ids_unicos = list({int(v[len(PREFIXO_ID):]) for v in id_list})
 
-    condicoes = []
-    params    = []
-    if cns_unicos:
-        condicoes.append(f"(CNS IN ({','.join('?' * len(cns_unicos))}) AND CNS <> '')")
-        params.extend(cns_unicos)
-    if cpf_unicos:
-        condicoes.append(f"(NUM_CPF IN ({','.join('?' * len(cpf_unicos))}) AND NUM_CPF <> '')")
-        params.extend(cpf_unicos)
-    if ids_unicos:
-        condicoes.append(f"(ID_CADCNS IN ({','.join('?' * len(ids_unicos))}))")
-        params.extend(ids_unicos)
+    # o Firebird recusa IN (...) com mais de 1.500 itens: lote grande vai em blocos
+    filtros = [("(CNS IN ({}) AND CNS <> '')", cns_unicos),
+               ("(NUM_CPF IN ({}) AND NUM_CPF <> '')", cpf_unicos),
+               ("(ID_CADCNS IN ({}))", ids_unicos)]
+    consultas = []  # [(condições, parâmetros)]
+    condicoes, params = [], []
+    for modelo, valores in filtros:
+        for ini in range(0, len(valores), BLOCO_IN):
+            bloco = valores[ini:ini + BLOCO_IN]
+            if len(params) + len(bloco) > BLOCO_IN:
+                consultas.append((condicoes, params))
+                condicoes, params = [], []
+            condicoes.append(modelo.format(",".join("?" * len(bloco))))
+            params.extend(bloco)
+    if condicoes:
+        consultas.append((condicoes, params))
 
-    if not condicoes:
+    if not consultas:
         return {}
 
     cur = con.cursor()
-    cur.execute(f"""
-        SELECT CNS, NOME, DTNASC, SEXO, IBGE, RACA, ETNIA, NACIONALIDADE,
-               CO_LOGRAD, CEPPCN, LOGPCN, NUMPCN, CPLPCN, BAIRRO_PCNTE,
-               DDTEL_PCNTE, TEL_PCNTE, EMAIL_PCNTE, NUM_CPF, ID_CADCNS
-        FROM CADCNS
-        WHERE {' OR '.join(condicoes)}
-    """, params)
+    linhas = []
+    for condicoes, params in consultas:
+        cur.execute(f"""
+            SELECT CNS, NOME, DTNASC, SEXO, IBGE, RACA, ETNIA, NACIONALIDADE,
+                   CO_LOGRAD, CEPPCN, LOGPCN, NUMPCN, CPLPCN, BAIRRO_PCNTE,
+                   DDTEL_PCNTE, TEL_PCNTE, EMAIL_PCNTE, NUM_CPF, ID_CADCNS
+            FROM CADCNS
+            WHERE {' OR '.join(condicoes)}
+        """, params)
+        linhas.extend(cur.fetchall())
 
     por_documento: dict[str, dict] = {}
-    for row in cur.fetchall():
+    for row in linhas:
         cns_raw = str(row[0]).strip() if row[0] else ""
         cns     = cns_raw.zfill(15) if cns_raw else " " * 15
         nome   = str(row[1]).strip()[:30].ljust(30).upper() if row[1] else " " * 30
