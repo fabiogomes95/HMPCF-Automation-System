@@ -16,8 +16,9 @@ import "./Bpa.css";
 // BPA LOCAL do notebook (Firebird / BPA Magnético offline) — ver services/bpaLocal.js.
 
 const GRUPOS = [
-  { rotulo: "Dia a dia", abas: [{ id: "digitacao", rotulo: "Digitação" }, { id: "enfermeiros", rotulo: "Enfermeiros" }] },
-  { rotulo: "Nutrição", abas: [{ id: "nutricao", rotulo: "Nutrição do mês" }] },
+  { rotulo: "Dia a dia", abas: [
+    { id: "digitacao", rotulo: "Digitação" }, { id: "enfermeiros", rotulo: "Enfermeiros" }, { id: "nutricao", rotulo: "Nutrição" },
+  ] },
   { rotulo: "Mês", abas: [{ id: "migracao", rotulo: "Migração" }, { id: "conferencia", rotulo: "Conferência" }] },
   { rotulo: "Consultas", abas: [{ id: "prontuario", rotulo: "Buscar prontuário" }] },
 ];
