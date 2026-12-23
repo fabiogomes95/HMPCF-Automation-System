@@ -15,6 +15,18 @@ Ler antes de mexer: `README.pt-BR.md` (operação), `docs/ARQUITETURA.md`,
 - `bpa/`: FastAPI local nos notebooks, com Firebird
 - `scripts/servidor/`: Windows, serviços via nssm
 
+## Fluxo de trabalho
+
+`Dev (C:\HMPCF-Dev) -> testar -> commit/push -> atualizar.ps1 na produção`
+
+- Nada se edita na pasta de produção. O Dev tem banco `hmpcf_dev` (só dados
+  inventados), porta 8002, só neste PC:
+  `powershell -ExecutionPolicy Bypass -File scripts\dev\iniciar-dev.ps1`.
+- Logins do Dev em `dados\logins-dev.txt`; recriar dados: `scripts\dev\popular_dev.py`.
+- O `atualizar.ps1` não aplica migração: essa continua à mão, com backup.
+- Os notebooks do faturamento se atualizam sozinhos do `main` (ver
+  `bpa/README.md`): todo push chega neles.
+
 ## Comandos
 
 A pasta do sistema **no servidor é a própria produção**. Lá:

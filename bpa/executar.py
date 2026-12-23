@@ -18,6 +18,25 @@ if sys.stdout is None or sys.stderr is None:
 sys.path.insert(0, BPA_DIR)
 
 import socket  # noqa: E402
+import subprocess  # noqa: E402
+
+
+def _atualizar():
+    """Traz a versão nova do GitHub antes de carregar o BPA (atualizar_bpa.ps1).
+    Roda antes dos imports abaixo pra já valer nesta abertura. Qualquer falha é
+    ignorada: o BPA abre com o que tem."""
+    if sys.platform != "win32":
+        return
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                        "-File", os.path.join(BPA_DIR, "atualizar_bpa.ps1")],
+                       timeout=300, creationflags=subprocess.CREATE_NO_WINDOW)
+    except Exception as erro:
+        print(f"  Atualização automática não rodou: {erro}")
+
+
+if __name__ == "__main__":
+    _atualizar()
 
 import uvicorn  # noqa: E402
 

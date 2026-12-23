@@ -25,6 +25,13 @@
 
 param([switch]$Forcar, [switch]$SimularFalhaHealth)
 
+# Trava: na pasta do ambiente Dev este script mexeria nos servicos da producao.
+$envBackend = Join-Path $PSScriptRoot "..\..\backend\.env"
+if ((Test-Path $envBackend) -and (Select-String -Path $envBackend -Pattern "^POSTGRES_DB=hmpcf_dev" -Quiet)) {
+    Write-Host "Esta e a pasta do ambiente Dev: rode este script na pasta da producao." -ForegroundColor Red
+    exit 1
+}
+
 $Servico    = "HMPCF-Backend-Svc"
 $ServicoTls = "HMPCF-Backend-TLS"   # so existe com o HTTPS do Tailscale instalado
 $Raiz    = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path

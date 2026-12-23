@@ -15,6 +15,21 @@ git pull
 powershell -ExecutionPolicy Bypass -File bpa\instalar.ps1
 ```
 
+### Atualização automática
+
+Depois de instalado, o notebook se atualiza sozinho: toda vez que o BPA liga, o
+`executar.py` chama o `atualizar_bpa.ps1`, que busca a versão nova no GitHub.
+
+- Sem internet ou GitHub lento (10 s): abre com a versão que já tem.
+- Se a versão nova não instalar ou não carregar, volta para a anterior.
+- Não mexe em `bpa\.env`, lotes, Firebird nem logs.
+- Só atualiza se o BPA estiver fechado, no ramo `main` e sem arquivo alterado à mão.
+- O que aconteceu fica em `bpa\atualizacao.log`.
+
+Para ativar num notebook já instalado, rode **uma vez** os três comandos acima.
+O que for enviado ao GitHub chega aos notebooks sozinho: só enviar o que foi
+testado.
+
 O `instalar.ps1` (rodar de novo = atualizar):
 
 1. cria/atualiza o Python do BPA em `bpa\.venv`;
