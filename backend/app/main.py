@@ -11,7 +11,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import router as v1_router
+from app.core import erros
 from app.core.config import settings
+from app.core.rede import IpCliente
 from app.core.exceptions import (
     BusinessRuleError,
     ConflictError,
@@ -93,6 +95,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_middleware(IpCliente)
+
 app.include_router(v1_router, prefix="/api/v1")
 
 
@@ -146,6 +150,14 @@ async def _pydantic_validation(request: Request, exc: RequestValidationError):
     else:
         detail = "Dados inválidos"
     return JSONResponse(status_code=422, content={"detail": detail})
+
+
+@app.exception_handler(Exception)
+async def _inesperado(request: Request, exc: Exception):
+    """Erro que ninguém previu: anota no registro e responde sem detalhe."""
+    rota = getattr(request.scope.get("route"), "path", "?")  # o modelo da rota, sem parâmetros
+    erros.registrar("servidor", f"{request.method} {rota} | {type(exc).__name__} em {erros.onde(exc)}")
+    return JSONResponse(status_code=500, content={"error": "ERRO_INTERNO", "message": "Erro no sistema. Tente de novo; se repetir, avise a TI."})
 
 
 # ── Health ────────────────────────────────────────────────────────────────────

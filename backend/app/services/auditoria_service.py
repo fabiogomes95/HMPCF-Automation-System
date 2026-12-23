@@ -5,6 +5,7 @@ from typing import Optional
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rede import ip_cliente
 from app.models.log_auditoria import LogAuditoria
 from app.models.usuario import Usuario
 
@@ -53,6 +54,7 @@ class AuditoriaService:
             recurso=recurso,
             recurso_id=recurso_id,
             campos_alterados=campos_alterados,
+            ip=ip_cliente.get(),
         )
         self.session.add(log)
         await self.session.flush()

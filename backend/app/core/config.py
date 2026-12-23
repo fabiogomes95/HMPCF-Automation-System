@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # Pasta do backup diário (scripts/servidor/backup_postgres.bat) -- o Painel mostra se está em dia
     BACKUP_DIR: str = "C:/HMPCF/backups"
 
+    # Registro de erros do sistema e das telas (app/core/erros.py), um arquivo por mês
+    ERROS_DIR: str = "C:/HMPCF/logs"
+
     # Ordem/hora ajustadas à mão na Planilha de Atendimentos -- só visual,
     # fica neste arquivo e não no banco (ver app/services/planilha_ajustes_service.py)
     PLANILHA_AJUSTES_FILE: str = "C:/HMPCF/planilha_ajustes.json"

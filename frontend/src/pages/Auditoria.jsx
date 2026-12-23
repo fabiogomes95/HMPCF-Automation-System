@@ -31,6 +31,17 @@ const LABEL_CAMPO = {
 };
 const nomeCampo = (c) => LABEL_CAMPO[c] ?? c;
 // Na planilha o "id" é o dia do plantão (AAAAMMDD)
+// De qual computador veio. Fora do hospital (Tailscale) é a exceção, em destaque.
+function Origem({ ip }) {
+  if (!ip) return "—";
+  if (ip === "127.0.0.1" || ip === "::1") return "Servidor";
+  const [a, b] = ip.split(".").map(Number);
+  if ((a === 100 && b >= 64 && b <= 127) || ip.startsWith("fd7a:")) {
+    return <span className="pg-selo pg-selo-alerta" title={ip}>Fora do hospital</span>;
+  }
+  return ip;
+}
+
 function idRegistro(log) {
   const id = String(log.recurso_id);
   if (log.recurso === "psicologia_mes") return `${id.slice(4)}/${id.slice(0, 4)}`;
@@ -173,6 +184,7 @@ export default function Auditoria() {
                     <th>Ação</th>
                     <th>Registro</th>
                     <th>Campos alterados</th>
+                    <th>Computador</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -192,6 +204,7 @@ export default function Auditoria() {
                       <td className="pg-mudo aud-campos">
                         <CamposAlterados campos={log.campos_alterados} />
                       </td>
+                      <td className="pg-mudo aud-data"><Origem ip={log.ip} /></td>
                     </tr>
                   ))}
                 </tbody>

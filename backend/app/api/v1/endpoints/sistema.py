@@ -1,8 +1,9 @@
-"""Versão do sistema em cada notebook do BPA."""
+"""Versão do sistema em cada notebook do BPA e erros das telas."""
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from app.api.deps import FaturamentoUser, TIUser
+from app.api.deps import CurrentUser, FaturamentoUser, TIUser
+from app.core import erros
 from app.services import notebooks_service
 
 router = APIRouter()
@@ -21,3 +22,13 @@ async def avisar_versao(dados: NotebookInput, usuario: FaturamentoUser) -> None:
 @router.get("/notebooks")
 async def listar_notebooks(usuario: TIUser) -> list[dict]:
     return notebooks_service.listar()
+
+
+class ErroDeTela(BaseModel):
+    tela: str = Field(max_length=40, pattern=r"^[A-Za-z0-9_-]*$")
+    erro: str = Field(max_length=300)
+
+
+@router.post("/erros", status_code=204)
+async def erro_de_tela(dados: ErroDeTela, usuario: CurrentUser) -> None:
+    erros.registrar("tela", f"{dados.tela or '?'} | perfil {usuario.role} | {erros.sem_numeros(dados.erro)}")

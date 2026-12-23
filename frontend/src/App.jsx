@@ -17,6 +17,7 @@ import { AVISO_AUTORIA } from "./autoria";
 import { ConfirmacaoHost } from "./components/ui/Confirmar";
 import { AvisosHost, avisar } from "./components/ui/Avisos";
 import Versao from "./components/Versao";
+import TelaComErro from "./components/TelaComErro";
 import "./App.css";
 
 // Abas do menu e quais papéis enxergam cada uma. O backend também bloqueia
@@ -202,6 +203,7 @@ export default function App() {
         />
       </nav>
 
+      <TelaComErro key={telaAtual}>
       {telaAtual === "recepcao" && (
         <Recepcao
           // key: trocar de modo (normal/manual) remonta a tela do zero
@@ -228,6 +230,7 @@ export default function App() {
       {telaAtual === "bpa" && <Bpa />}
       {telaAtual === "psicologia" && <Psicologia suporte={usuario.role === "ti"} />}
       {telaAtual === "painel-diretoria" && <Diretoria usuario={usuario} onSair={handleSair} embutido />}
+      </TelaComErro>
 
       <footer className="app-rodape no-print">{AVISO_AUTORIA} · <Versao /></footer>
       <ConfirmacaoHost />

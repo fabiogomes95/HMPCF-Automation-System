@@ -14,3 +14,4 @@ class LogAuditoriaResponse(BaseSchema):
     recurso_id: int
     campos_alterados: Optional[list[str]] = None
     criado_em: datetime
+    ip: Optional[str] = None

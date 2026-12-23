@@ -38,6 +38,9 @@ class LogAuditoria(Base):
 
     campos_alterados: Mapped[Optional[list[str]]] = mapped_column(JSON, nullable=True)
 
+    # De qual computador veio (vazio nos registros antigos e em tarefas de fundo)
+    ip: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
+
     criado_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

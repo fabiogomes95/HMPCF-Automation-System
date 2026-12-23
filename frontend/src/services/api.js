@@ -205,3 +205,5 @@ export function editarAtendimentoManual(id, { data, hora, registro }) {
 
 
 export default api;
+
+export function registrarErroTela(tela, erro) { return api.post("/sistema/erros", { tela, erro }); }

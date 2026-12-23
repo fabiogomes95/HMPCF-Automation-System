@@ -70,6 +70,8 @@ os itens vão sendo feitos ou entrando na lista.
 
 | 57 | Monitor avisa disco quase cheio e memória baixa; atualizar.ps1 reinicia o monitor quando ele muda (23/12/2026) | `scripts/servidor/monitor.py` |
 
+| 58 | Registro de erros do sistema e das telas (`C:/HMPCF/logs/erros-AAAA-MM.log`) e computador de origem na Auditoria (23/12/2026, migração 0006) | `backend/app/core/erros.py` |
+
 ## Pendente
 
 ### Reiniciar o servidor numa janela calma
