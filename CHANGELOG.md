@@ -4,6 +4,11 @@ O número no topo é o mesmo do arquivo `VERSAO`. Escrever para quem usa o
 sistema, sem nome de arquivo. Estas notas aparecem na tela e no botão
 Atualizar do BPA.
 
+## 2.1.1 — 23/12/2026
+
+### Correções
+- BPA: a aba Nutrição fica junto de Digitação e Enfermeiros
+
 ## 2.1.0 — 23/12/2026
 
 ### Novidades

@@ -23,7 +23,7 @@ faturamento, ao lado do Firebird e do BPA Magnético (que continuam offline).
 | **Histórico** (todos os perfis) | em que dias o paciente deu entrada e quantas vezes — no sistema (com registro e procedência) e nas **planilhas manuais desde ago/2021** — pra achar o boletim impresso (guardado por data); **Abrir na Recepção** já carrega o paciente | servidor, `GET /api/v1/entradas` |
 | **Diretoria** (celular) | app só de consulta pro diretor, dentro e fora do hospital (Tailscale): **Hoje** (dia, plantão, mês, por hora), **Pacientes** (a busca do Histórico, CPF/SUS mascarados, toda consulta na auditoria) e **Volume** (por dia/mês, comparação com o mês anterior, faixa etária, bairros) | servidor, `/api/v1/diretoria` — guia: [`docs/DIRETORIA.md`](docs/DIRETORIA.md) |
 | **Psicologia** | registra quem foi atendido e quando (não é prontuário), com os dados do BPA-I; área fechada e leitura registrada na Auditoria | servidor, `/api/v1/psicologia` |
-| **BPA** (faturamento) | Digitação (médicos), Enfermeiros, **Nutrição do mês**, Migração pro Firebird, Conferência, Buscar prontuário → arquivos BPA-I pra importar no BPA Magnético | telas no servidor, trabalho no notebook (`bpa/`) |
+| **BPA** (faturamento) | Digitação (médicos), Enfermeiros, **Nutrição**, Migração pro Firebird, Conferência, Buscar prontuário → arquivos BPA-I pra importar no BPA Magnético | telas no servidor, trabalho no notebook (`bpa/`) |
 
 Perfis: **recepção** (Recepção, Histórico, Planilha) · **faturamento** (BPA —
 abre nela —, Recepção, Histórico, Planilha) · **TI** (tudo; Correção,
