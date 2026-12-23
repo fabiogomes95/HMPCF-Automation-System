@@ -193,7 +193,6 @@ export default function App() {
             </button>
           </span>
         ))}
-        <Versao />
         <MenuUsuario
           nome={usuario.nome_exibicao || usuario.username}
           itens={doUsuario}
@@ -230,7 +229,7 @@ export default function App() {
       {telaAtual === "psicologia" && <Psicologia suporte={usuario.role === "ti"} />}
       {telaAtual === "painel-diretoria" && <Diretoria usuario={usuario} onSair={handleSair} embutido />}
 
-      <footer className="app-rodape no-print">{AVISO_AUTORIA}</footer>
+      <footer className="app-rodape no-print">{AVISO_AUTORIA} · <Versao /></footer>
       <ConfirmacaoHost />
       <AvisosHost />
     </>

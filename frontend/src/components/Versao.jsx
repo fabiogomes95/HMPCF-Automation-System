@@ -3,7 +3,7 @@ import { VERSAO, VERSOES } from "../versao";
 import "./ui/ui.css";
 import "./Versao.css";
 
-// Número da versão no menu; clicando, abre o que há de novo.
+// Número da versão no rodapé; clicando, abre o que há de novo.
 export default function Versao() {
   const [aberto, setAberto] = useState(false);
 

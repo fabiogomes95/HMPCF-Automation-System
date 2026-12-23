@@ -1,14 +1,11 @@
 .versao-btn {
-  margin-left: auto;
-  border: 0; background: none; cursor: pointer; padding: 4px 6px; border-radius: 6px;
-  color: var(--cor-estrutura-texto); font: inherit; font-size: var(--texto-xs);
-  font-variant-numeric: tabular-nums; opacity: 0.75;
+  border: 0; background: none; cursor: pointer; padding: 0; border-radius: 4px;
+  color: inherit; font: inherit; font-variant-numeric: tabular-nums;
 }
-.versao-btn:hover { opacity: 1; }
-.versao-btn:focus-visible { outline: none; box-shadow: var(--foco); opacity: 1; }
-.versao-btn + * { margin-left: var(--esp-3); }
+.versao-btn:hover { text-decoration: underline; }
+.versao-btn:focus-visible { outline: none; box-shadow: var(--foco); }
 
-.versao-modal { max-width: 520px; }
+.versao-modal { max-width: 520px; text-align: left; }
 .versao-lista { max-height: 60vh; overflow-y: auto; color: var(--cor-texto-2); font-size: var(--texto-md); line-height: 1.5; }
 .versao-lista h3 { margin: var(--esp-3) 0 var(--esp-2); color: var(--cor-texto); font-size: var(--texto-md); font-variant-numeric: tabular-nums; }
 .versao-lista h3 span { margin-left: var(--esp-2); color: var(--cor-texto-2); font-weight: var(--peso-normal); font-size: var(--texto-sm); }
