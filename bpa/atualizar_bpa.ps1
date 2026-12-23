@@ -1,4 +1,5 @@
-# Atualiza o BPA deste notebook antes de ligar. Chamado pelo abrir_bpa.vbs.
+# Atualiza o BPA deste notebook. Chamado pelo botao "Atualizar" (reiniciar_bpa.ps1),
+# com o BPA ja fechado.
 # NUNCA impede o BPA de abrir: qualquer problema fica em bpa\atualizacao.log e
 # segue com a versao que ja esta no notebook (sai sempre com codigo 0).
 #

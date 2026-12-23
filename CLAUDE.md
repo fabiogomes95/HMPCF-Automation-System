@@ -24,8 +24,8 @@ Ler antes de mexer: `README.pt-BR.md` (operação), `docs/ARQUITETURA.md`,
   `powershell -ExecutionPolicy Bypass -File scripts\dev\iniciar-dev.ps1`.
 - Logins do Dev em `dados\logins-dev.txt`; recriar dados: `scripts\dev\popular_dev.py`.
 - O `atualizar.ps1` não aplica migração: essa continua à mão, com backup.
-- Os notebooks do faturamento se atualizam sozinhos do `main` (ver
-  `bpa/README.md`): todo push chega neles.
+- Os notebooks do faturamento atualizam pelo botão **Atualizar** da aba BPA
+  (ver `bpa/README.md`), depois do servidor.
 
 ## Comandos
 
