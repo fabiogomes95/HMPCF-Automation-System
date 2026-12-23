@@ -1,5 +1,6 @@
 """O monitor também vigia o HTTPS do celular da diretoria (scripts/servidor/monitor.py)."""
 import importlib.util
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -84,6 +85,7 @@ def test_memoria_so_avisa_se_continuar_baixa(monitor, monkeypatch):
     assert len(monitor.avisos) == 1 and "memória" in monitor.avisos[0]
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="o monitor só roda no Windows do servidor")
 def test_le_disco_e_memoria_desta_maquina(monitor_real):
     assert monitor_real.disco_livre_gb() > 0
     assert monitor_real.memoria_livre_mb() > 0
