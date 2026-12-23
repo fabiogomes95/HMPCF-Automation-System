@@ -119,5 +119,15 @@ $lnk.Description = "Sistema HMPCF (aba BPA) - $url"
 $lnk.Save()
 Write-Host "[OK] Atalho 'HMPCF - BPA' na area de trabalho"
 
+# "HMPCF - Atualizar BPA": pega a versao nova sem reiniciar o Windows
+$lnk = $shell.CreateShortcut((Join-Path $desktop "HMPCF - Atualizar BPA.lnk"))
+$lnk.TargetPath = Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\powershell.exe"
+$lnk.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $bpa "reiniciar_bpa.ps1") + '"'
+$lnk.WorkingDirectory = $bpa
+$lnk.IconLocation = (Join-Path $env:WINDIR "System32\imageres.dll") + ",228"
+$lnk.Description = "Fecha o BPA, busca a versao nova e liga de novo"
+$lnk.Save()
+Write-Host "[OK] Atalho 'HMPCF - Atualizar BPA' na area de trabalho"
+
 Write-Host ""
 Write-Host "Pronto." -ForegroundColor Green
