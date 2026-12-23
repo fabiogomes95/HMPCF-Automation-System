@@ -3,7 +3,8 @@ import {
   buscarEntradas, mensagemErro, reimportarPlanilhas, resumoPlanilhas, situacaoImportacao,
 } from "../services/api";
 import "./Historico.css";
-import { formatCNS, formatCPF, formatNumero, isoParaBR } from "../utils";
+import { formatCNS, formatCPF, formatNumero, isoParaBR, plural } from "../utils";
+import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../components/impressao/Impressao";
 
 // Aba Histórico (recepção, faturamento e TI) -- juntou o antigo Histórico e as
 // Entradas em dez/2026: em que dias o paciente deu entrada e quantas vezes, no
@@ -26,6 +27,13 @@ function diaSemana(iso) {
   return DIAS_SEMANA[new Date(a, m - 1, d).getDay()];
 }
 const fmtCpf = (c) => (c ? formatCPF(c) : "—");
+
+// Termo buscado, no cabeçalho impresso: CPF e SUS saem formatados.
+function termoImpresso(q) {
+  const n = q.replace(/\D/g, "");
+  if (/[A-Za-zÀ-ÿ]/.test(q)) return q;
+  return n.length === 11 ? formatCPF(n) : n.length === 15 ? formatCNS(n) : q;
+}
 
 // Com vários pacientes no resultado cada um vem fechado (só o resumo) e abre
 // no clique; com um só, já vem aberto. Na impressão saem todos abertos (CSS).
@@ -177,6 +185,7 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
   const [erro, setErro] = useState("");
   const [planilhas, setPlanilhas] = useState(null);
   const ultima = useRef({ q: "", fonte: "" });
+  const geradoEm = useGeradoEm();
 
   function carregarResumo() {
     resumoPlanilhas().then((r) => setPlanilhas(r.data)).catch(() => setPlanilhas(null));
@@ -250,13 +259,12 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
               </span>
               <button type="button" onClick={() => window.print()}>Imprimir</button>
             </div>
-            <div className="en-so-impressao">
-              <b>HMPCF — Histórico do paciente</b>
-              <span>
-                Busca: {ultima.current.q} · {FONTES.find((f) => f.valor === resultado.fonte)?.rotulo} · impresso em{" "}
-                {new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
-              </span>
-            </div>
+            <MargensImpressao pagina="entradas" continuacao="Histórico do paciente" geradoEm={geradoEm} />
+            <CabecalhoRelatorio soImpressao titulo="Histórico do paciente" detalhe={[
+              `Busca: ${termoImpresso(ultima.current.q)}`,
+              FONTES.find((f) => f.valor === resultado.fonte)?.rotulo,
+              plural(resultado.pessoas.reduce((s, p) => s + p.total, 0), "entrada", "entradas"),
+            ].join(" · ")} />
             {resultado.limitado && (
               <div className="en-aviso">
                 Mostrando {formatNumero(resultado.pessoas.length)} de {formatNumero(resultado.total_pessoas)} pessoas — digite o nome

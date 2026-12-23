@@ -126,23 +126,15 @@
   padding: 7px 16px; font-size: 14px; font-weight: 600; color: var(--en-texto); cursor: pointer;
 }
 .en-barra button:hover { border-color: var(--en-azul); color: var(--en-azul); }
-.en-so-impressao { display: none; }
-
 /* Folha com nome próprio: um @page sem nome valeria para todos os relatórios
    e deixava a Planilha (A4 deitada) em pé. */
-@page entradas { size: A4; margin: 12mm; }
+@page entradas { size: A4; margin: 10mm 10mm 12mm; }
 
 @media print {
   .entradas { page: entradas; }
   .no-print { display: none !important; }
   .en-pessoa.fechada .en-pessoa-corpo { display: block; } /* imprime tudo aberto */
   .entradas { background: #fff; padding: 0; min-height: 0; font-size: 11pt; }
-  .en-so-impressao {
-    display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px;
-    padding-bottom: 6px; border-bottom: 2px solid #000;
-  }
-  .en-so-impressao b { font-size: 14pt; }
-  .en-so-impressao span { font-size: 9.5pt; }
   .en-pessoa { border: 1px solid #999; border-radius: 0; padding: 10px 12px; margin-bottom: 10px; break-inside: auto; }
   .en-pessoa-topo { break-inside: avoid; }
   .en-total strong { color: #000; }
