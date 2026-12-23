@@ -4,7 +4,6 @@ Quem troca o código é o reiniciar_bpa.ps1, num processo à parte e sem janela,
 porque ele precisa fechar este BPA antes."""
 import hashlib
 import os
-import re
 import subprocess
 import sys
 from datetime import datetime
@@ -32,6 +31,8 @@ def _versao() -> str:
 # Do processo que está no ar: a tela sabe que o BPA voltou quando "inicio" muda
 VERSAO = _versao()
 INICIO = datetime.now().isoformat()
+_ARQ = RAIZ / "VERSAO"
+NUMERO = _ARQ.read_text(encoding="utf-8").strip() if _ARQ.exists() else ""
 
 
 def _instalador_pendente() -> bool:
@@ -43,19 +44,24 @@ def _instalador_pendente() -> bool:
     return feito.upper() != hashlib.sha256(instalar.read_bytes()).hexdigest().upper()
 
 
-# Só o que muda alguma coisa neste notebook: o BPA e as telas dele
-_DO_BPA = ("bpa", "frontend/src/pages/bpa", "frontend/src/services/bpaLocal.js")
+def _numero(texto: str) -> tuple:
+    try:
+        return tuple(int(p) for p in texto.strip().split("."))
+    except ValueError:
+        return (0,)
 
 
-def notas(de: str = "HEAD", ate: str = "origin/main") -> dict:
-    """Notas de versão, tiradas dos títulos dos commits ("feat: ..." e "fix: ...")."""
-    titulos = _git("log", "--no-merges", "--format=%s", f"{de}..{ate}", "--", *_DO_BPA).splitlines()
+def notas(changelog: str, depois_de: str) -> dict:
+    """Junta as novidades e correções das versões mais novas que `depois_de`."""
     saida = {"novidades": [], "correcoes": []}
-    for titulo in titulos:
-        m = re.match(r"(feat|fix)(\([^)]*\))?!?:\s*(.+)", titulo)
-        if m:
-            texto = m.group(3).strip()
-            saida["novidades" if m.group(1) == "feat" else "correcoes"].append(texto[0].upper() + texto[1:])
+    nova, lista = False, None
+    for linha in changelog.splitlines():
+        if linha.startswith("## "):
+            nova, lista = _numero(linha[3:].split()[0]) > _numero(depois_de), None
+        elif linha.startswith("### "):
+            lista = {"Novidades": "novidades", "Correções": "correcoes"}.get(linha[4:].strip())
+        elif nova and lista and linha.startswith("- "):
+            saida[lista].append(linha[2:].strip())
     return saida
 
 
@@ -67,10 +73,14 @@ def verificar() -> dict:
                        env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
         novas = int(_git("rev-list", "--count", "HEAD..origin/main"))
         mudou = bool(novas) and bool(_git("diff", "--name-only", "HEAD", "origin/main", "--", "bpa/instalar.ps1"))
-        novidades = notas() if novas else {"novidades": [], "correcoes": []}
+        novidades, numero = {"novidades": [], "correcoes": []}, NUMERO
+        if novas:
+            novidades = notas(_git("show", "origin/main:CHANGELOG.md"), NUMERO)
+            numero = _git("show", "origin/main:VERSAO")
     except Exception:
         return {"ok": False, "erro": "Não consegui falar com o GitHub. Confira a internet deste notebook."}
-    return {"ok": True, "novas": novas, "instalar": mudou or _instalador_pendente(), "notas": novidades}
+    return {"ok": True, "novas": novas, "instalar": mudou or _instalador_pendente(), "notas": novidades,
+            "numero": NUMERO, "numero_novo": numero}
 
 
 def aplicar(instalar: bool, extras: tuple = ()) -> None:

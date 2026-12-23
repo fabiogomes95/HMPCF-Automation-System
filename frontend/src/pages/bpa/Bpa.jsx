@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { bpaLocal, BpaDesligado, fmtNum } from "../../services/bpaLocal";
 import { dataLocalISO, plural } from "../../utils";
+import { VERSAO } from "../../versao";
 import Digitacao from "./Digitacao";
 import Enfermeiros from "./Enfermeiros";
 import Nutricao from "./Nutricao";
@@ -110,6 +111,18 @@ export default function Bpa() {
     return () => clearInterval(t);
   }, [verificar, carregarProfissionais]);
 
+  // Conta ao servidor em que versão este notebook está (lista da TI). No modo
+  // offline não há servidor: a falha é ignorada.
+  const computador = status?.computador;
+  const numero = status?.numero;
+  useEffect(() => {
+    if (!computador || !numero) return;
+    fetch("/api/v1/sistema/notebooks", {
+      method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ computador, versao: numero }),
+    }).catch(() => {});
+  }, [computador, numero]);
+
   async function tentarDeNovo() {
     setStatus(null);
     if (await verificar()) carregarProfissionais();
@@ -167,6 +180,12 @@ export default function Bpa() {
                 <span className="sep" title="Onde este notebook grava os lotes de digitação">·</span>
               )}
               {status.pasta_lotes && <span title={`Onde este notebook grava os lotes de digitação: ${status.pasta_lotes}`}>lotes: {caminhoCurto(status.pasta_lotes)}</span>}
+              {status.numero && (
+                // âmbar só quando este notebook está atrás das telas do servidor
+                status.numero === VERSAO
+                  ? <span title="Versão do BPA deste notebook">versão {status.numero}</span>
+                  : <span className="bp-tag alerta">versão {status.numero} (há uma nova)</span>
+              )}
               <button className="bp-btn-sec" onClick={recarregar} disabled={recarregando}>
                 {recarregando ? "Recarregando…" : "Recarregar"}
               </button>

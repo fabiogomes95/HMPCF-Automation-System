@@ -83,6 +83,8 @@ def status():
         "backup_lotes": backup_lotes.estado(),
         "pasta_lotes": os.environ.get("BPA_LOTES_DIR", ""),
         "versao": atualizacao.VERSAO,
+        "numero": atualizacao.NUMERO,
+        "computador": backup_lotes.NOTEBOOK,
         "inicio": atualizacao.INICIO,
         "aviso_atualizacao": atualizacao.ultimo_aviso(),
     }

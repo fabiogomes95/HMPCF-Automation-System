@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { listarUsuarios, criarUsuario, resetarSenhaUsuario, toggleAtivoUsuario, atualizarDadosUsuario, mensagemErro } from "../services/api";
 import { SENHA_MIN, formatDataHora } from "../utils";
 import "./GerenciarUsuarios.css";
+import NotebooksBpa from "./NotebooksBpa";
 import EstadoVazio from "../components/ui/EstadoVazio";
 import { avisar } from "../components/ui/Avisos";
 import { confirmar } from "../components/ui/Confirmar";
@@ -256,6 +257,7 @@ export default function GerenciarUsuarios({ usuarioAtual = null }) {
           </table>
         )}
       </div>
+      <NotebooksBpa />
     </div>
   );
 }

@@ -1,0 +1,16 @@
+.versao-btn {
+  margin-left: auto;
+  border: 0; background: none; cursor: pointer; padding: 4px 6px; border-radius: 6px;
+  color: var(--cor-estrutura-texto); font: inherit; font-size: var(--texto-xs);
+  font-variant-numeric: tabular-nums; opacity: 0.75;
+}
+.versao-btn:hover { opacity: 1; }
+.versao-btn:focus-visible { outline: none; box-shadow: var(--foco); opacity: 1; }
+.versao-btn + * { margin-left: var(--esp-3); }
+
+.versao-modal { max-width: 520px; }
+.versao-lista { max-height: 60vh; overflow-y: auto; color: var(--cor-texto-2); font-size: var(--texto-md); line-height: 1.5; }
+.versao-lista h3 { margin: var(--esp-3) 0 var(--esp-2); color: var(--cor-texto); font-size: var(--texto-md); font-variant-numeric: tabular-nums; }
+.versao-lista h3 span { margin-left: var(--esp-2); color: var(--cor-texto-2); font-weight: var(--peso-normal); font-size: var(--texto-sm); }
+.versao-lista h4 { margin: var(--esp-2) 0 0; font-size: var(--texto-sm); color: var(--cor-texto); }
+.versao-lista ul { margin: 4px 0 0; padding-left: 18px; }

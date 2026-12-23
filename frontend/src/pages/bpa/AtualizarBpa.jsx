@@ -57,7 +57,7 @@ export default function AtualizarBpa({ status }) {
         ? "O BPA precisa ser reinstalado e reiniciado. O computador não reinicia."
         : "O BPA reinicia sozinho.";
       const sim = await confirmar({
-        titulo: "Atualizar o BPA",
+        titulo: r.numero_novo && r.numero_novo !== r.numero ? `Versão ${r.numero} → ${r.numero_novo}` : "Atualizar o BPA",
         mensagem: `${novidade}\n\n${efeito}\nTermine o que estiver gravando ou gerando antes de continuar.`,
         botao: "Atualizar",
       });

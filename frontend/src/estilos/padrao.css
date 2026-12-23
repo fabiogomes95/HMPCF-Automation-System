@@ -215,7 +215,7 @@
 
 /* Selo do ambiente de desenvolvimento (ver seloDev.js) */
 .selo-dev {
-  position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 2000; pointer-events: none;
+  position: fixed; left: 8px; bottom: 8px; z-index: 2000; pointer-events: none;
   padding: 2px 12px; border: 1px solid var(--cor-alerta); border-radius: 999px;
   background: var(--cor-alerta-fundo); color: var(--cor-alerta); font: 700 12px/1.4 Arial, sans-serif; letter-spacing: 0.08em;
 }

@@ -16,6 +16,7 @@ import { setOnUnauthorized } from "./services/api";
 import { AVISO_AUTORIA } from "./autoria";
 import { ConfirmacaoHost } from "./components/ui/Confirmar";
 import { AvisosHost, avisar } from "./components/ui/Avisos";
+import Versao from "./components/Versao";
 import "./App.css";
 
 // Abas do menu e quais papéis enxergam cada uma. O backend também bloqueia
@@ -192,6 +193,7 @@ export default function App() {
             </button>
           </span>
         ))}
+        <Versao />
         <MenuUsuario
           nome={usuario.nome_exibicao || usuario.username}
           itens={doUsuario}
