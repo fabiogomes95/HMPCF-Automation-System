@@ -72,6 +72,8 @@ os itens vão sendo feitos ou entrando na lista.
 
 | 58 | Registro de erros do sistema e das telas (`C:/HMPCF/logs/erros-AAAA-MM.log`) e computador de origem na Auditoria (23/12/2026, migração 0006) | `backend/app/core/erros.py` |
 
+| 59 | Recepção pergunta se é outro paciente quando o nome muda depois de registrar; "Migrar agora" na barra do BPA; aviso de atendimentos não enviados; Painel imprime e abre o resumo do mês; procedência em destaque; lote grande no BPA (23/12/2026) | `frontend/src/pages`, `bpa/bpa_gerador.py` |
+
 ## Pendente
 
 ### Reiniciar o servidor numa janela calma
@@ -86,12 +88,6 @@ Seguir `docs/RECUPERACAO_SERVIDOR.md` passo 3 num banco de teste
 (`hmpcf_restauracao`), conferir contagens e apagar. Última: 22/12/2026
 (restaurou sem erro em 9 s; contagens conferidas).
 
-### Diferenças de design que restam
-
-Caixas do boletim com o azul do navegador, procedência sem destaque em
-Histórico/Correção. Só quando
-essas telas forem mexidas.
-
 ### Testes das telas: ampliar
 
 Há testes da Recepção, do botão Migrar agora e das funções de documento
@@ -103,11 +99,3 @@ Há testes da Recepção, do botão Migrar agora e das funções de documento
 
 Quando um item da lista "Pendente" for feito, mover pra "Feito" com a data e
 o arquivo principal.
-
-## Achados da auditoria ainda em aberto (23/12/2026)
-
-- **Recepção, ficha depois de registrada:** corrigido para CPF e SUS (item 54).
-  Quem começa o próximo paciente pelo **nome**, sem clicar em "Limpar", ainda
-  fica na ficha anterior.
-- **BPA, lote muito grande** (suspeita): mais de 1.500 pacientes diferentes de
-  uma vez pode passar do limite da consulta ao Firebird.

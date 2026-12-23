@@ -10,6 +10,7 @@ import Conferencia from "./Conferencia";
 import Prontuario from "./Prontuario";
 import AtualizarBpa from "./AtualizarBpa";
 import MigrarAgora from "./MigrarAgora";
+import AvisoPendentes from "./AvisoPendentes";
 import "./Bpa.css";
 
 // Aba BPA (faturamento). As telas são do sistema, mas o trabalho é feito pelo
@@ -255,6 +256,10 @@ export default function Bpa() {
               <b>Firebird indisponível:</b> {status.erro_firebird}
               <small>Confira se o Firebird está ligado neste notebook e clique em Recarregar.</small>
             </div>
+          )}
+          {/* a própria Conferência já mostra o detalhe */}
+          {status.ok && aba !== "conferencia" && (
+            <AvisoPendentes atualizar={migracoes} aoAbrir={() => setAba("conferencia")} />
           )}
           {aba === "digitacao" && <Digitacao profissionais={profissionais} migracoes={migracoes} />}
           {aba === "enfermeiros" && <Enfermeiros profissionais={profissionais} />}
