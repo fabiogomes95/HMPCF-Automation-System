@@ -6,9 +6,12 @@ export default defineConfig({
 
   // Dev server — proxy redireciona /api para o backend local
   server: {
-    port: 5173,
+    // Só o ambiente Dev (C:\HMPCF-Dev) usa este servidor: nunca apontar pra produção.
+    host: "127.0.0.1",
+    port: 5174,
     proxy: {
-      "/api": "http://desktop-9c4s1co:8001",
+      "/api": "http://127.0.0.1:8002",
+      "/health": "http://127.0.0.1:8002",
     },
   },
 

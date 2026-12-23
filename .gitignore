@@ -75,3 +75,6 @@ bpa/migracao_relatorios/
 *.csv
 *.tsv
 *.ods
+
+# Ambiente Dev: senhas dos logins de teste e arquivos locais
+/dados/

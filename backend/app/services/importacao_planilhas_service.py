@@ -14,12 +14,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+from app.core.config import settings
 from app.core.exceptions import ValidationError
 
 _BACKEND = Path(__file__).resolve().parents[2]
 _SCRIPT = _BACKEND / "scripts" / "importar_planilhas_recepcao.py"
 _LOG = _BACKEND / "importar_planilhas.log"
-PASTA = r"C:\HMPCF\planilhas_manuais"
+PASTA = settings.PLANILHAS_DIR
 
 _processo: Optional[subprocess.Popen] = None
 _iniciado_em: Optional[datetime] = None

@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     # fica neste arquivo e não no banco (ver app/services/planilha_ajustes_service.py)
     PLANILHA_AJUSTES_FILE: str = "C:/HMPCF/planilha_ajustes.json"
 
+    # Planilhas manuais da recepção (dados reais). O ambiente Dev aponta pra uma
+    # pasta própria, pra "Reimportar" nunca trazer paciente real.
+    PLANILHAS_DIR: str = r"C:\HMPCF\planilhas_manuais"
+
     # Autenticação (sessão por cookie httpOnly — ver app/services/auth_service.py)
     SESSION_COOKIE_NAME: str = "hmpcf_session"
     SESSION_TTL_HOURS: int = 12
