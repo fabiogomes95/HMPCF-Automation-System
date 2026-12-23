@@ -92,9 +92,10 @@ Caixas do boletim com o azul do navegador, procedência sem destaque em
 Histórico/Correção. Só quando
 essas telas forem mexidas.
 
-### Testes automatizados do frontend
+### Testes das telas: ampliar
 
-Ainda não há (backend e BPA têm, e rodam no CI).
+Há testes da Recepção, do botão Migrar agora e das funções de documento
+(`frontend/testes/`, `npm test`, também no CI). Faltam as demais telas.
 
 ---
 

@@ -55,7 +55,7 @@ Testes (dentro de `backend/` e de `bpa/`, cada um com o seu `.venv`):
 - O nome do banco de teste vem da variável de ambiente `TEST_POSTGRES_DB`
   (a linha no `.env` não vale). Nunca apontar para `hmpcf`.
 - Dependências de teste do backend: `requirements-dev.txt`.
-- O frontend não tem suíte de testes.
+- Telas: `npm test` dentro de `frontend/` (vitest, em `frontend/testes/`).
 
 Build (em `frontend/`):
 
