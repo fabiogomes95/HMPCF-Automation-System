@@ -30,6 +30,10 @@ Para pegar a versão nova na hora, sem reiniciar o Windows: atalho
 **HMPCF - Atualizar BPA** na área de trabalho (fecha o BPA, atualiza e liga de
 novo; recusa se a migração estiver rodando).
 
+Notebook que já tem o sistema mas ainda não se atualiza sozinho: dois cliques em
+`bpa\Instalar-BPA.bat` (pode ir num pendrive). Faz o `git pull` e o `instalar.ps1`.
+Onde o atalho de atualizar não existir, o próprio BPA cria ao ligar.
+
 Para ativar num notebook já instalado, rode **uma vez** os três comandos acima.
 O que for enviado ao GitHub chega aos notebooks sozinho: só enviar o que foi
 testado.

@@ -10,7 +10,7 @@ import bpa_gerador as bpa
 from bpa_local import config
 from bpa_local.api.rotas import router
 from bpa_local.cache import cache
-from bpa_local.services import backup_lotes, migracao_auto
+from bpa_local.services import atalho, backup_lotes, migracao_auto
 
 
 @asynccontextmanager
@@ -18,6 +18,7 @@ async def lifespan(app: FastAPI):
     cache.carregar_tudo()
     migracao_auto.executar_se_preciso()  # 1ª abertura do dia: migra em segundo plano
     backup_lotes.iniciar()               # lotes de digitação -> servidor (e dali pro Google Drive)
+    atalho.criar_em_segundo_plano()
     yield
 
 
