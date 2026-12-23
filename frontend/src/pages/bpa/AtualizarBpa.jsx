@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { bpaLocal } from "../../services/bpaLocal";
-import { plural } from "../../utils";
 import { confirmar } from "../../components/ui/Confirmar";
 import { avisar } from "../../components/ui/Avisos";
 
@@ -9,6 +8,17 @@ import { avisar } from "../../components/ui/Avisos";
 
 const FEITO = "hmpcf_bpa_atualizado";
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// Notas de versão na janela de confirmação (BPA antigo não manda)
+function textoNotas(notas) {
+  const MAX = 6;
+  const bloco = (titulo, itens = []) => {
+    if (!itens.length) return "";
+    const resto = itens.length > MAX ? `\n• e mais ${itens.length - MAX}` : "";
+    return `\n\n${titulo}\n${itens.slice(0, MAX).map((t) => `• ${t}`).join("\n")}${resto}`;
+  };
+  return bloco("Novidades", notas?.novidades) + bloco("Correções", notas?.correcoes) || "\n\nMelhorias internas.";
+}
 
 async function voltar(inicioAntes) {
   const limite = Date.now() + 5 * 60 * 1000;
@@ -42,15 +52,13 @@ export default function AtualizarBpa({ status }) {
       if (!r.ok) return avisar(r.erro, "erro");
       if (!r.novas && !r.instalar) return avisar("O BPA já está na versão mais nova.", "info");
 
-      const novidade = r.novas
-        ? `Há ${plural(r.novas, "atualização nova", "atualizações novas")}.`
-        : "Falta concluir a instalação da versão atual.";
+      const novidade = r.novas ? textoNotas(r.notas).trim() : "Falta concluir a instalação da versão atual.";
       const efeito = r.instalar
         ? "O BPA precisa ser reinstalado e reiniciado. O computador não reinicia."
         : "O BPA reinicia sozinho.";
       const sim = await confirmar({
         titulo: "Atualizar o BPA",
-        mensagem: `${novidade}\n${efeito}\n\nTermine o que estiver gravando ou gerando antes de continuar.`,
+        mensagem: `${novidade}\n\n${efeito}\nTermine o que estiver gravando ou gerando antes de continuar.`,
         botao: "Atualizar",
       });
       if (!sim) return;

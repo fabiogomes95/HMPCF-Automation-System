@@ -4,6 +4,7 @@ Quem troca o código é o reiniciar_bpa.ps1, num processo à parte e sem janela,
 porque ele precisa fechar este BPA antes."""
 import hashlib
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -15,7 +16,8 @@ _SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def _git(*args, timeout=10) -> str:
-    r = subprocess.run(["git", "-C", str(RAIZ), *args], capture_output=True, text=True, timeout=timeout,
+    r = subprocess.run(["git", "-C", str(RAIZ), *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=timeout,
                        creationflags=_SEM_JANELA, check=True)
     return r.stdout.strip()
 
@@ -41,6 +43,22 @@ def _instalador_pendente() -> bool:
     return feito.upper() != hashlib.sha256(instalar.read_bytes()).hexdigest().upper()
 
 
+# Só o que muda alguma coisa neste notebook: o BPA e as telas dele
+_DO_BPA = ("bpa", "frontend/src/pages/bpa", "frontend/src/services/bpaLocal.js")
+
+
+def notas(de: str = "HEAD", ate: str = "origin/main") -> dict:
+    """Notas de versão, tiradas dos títulos dos commits ("feat: ..." e "fix: ...")."""
+    titulos = _git("log", "--no-merges", "--format=%s", f"{de}..{ate}", "--", *_DO_BPA).splitlines()
+    saida = {"novidades": [], "correcoes": []}
+    for titulo in titulos:
+        m = re.match(r"(feat|fix)(\([^)]*\))?!?:\s*(.+)", titulo)
+        if m:
+            texto = m.group(3).strip()
+            saida["novidades" if m.group(1) == "feat" else "correcoes"].append(texto[0].upper() + texto[1:])
+    return saida
+
+
 def verificar() -> dict:
     try:
         # sem capturar a saída: com rede ruim o prazo vale mesmo
@@ -49,9 +67,10 @@ def verificar() -> dict:
                        env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
         novas = int(_git("rev-list", "--count", "HEAD..origin/main"))
         mudou = bool(novas) and bool(_git("diff", "--name-only", "HEAD", "origin/main", "--", "bpa/instalar.ps1"))
+        novidades = notas() if novas else {"novidades": [], "correcoes": []}
     except Exception:
         return {"ok": False, "erro": "Não consegui falar com o GitHub. Confira a internet deste notebook."}
-    return {"ok": True, "novas": novas, "instalar": mudou or _instalador_pendente()}
+    return {"ok": True, "novas": novas, "instalar": mudou or _instalador_pendente(), "notas": novidades}
 
 
 def aplicar(instalar: bool, extras: tuple = ()) -> None:

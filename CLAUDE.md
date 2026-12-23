@@ -130,7 +130,9 @@ não se corrige sem pedido.
 
 ## Forma de trabalhar
 
-- Commits em português, `tipo(escopo): texto` (feat, fix, chore).
+- Commits em português, `tipo(escopo): texto` (feat, fix, chore). O texto de
+  `feat` e `fix` aparece nas notas de versão do botão Atualizar do BPA: escrever
+  com acento e em linguagem de quem usa, sem nome de arquivo.
   **Nunca** `Co-Authored-By`, "Generated with Claude Code" ou qualquer
   assinatura de IA.
 - Rodar testes e build antes de commitar. Bug corrigido ganha teste.
