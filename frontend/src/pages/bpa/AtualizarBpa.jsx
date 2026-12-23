@@ -17,7 +17,7 @@ function textoNotas(notas) {
     const resto = itens.length > MAX ? `\n• e mais ${itens.length - MAX}` : "";
     return `\n\n${titulo}\n${itens.slice(0, MAX).map((t) => `• ${t}`).join("\n")}${resto}`;
   };
-  return bloco("Novidades", notas?.novidades) + bloco("Correções", notas?.correcoes) || "\n\nMelhorias internas.";
+  return bloco("Novidades", notas?.novidades) + bloco("Correções", notas?.correcoes) || "\n\nCorreções e melhorias.";
 }
 
 async function voltar(inicioAntes) {
