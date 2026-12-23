@@ -37,9 +37,17 @@ function termoImpresso(q) {
   return n.length === 11 ? formatCPF(n) : n.length === 15 ? formatCNS(n) : q;
 }
 
+// De onde veio a entrada. Se está no sistema, é o que vale; a planilha só é
+// citada (arquivo e linha, pra conferir) quando a entrada existe apenas nela.
+// O nº interno do atendimento só interessa à TI.
+function origemDaEntrada(e, ti) {
+  if (!e.fontes.includes("sistema")) return e.origens.join(" · ");
+  return ti && e.atendimento_id ? `Sistema · nº ${e.atendimento_id}` : "Sistema";
+}
+
 // Com vários pacientes no resultado cada um vem fechado (só o resumo) e abre
 // no clique; com um só, já vem aberto. Na impressão saem todos abertos (CSS).
-function Pessoa({ p, abertoInicial, mostrarFonte, onAbrirRecepcao }) {
+function Pessoa({ p, abertoInicial, mostrarFonte, ti, onAbrirRecepcao }) {
   const documento = p.cpf || p.cns;
   const [aberto, setAberto] = useState(abertoInicial);
   const porAno = {};
@@ -88,7 +96,7 @@ function Pessoa({ p, abertoInicial, mostrarFonte, onAbrirRecepcao }) {
           <h3>{ano} <span>{formatNumero(porAno[ano].length)}</span></h3>
           <ul>
             {porAno[ano].map((e, i) => (
-              <li key={`${e.data}-${i}`} title={e.origens.join("\n")}>
+              <li key={`${e.data}-${i}`} title={origemDaEntrada(e, ti)}>
                 <span className="en-data">{fmtData(e.data)} <small>{diaSemana(e.data)}</small></span>
                 <span className="en-hora">{e.hora || "—"}</span>
                 <span className="en-reg">{e.registro != null ? <>Reg. <b>{e.registro}</b></> : ""}</span>
@@ -98,13 +106,10 @@ function Pessoa({ p, abertoInicial, mostrarFonte, onAbrirRecepcao }) {
                   )}
                   {/* Destaque por exceção: "Sistema" é o normal e não ganha selo;
                       "Planilha" só quando a busca junta as duas fontes. */}
-                  {mostrarFonte && e.fontes.includes("planilha") && <span className="en-tag en-tag-planilha">Planilha</span>}
+                  {mostrarFonte && !e.fontes.includes("sistema") && <span className="en-tag en-tag-planilha">Planilha</span>}
                   {e.pelo_nome && <span className="en-tag en-tag-nome" title="Linha da planilha sem CPF — achada pelo nome. Confira.">pelo nome</span>}
                 </span>
-                <span className="en-origem">
-                  {[...e.origens.filter((o) => o !== "Sistema"), e.atendimento_id ? `nº ${e.atendimento_id}` : null]
-                    .filter(Boolean).join(" · ")}
-                </span>
+                <span className="en-origem">{origemDaEntrada(e, ti)}</span>
               </li>
             ))}
           </ul>
@@ -118,7 +123,7 @@ function Pessoa({ p, abertoInicial, mostrarFonte, onAbrirRecepcao }) {
 // Versão de impressão / PDF (na tela não aparece): tabela de colunas fixas, um
 // bloco por paciente. O nome e os títulos das colunas ficam no thead, que o
 // navegador repete quando o paciente continua na folha seguinte.
-function PessoaImpressa({ p }) {
+function PessoaImpressa({ p, ti }) {
   const porAno = {};
   p.entradas.forEach((e) => { (porAno[e.data.slice(0, 4)] ||= []).push(e); });
   const anos = Object.keys(porAno).sort((a, b) => b - a);
@@ -126,8 +131,7 @@ function PessoaImpressa({ p }) {
 
   const linha = (e, i) => {
     const proc = e.procedencia ? ROTULO_PROCEDENCIA[e.procedencia] || ROTULO_IMPRESSO[e.procedencia] || e.procedencia : null;
-    const origem = [...e.origens.filter((o) => o !== "Sistema"), e.atendimento_id ? `nº ${e.atendimento_id}` : null]
-      .filter(Boolean).join(" · ");
+    const origem = origemDaEntrada(e, ti);
     return (
       <tr key={`${e.data}-${i}`}>
         <td>{fmtData(e.data)} <small>{diaSemana(e.data)}</small></td>
@@ -170,7 +174,7 @@ function PessoaImpressa({ p }) {
               </div>
             </th>
           </tr>
-          <tr className="imp-colunas"><th>Data</th><th>Hora</th><th>Procedência</th><th>Registro</th><th>Nº / origem</th></tr>
+          <tr className="imp-colunas"><th>Data</th><th>Hora</th><th>Procedência</th><th>Registro</th><th>Origem</th></tr>
         </thead>
         {anos.map((ano) => {
           const [primeira, ...resto] = porAno[ano];
@@ -353,11 +357,12 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
                 p={p}
                 abertoInicial={resultado.pessoas.length === 1}
                 mostrarFonte={resultado.fonte === "ambos"}
+                ti={podeImportar}
                 onAbrirRecepcao={onAbrirRecepcao}
               />
             ))}
             <div className="en-impresso">
-              {resultado.pessoas.map((p, i) => <PessoaImpressa key={`${p.cpf || p.nome}-${i}`} p={p} />)}
+              {resultado.pessoas.map((p, i) => <PessoaImpressa key={`${p.cpf || p.nome}-${i}`} p={p} ti={podeImportar} />)}
             </div>
           </>
         )

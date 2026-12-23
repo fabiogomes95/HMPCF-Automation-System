@@ -115,8 +115,9 @@ def _juntar(entradas: list[dict]) -> list[dict]:
             ult["fontes"].append(e["fonte"])
             ult["origens"].append(e["origem"])
             ult["pelo_nome"] = ult["pelo_nome"] and e["pelo_nome"]
-            if e["fonte"] == "sistema":  # registro/procedência vêm só do sistema
+            if e["fonte"] == "sistema":  # o sistema manda: hora, registro e procedência
                 ult.update(_do_atendimento(e))
+                ult["hora"] = e["hora"]
             continue
         juntas.append({"data": e["data"], "hora": e["hora"], "fontes": [e["fonte"]],
                        "origens": [e["origem"]], "pelo_nome": e["pelo_nome"], **_do_atendimento(e)})
@@ -150,21 +151,27 @@ def _agrupar(linhas: list[dict]) -> list[dict]:
     pessoas = []
     for chave, itens in grupos.items():
         entradas = _juntar(itens)
-        # Nome que mais aparece; no empate, o do cadastro do sistema (com
-        # acento, o oficial), e não o que vier primeiro na ordem das datas.
-        do_sistema = {i["nome"] for i in itens if i["fonte"] == "sistema"}
+        # O cadastro do sistema manda (nome com acento, nascimento e SUS); a
+        # planilha só preenche o que ele não tem.
         contagem = Counter(i["nome"] for i in itens if i["nome"])
-        nomes = Counter(dict(sorted(contagem.items(), key=lambda kv: (-kv[1], kv[0] not in do_sistema))))
-        nasc = Counter(i["nascimento"] for i in itens if i["nascimento"])
-        cns = Counter(i["cns"] for i in itens if i["cns"])
+        do_sistema = [i for i in itens if i["fonte"] == "sistema"]
+
+        def preferido(campo: str):
+            for fonte in (do_sistema, itens):
+                valores = Counter(i[campo] for i in fonte if i[campo])
+                if valores:
+                    return valores.most_common(1)[0][0]
+            return None
+
+        nome, nasc, cns = preferido("nome") or "", preferido("nascimento"), preferido("cns")
         pessoas.append({
-            "nome": nomes.most_common(1)[0][0] if nomes else "",
-            "outros_nomes": [n for n, _ in nomes.most_common()[1:4]],
+            "nome": nome,
+            "outros_nomes": [n for n, _ in contagem.most_common() if n != nome][:3],
             # cadastros do sistema dessa pessoa (vazio se só está nas planilhas) -- pra auditoria
             "paciente_ids": sorted({i["paciente_id"] for i in itens if i.get("paciente_id")}),
             "cpf": chave[1] if chave[0] == "C" else None,
-            "cns": cns.most_common(1)[0][0] if cns else None,
-            "nascimento": nasc.most_common(1)[0][0].isoformat() if nasc else None,
+            "cns": cns,
+            "nascimento": nasc.isoformat() if nasc else None,
             "total": len(entradas),
             "primeira": entradas[0]["data"].isoformat(),
             "ultima": entradas[-1]["data"].isoformat(),
