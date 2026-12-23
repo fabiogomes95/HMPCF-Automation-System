@@ -36,7 +36,7 @@ export default function AvisoPendentes({ atualizar, aoAbrir }) {
   const lista = dias.slice(0, 5).map((d) => `${d.data.slice(0, 5)} (${d.faltam})`).join(", ");
 
   return (
-    <div className="bp-aviso alerta" style={{ marginTop: 0, marginBottom: 16 }} role="status">
+    <div className="bp-aviso alerta" style={{ marginTop: 0, marginBottom: 10, padding: "6px 12px" }} role="status">
       <div className="bp-linha" style={{ alignItems: "center" }}>
         <span style={{ flex: 1 }}>
           <b>{plural(total, "atendimento ainda não enviado", "atendimentos ainda não enviados")}</b>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bpaLocal, arquivoGerado, arquivoParaData, fmtCpf, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
 import { plural } from "../../utils";
+import MigrarAgora from "./MigrarAgora";
 import { confirmar as pedirConfirmacao } from "../../components/ui/Confirmar"; // a tela já tem uma função confirmar()
 
 // Digitação = MÉDICOS. Enfermeiros ficam na aba Enfermeiros (dividem os CPFs
@@ -55,8 +56,8 @@ function SituacaoDia({ s, carregando, aoAtualizar }) {
   );
 }
 
-// `migracoes` muda depois do "Migrar agora" da barra de estado: refaz a busca
-export default function Digitacao({ profissionais, migracoes }) {
+// `migracoes` muda depois do "Migrar agora": refaz a busca
+export default function Digitacao({ profissionais, migracoes, migrando, aoMigrar }) {
   // ── 1. dia e médico
   const [data, setData] = useState(""); // sem data padrão: digitam o mês seguinte, pulando dias entre os 2 notebooks
   const [buscaMedico, setBuscaMedico] = useState("");
@@ -380,14 +381,17 @@ export default function Digitacao({ profissionais, migracoes }) {
       </div>
 
       <section className="bp-cartao">
-        <h2>2. Pacientes atendidos</h2>
-        <p className="bp-desc">
-          Digite o CPF ou o nome, escolha com <span className="bp-tecla">↑</span> <span className="bp-tecla">↓</span> ou <span className="bp-tecla">Tab</span> e
-          aperte <span className="bp-tecla">Enter</span> para gravar. Digite <b>sem doc</b> para ver todos os pacientes sem documento.
-        </p>
+        <div className="bp-cartao-topo">
+          <h2>2. Pacientes atendidos</h2>
+          <MigrarAgora ocupado={migrando} aoTerminar={aoMigrar} />
+        </div>
         <input ref={buscaRef} className="bp-campo" value={q} disabled={!sessao} autoComplete="off"
                placeholder={sessao ? "CPF ou nome do paciente" : "Confirme o dia e o médico primeiro"}
                onChange={(e) => setQ(e.target.value)} onKeyDown={teclaBusca} />
+        <p className="bp-dica">
+          Digite o CPF ou o nome, escolha com <span className="bp-tecla">↑</span> <span className="bp-tecla">↓</span> ou <span className="bp-tecla">Tab</span> e
+          aperte <span className="bp-tecla">Enter</span> para gravar. Digite <b>sem doc</b> para ver todos os pacientes sem documento.
+        </p>
         {msg && <div className={`bp-aviso ${msg.tipo === "ok" ? "ok" : "erro"}`}>{msg.texto}</div>}
 
         {q.trim().length >= 2 && (

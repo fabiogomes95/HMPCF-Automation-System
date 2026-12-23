@@ -3,7 +3,7 @@ import { bpaLocal } from "../../services/bpaLocal";
 import { plural } from "../../utils";
 import { avisar } from "../../components/ui/Avisos";
 
-// Botão "Migrar agora" da barra de estado: paciente lançado agora numa folha A4
+// Botão "Migrar agora" do card de pacientes: paciente lançado agora numa folha A4
 // ainda não está no Firebird deste notebook -- leva na hora (a mesma migração da
 // abertura do dia).
 export default function MigrarAgora({ ocupado, aoTerminar }) {
@@ -36,7 +36,7 @@ export default function MigrarAgora({ ocupado, aoTerminar }) {
       className="bp-btn-sec"
       onClick={migrar}
       disabled={rodando || ocupado}
-      title="Paciente lançado agora numa folha A4 e não aparece? Traz os atendidos na recepção nos últimos 40 dias."
+      title="Paciente lançado agora na folha A4 e não aparece? Traz os atendidos na recepção nos últimos 40 dias."
     >
       {rodando || ocupado ? "Migrando…" : "Migrar agora"}
     </button>

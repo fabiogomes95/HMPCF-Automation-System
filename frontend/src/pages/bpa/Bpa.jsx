@@ -9,7 +9,6 @@ import Migracao from "./Migracao";
 import Conferencia from "./Conferencia";
 import Prontuario from "./Prontuario";
 import AtualizarBpa from "./AtualizarBpa";
-import MigrarAgora from "./MigrarAgora";
 import AvisoPendentes from "./AvisoPendentes";
 import "./Bpa.css";
 
@@ -42,32 +41,31 @@ function hora(iso) {
   return iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
 }
 
-// Linha da migração automática do dia, embaixo do título
-function LinhaMigracaoAuto({ m }) {
+// Migração automática do dia, num trecho curto da barra de estado
+function MigracaoNaBarra({ m }) {
   if (!m || m.situacao === "nunca") return null;
-  const hojeISO = dataLocalISO();
+  let texto, cor, dica;
   if (m.situacao === "rodando") {
-    const pct = m.total ? ` · ${Math.round((m.i / m.total) * 100)}%` : "";
-    return <p className="bp-sub andamento">⟳ Migração automática de hoje em andamento{pct}…</p>;
+    texto = `Migrando${m.total ? ` ${Math.round((m.i / m.total) * 100)}%` : ""}…`;
+    cor = "var(--bp-azul)";
+    dica = "Migração automática de hoje em andamento";
+  } else if (m.situacao === "erro") {
+    texto = `Migração falhou (${hora(m.fim)})`;
+    cor = "var(--bp-erro)";
+    dica = `${m.erro} — tenta de novo sozinha em alguns minutos`;
+  } else if (m.situacao === "ok" && m.data === dataLocalISO()) {
+    texto = `Migração ${hora(m.fim)} (+${fmtNum(m.inseridos)})${m.erros ? ` · ${plural(m.erros, "erro", "erros")}` : ""}`;
+    cor = m.erros ? "var(--bp-alerta)" : undefined;
+    dica = `Migração automática de hoje: ${plural(m.inseridos, "paciente novo", "pacientes novos")}${m.erros ? " — veja a aba Migração" : ""}`;
+  } else {
+    return null;
   }
-  if (m.situacao === "erro") {
-    return <p className="bp-sub erro">✕ Migração automática falhou ({hora(m.fim)}): {m.erro} — tenta de novo sozinha em alguns minutos</p>;
-  }
-  if (m.situacao === "ok" && m.data === hojeISO) {
-    return (
-      <p className="bp-sub ok">
-        ✓ Migração automática de hoje ({hora(m.fim)}): {fmtNum(m.inseridos)} pacientes novos
-        {m.erros ? ` · ${plural(m.erros, "erro", "erros")} — veja a aba Migração` : ""}
-      </p>
-    );
-  }
-  return null;
-}
-
-// Caminho da pasta de lotes encurtado pra barra de estado (o completo fica no title)
-function caminhoCurto(p) {
-  const partes = String(p).split(/[\\/]+/).filter(Boolean);
-  return partes.length > 2 ? `.../${partes.slice(-2).join("/")}` : String(p);
+  return (
+    <>
+      <span className="sep">·</span>
+      <span style={{ color: cor }} title={dica}>{texto}</span>
+    </>
+  );
 }
 
 export default function Bpa() {
@@ -148,12 +146,6 @@ export default function Bpa() {
 
   return (
     <div className="bpa">
-      <div className="bp-topo">
-        <div>
-          <h1>BPA</h1>
-          <p className="bp-sub">Faturamento SUS: digitação dos atendimentos de médicos e enfermeiros e geração dos arquivos para importar no BPA Magnético</p>
-          {ligado && <LinhaMigracaoAuto m={status.migracao_auto} />}
-        </div>
         <div className="bp-estado">
           {antigo ? (
             <>
@@ -171,36 +163,30 @@ export default function Bpa() {
           ) : (
             <>
               <span className={`bp-pontinho${status.ok ? "" : " aviso"}`} />
-              <b>BPA deste notebook ligado</b>
+              <b title={status.pasta_lotes ? `Lotes de digitação em ${status.pasta_lotes}` : undefined}>BPA ligado</b>
               <span className="sep">·</span>
               {status.ok ? <span>Firebird OK</span> : <span style={{ color: "var(--bp-erro)" }}>Firebird com erro</span>}
               <span className="sep">·</span>
-              <span>{fmtNum(status.pacientes)} pacientes</span>
+              <span title="Pacientes no Firebird deste notebook">{fmtNum(status.pacientes)} pac.</span>
               <span className="sep">·</span>
-              <span>{fmtNum(status.profissionais)} profissionais</span>
+              <span title="Profissionais">{fmtNum(status.profissionais)} prof.</span>
               <SeloBackup b={status.backup_lotes} />
-              {status.pasta_lotes && (
-                <span className="sep" title="Onde este notebook grava os lotes de digitação">·</span>
-              )}
-              {status.pasta_lotes && <span title={`Onde este notebook grava os lotes de digitação: ${status.pasta_lotes}`}>lotes: {caminhoCurto(status.pasta_lotes)}</span>}
+              <MigracaoNaBarra m={status.migracao_auto} />
               {status.numero && (
                 // âmbar só quando este notebook está atrás das telas do servidor
                 status.numero === VERSAO
                   ? <span title="Versão do BPA deste notebook">versão {status.numero}</span>
                   : <span className="bp-tag alerta">versão {status.numero} (há uma nova)</span>
               )}
-              <MigrarAgora
-                ocupado={status.migracao_auto?.situacao === "rodando"}
-                aoTerminar={() => { setMigracoes((n) => n + 1); recarregar(); }}
-              />
+              <span className="bp-estado-fim">
               <button className="bp-btn-sec" onClick={recarregar} disabled={recarregando}>
                 {recarregando ? "Recarregando…" : "Recarregar"}
               </button>
               {/* BPA antigo não informa a versão: ainda não tem o botão */}
               {status.versao && <AtualizarBpa status={status} />}
+              </span>
             </>
           )}
-        </div>
       </div>
 
       <nav className="bp-grupos" aria-label="Seções do BPA">
@@ -261,7 +247,14 @@ export default function Bpa() {
           {status.ok && aba !== "conferencia" && (
             <AvisoPendentes atualizar={migracoes} aoAbrir={() => setAba("conferencia")} />
           )}
-          {aba === "digitacao" && <Digitacao profissionais={profissionais} migracoes={migracoes} />}
+          {aba === "digitacao" && (
+            <Digitacao
+              profissionais={profissionais}
+              migracoes={migracoes}
+              migrando={status.migracao_auto?.situacao === "rodando"}
+              aoMigrar={() => { setMigracoes((n) => n + 1); recarregar(); }}
+            />
+          )}
           {aba === "enfermeiros" && <Enfermeiros profissionais={profissionais} />}
           {aba === "nutricao" && <Nutricao />}
           {aba === "migracao" && <Migracao migracaoAuto={status.migracao_auto} aoTerminar={recarregar} />}
