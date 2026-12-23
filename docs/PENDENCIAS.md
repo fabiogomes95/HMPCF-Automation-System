@@ -95,3 +95,14 @@ Ainda não há (backend e BPA têm, e rodam no CI).
 
 Quando um item da lista "Pendente" for feito, mover pra "Feito" com a data e
 o arquivo principal.
+
+## Achados da auditoria ainda em aberto (23/12/2026)
+
+- **Recepção, ficha depois de registrada:** sem clicar em "Limpar", digitar o
+  próximo paciente mantém o botão em "✓ Registrado", e o "Imprimir" imprime sem
+  gravar. Achado lendo o código (`frontend/src/pages/Recepcao.jsx`), não
+  reproduzido na tela.
+- **BPA, folha e sequência** (suspeita): o lançamento direto conta os registros
+  já lançados; uma exclusão no BPA Magnético pode fazer repetir um número.
+- **BPA, lote muito grande** (suspeita): mais de 1.500 pacientes diferentes de
+  uma vez pode passar do limite da consulta ao Firebird.
