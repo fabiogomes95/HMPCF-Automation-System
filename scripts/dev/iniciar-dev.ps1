@@ -1,8 +1,9 @@
-# Sobe o ambiente de DESENVOLVIMENTO em http://127.0.0.1:8002 (so neste PC).
+# Sobe o ambiente de DESENVOLVIMENTO em http://127.0.0.1:8002 (so neste PC)
+# ou, com -NaRede, no endereco da rede do hospital (nunca pelo Tailscale).
 # Ctrl+C encerra. Nao deixar ligado a toa: o servidor tem pouca memoria.
 #   powershell -ExecutionPolicy Bypass -File C:\HMPCF-Dev\scripts\dev\iniciar-dev.ps1
 #   -SemBuild  nao remonta as telas
-param([switch]$SemBuild)
+param([switch]$SemBuild, [switch]$NaRede)
 
 $Raiz = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $Env_ = Join-Path $Raiz "backend\.env"
@@ -25,10 +26,16 @@ if (-not $SemBuild) {
     Pop-Location
     if ($codigo -ne 0) { Write-Host "As telas nao compilaram." -ForegroundColor Red; exit 1 }
 }
-Write-Host "Dev em http://127.0.0.1:8002  (Ctrl+C para encerrar)" -ForegroundColor Yellow
+$Endereco = "127.0.0.1"
+if ($NaRede) {
+    # so o endereco da rede local: assim o Tailscale (100.x) nao alcanca
+    $Endereco = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -like "192.168.*" } | Select-Object -First 1).IPAddress
+    if (-not $Endereco) { Write-Host "Nao achei o endereco da rede local." -ForegroundColor Red; exit 1 }
+}
+Write-Host "Dev em http://${Endereco}:8002  (Ctrl+C para encerrar)" -ForegroundColor Yellow
 Push-Location (Join-Path $Raiz "backend")
 try {
-    & ".venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port 8002 --no-access-log
+    & ".venv\Scripts\python.exe" -m uvicorn app.main:app --host $Endereco --port 8002 --no-access-log
 } finally {
     Pop-Location
     Write-Host "Dev encerrado."

@@ -31,7 +31,7 @@ Ler antes de mexer: `README.pt-BR.md` (operação), `docs/ARQUITETURA.md`,
   `main`, juntando os `feat`/`fix` acumulados.
 
 - Nada se edita na pasta de produção. O Dev tem banco `hmpcf_dev` (só dados
-  inventados), porta 8002, só neste PC:
+  inventados), porta 8002 (`-NaRede` para abrir na rede do hospital):
   `powershell -ExecutionPolicy Bypass -File scripts\dev\iniciar-dev.ps1`.
 - Logins do Dev em `dados\logins-dev.txt`; recriar dados: `scripts\dev\popular_dev.py`.
 - O `atualizar.ps1` não aplica migração: essa continua à mão, com backup.
