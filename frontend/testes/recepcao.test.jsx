@@ -10,7 +10,7 @@ vi.mock("../src/services/api", () => ({
 }));
 
 import * as api from "../src/services/api";
-import Recepcao from "../src/pages/Recepcao";
+import Recepcao, { outroPaciente } from "../src/pages/Recepcao";
 import { ConfirmacaoHost } from "../src/components/ui/Confirmar";
 
 const campo = (nome) => document.querySelector(`input[name="${nome}"]`);
@@ -71,5 +71,17 @@ describe("Recepção depois de registrar", () => {
     fireEvent.click(imprimir);
     await waitFor(() => expect(botao().textContent).toContain("Registrado"));
     expect(api.criarAtendimento).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("o que é outro paciente", () => {
+  it.each([
+    ["MARIA DA SILVA", "MARIA JOSE SANTOS", true], // mesmo primeiro nome, outra pessoa
+    ["PESSOA TESTE UM", "PESSOA TESTE DOIS", true],
+    ["JOAO SOUZA", "JOAO SOUSA", false], // correção de letra
+    ["JOAO SOUZA", "JOAO SOUZA FILHO", false], // completou o nome
+    ["JOAO SOUZA FILHO", "JOAO SOUZA", false],
+  ])("%s -> %s", (antes, depois, esperado) => {
+    expect(outroPaciente(antes, depois)).toBe(esperado);
   });
 });

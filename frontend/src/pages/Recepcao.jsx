@@ -63,6 +63,27 @@ function uc(v) {
 // Até 22/12/2026 o endereço do botão Família ficava no navegador sem prazo.
 localStorage.removeItem("ultimo_endereco");
 
+// Nome escrito por cima de um já registrado é de outra pessoa? Completar o nome
+// ou corrigir até 2 letras não é. Comparar só o primeiro nome não serve: há
+// Marias e Josés demais.
+export function outroPaciente(antes, depois) {
+  const limpo = (n) => (n || "").trim().toUpperCase().replace(/\s+/g, " ");
+  const a = limpo(antes), b = limpo(depois);
+  if (!a || !b || a.startsWith(b) || b.startsWith(a)) return false;
+  // quantas letras mudaram de um pro outro (distância de edição)
+  let linha = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = linha[0];
+    linha[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const acima = linha[j];
+      linha[j] = Math.min(linha[j] + 1, linha[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = acima;
+    }
+  }
+  return linha[b.length] > 2;
+}
+
 export default function Recepcao({ edicao = null, manual = null, onVoltar = null, documentoInicial = null }) {
   const [form, setForm] = useState({ ...vazio });
   const [pacienteId, setPacienteId] = useState(null);
@@ -527,14 +548,13 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   }
 
   // Mesmo caso, começando pelo nome: a recepção escreve o próximo paciente por
-  // cima. Aqui só pergunta (pode ser correção de uma letra), e só quando o
-  // primeiro nome mudou -- ao sair do campo, não a cada tecla.
+  // cima. Aqui só pergunta (pode ser correção do nome), ao sair do campo e não a
+  // cada tecla.
   async function conferirNomeRegistrado() {
     if (edicao || manual || !registradoRef.current) return;
-    const primeiro = (n) => (n || "").trim().split(/\s+/)[0];
     const novo = (formRef.current.nome || "").trim();
     const antes = docsRegistradosRef.current.nome;
-    if (!novo || primeiro(novo) === primeiro(antes)) return;
+    if (!outroPaciente(antes, novo)) return;
     const outro = await confirmar({
       titulo: "Outro paciente?",
       mensagem: `O atendimento de ${antes} já foi registrado.\n${novo} é outro paciente?`,
