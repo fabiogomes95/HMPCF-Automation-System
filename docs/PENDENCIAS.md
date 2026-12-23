@@ -64,6 +64,7 @@ os itens vão sendo feitos ou entrando na lista.
 | 51 | BPA local só atende por localhost/127.0.0.1 e só abre `.txt` da pasta de lotes (22/12/2026) | `bpa/bpa_local/main.py`, `bpa/bpa_gerador.py` |
 | 52 | Endereço do botão Família some ao sair ou fechar o navegador (22/12/2026) | `frontend/src/pages/Recepcao.jsx` |
 | 53 | Backup feito antes das 23h não cancela mais o da noite (23/12/2026) | `scripts/servidor/agendador_backup.py` |
+| 54 | Recepção: outro CPF/SUS digitado depois de registrar começa uma ficha nova (23/12/2026) | `frontend/src/pages/Recepcao.jsx` |
 
 ## Pendente
 
@@ -98,10 +99,9 @@ o arquivo principal.
 
 ## Achados da auditoria ainda em aberto (23/12/2026)
 
-- **Recepção, ficha depois de registrada:** sem clicar em "Limpar", digitar o
-  próximo paciente mantém o botão em "✓ Registrado", e o "Imprimir" imprime sem
-  gravar. Achado lendo o código (`frontend/src/pages/Recepcao.jsx`), não
-  reproduzido na tela.
+- **Recepção, ficha depois de registrada:** corrigido para CPF e SUS (item 54).
+  Quem começa o próximo paciente pelo **nome**, sem clicar em "Limpar", ainda
+  fica na ficha anterior.
 - **BPA, folha e sequência** (suspeita): o lançamento direto conta os registros
   já lançados; uma exclusão no BPA Magnético pode fazer repetir um número.
 - **BPA, lote muito grande** (suspeita): mais de 1.500 pacientes diferentes de

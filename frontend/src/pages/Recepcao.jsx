@@ -271,6 +271,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   function handleCPFChange(e) {
     const raw = apenasNumeros(e.target.value).slice(0, 11);
     descartarBuscaSeMudou(raw, 11);
+    novaFichaSeRegistrada("num_cpf", raw);
     if (raw.length >= 1) congelarRelogio();
     setForm((prev) => ({ ...prev, num_cpf: raw }));
     if (raw.length === 11 && !validarCPF(raw)) {
@@ -289,6 +290,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   function handleCNSChange(e) {
     const raw = apenasNumeros(e.target.value).slice(0, 15);
     descartarBuscaSeMudou(raw, 15);
+    novaFichaSeRegistrada("cns", raw);
     if (raw.length >= 1) congelarRelogio();
     setForm((prev) => ({ ...prev, cns: raw }));
     if (raw.length === 15 && !validarCNS(raw)) {
@@ -511,7 +513,19 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     }
   }
 
+  // Atendimento já gravado e outro CPF/SUS digitado sem clicar em Limpar: é o
+  // próximo paciente. Sem isso o Imprimir saía sem gravar, na ficha anterior.
+  function novaFichaSeRegistrada(campo, valor) {
+    if (edicao || manual || !registradoRef.current || valor === form[campo]) return;
+    limparFicha();
+  }
+
   function handleLimpar() {
+    limparFicha();
+    cpfRef.current?.focus();
+  }
+
+  function limparFicha() {
     setRelogioAtivo(true);
     setRegistrado(false);
     registradoRef.current = false;
@@ -528,7 +542,6 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     cidadeEditadaRef.current = false;
     estadoEditadaRef.current = false;
     setAtdInfo({ data: dataAtual(), hora: horaAtual(), registro: "" });
-    cpfRef.current?.focus();
   }
 
   // Outro PC pode ter cadastrado o mesmo CPF/CNS entre a busca e o Registrar:
