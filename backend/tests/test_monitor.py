@@ -9,10 +9,18 @@ _ARQUIVO = Path(__file__).resolve().parents[2] / "scripts" / "servidor" / "monit
 
 
 @pytest.fixture
-def monitor(monkeypatch, tmp_path):
+def monitor_real():
     spec = importlib.util.spec_from_file_location("monitor_hmpcf", _ARQUIVO)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
+    return m
+
+
+@pytest.fixture
+def monitor(monitor_real, monkeypatch, tmp_path):
+    m = monitor_real
+    monkeypatch.setattr(m, "disco_livre_gb", lambda: 100.0)
+    monkeypatch.setattr(m, "memoria_livre_mb", lambda: 2000)
     cert = tmp_path / "hmpcf.crt"
     cert.write_text("x")
     m.CERT_TLS = cert
@@ -52,3 +60,30 @@ def test_sem_https_instalado_nao_avisa(monitor, monkeypatch):
     monitor.ciclo(estado)
     monitor.ciclo(estado)
     assert monitor.avisos == []
+
+
+def test_avisa_disco_quase_cheio_uma_vez_por_dia(monitor, monkeypatch):
+    estado = {}
+    monkeypatch.setattr(monitor, "disco_livre_gb", lambda: 9.0)
+    monitor.ciclo(estado)
+    monitor.ciclo(estado)
+    assert len(monitor.avisos) == 1 and "disco" in monitor.avisos[0]
+    monkeypatch.setattr(monitor, "disco_livre_gb", lambda: 80.0)
+    monitor.ciclo(estado)
+    assert len(monitor.avisos) == 2 and "normal" in monitor.avisos[1]
+
+
+def test_memoria_so_avisa_se_continuar_baixa(monitor, monkeypatch):
+    estado = {}
+    monkeypatch.setattr(monitor, "memoria_livre_mb", lambda: 200)
+    monitor.ciclo(estado)
+    monitor.ciclo(estado)
+    assert monitor.avisos == []  # um pico não é problema
+    monitor.ciclo(estado)
+    monitor.ciclo(estado)
+    assert len(monitor.avisos) == 1 and "memória" in monitor.avisos[0]
+
+
+def test_le_disco_e_memoria_desta_maquina(monitor_real):
+    assert monitor_real.disco_livre_gb() > 0
+    assert monitor_real.memoria_livre_mb() > 0

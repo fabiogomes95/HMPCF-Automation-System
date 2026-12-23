@@ -68,6 +68,8 @@ os itens vão sendo feitos ou entrando na lista.
 | 55 | BPA: exclusão no BPA Magnético não faz repetir folha/sequência (23/12/2026) | `bpa/bpa_gerador.py`, `bpa/bpa_local/services/nutricao.py` |
 | 56 | Impressão do Histórico no padrão: cabeçalho, rodapé, tabela e destaque por exceção (23/12/2026) | `frontend/src/pages/Historico.jsx` |
 
+| 57 | Monitor avisa disco quase cheio e memória baixa; atualizar.ps1 reinicia o monitor quando ele muda (23/12/2026) | `scripts/servidor/monitor.py` |
+
 ## Pendente
 
 ### Reiniciar o servidor numa janela calma

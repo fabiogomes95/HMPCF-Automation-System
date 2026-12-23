@@ -8,6 +8,8 @@ do backup -- o Agendador de Tarefas do Windows deste servidor não é confiável
              certificado (avisa 14 dias antes de vencer)
   - banco:   porta 5432 do PostgreSQL aceitando conexão
   - backup:  mesma regra da faixa do Painel (app/services/backup_status.py)
+  - máquina: disco com menos de 15 GB livres (1 aviso por dia) e memória
+             abaixo de 400 MB por 3 checagens seguidas (~15 min)
 
 Avisa quando algo cai (sistema/banco: 2 checagens seguidas, ~10 min, pra não
 avisar por causa de um reinício) e de novo quando volta. Todo dia às 07:30
@@ -20,7 +22,9 @@ Configuração em C:\\HMPCF\\telegram.env (fora do repositório):
   TELEGRAM_CHAT=...    (id do grupo dos avisos)
 Teste: python monitor.py --teste   (manda uma mensagem e sai)
 """
+import ctypes
 import json
+import shutil
 import socket
 import ssl
 import sys
@@ -41,6 +45,9 @@ HEALTH = "http://127.0.0.1:8001/health"
 PORTA_TLS = 8443  # HMPCF-Backend-TLS (instalar_https_tailscale.ps1)
 CERT_TLS = Path(r"C:\HMPCF\tls\hmpcf.crt")  # existe = o HTTPS está instalado
 DIAS_AVISO_CERT = 14
+DISCO_MINIMO_GB = 15
+MEMORIA_MINIMA_MB = 400
+CHECAGENS_MEMORIA = 3
 INTERVALO_S = 5 * 60
 FALHAS_PARA_AVISAR = 2
 HORA_RESUMO = (7, 30)
@@ -104,6 +111,40 @@ def banco_no_ar() -> bool:
         return False
 
 
+def disco_livre_gb() -> float:
+    return shutil.disk_usage(PASTA_BACKUP.anchor).free / 1024**3
+
+
+def memoria_livre_mb() -> int:
+    class Estado(ctypes.Structure):
+        _fields_ = [("tamanho", ctypes.c_ulong), ("carga", ctypes.c_ulong)] + [
+            (n, ctypes.c_ulonglong) for n in
+            ("total", "disponivel", "pag_total", "pag_disp", "virt_total", "virt_disp", "extra")]
+
+    e = Estado(tamanho=ctypes.sizeof(Estado))
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(e))
+    return int(e.disponivel // 1024**2)
+
+
+def conferir_maquina(estado: dict, hoje: str) -> None:
+    disco = disco_livre_gb()
+    if disco < DISCO_MINIMO_GB:
+        if estado.get("disco_avisado_dia") != hoje and enviar(
+                f"🟠 HMPCF: o disco do servidor está quase cheio ({disco:.0f} GB livres).\n"
+                "Sem espaço o banco e o backup param."):
+            estado["disco_avisado_dia"] = hoje
+    elif estado.get("disco_avisado_dia") and enviar("🟢 HMPCF: espaço em disco voltou ao normal."):
+        estado.pop("disco_avisado_dia")
+
+    memoria = memoria_livre_mb()
+    baixas = estado.get("memoria_baixas", 0) + 1 if memoria < MEMORIA_MINIMA_MB else 0
+    estado["memoria_baixas"] = baixas
+    if baixas >= CHECAGENS_MEMORIA and estado.get("memoria_avisado_dia") != hoje:
+        if enviar(f"🟠 HMPCF: pouca memória no servidor há ~15 min ({memoria} MB livres).\n"
+                  "O sistema pode ficar lento: fechar programas e abas que não estiver usando."):
+            estado["memoria_avisado_dia"] = hoje
+
+
 def problema_backup(agora: datetime) -> str:
     """'' se o backup está em dia; senão, o que há de errado (texto curto)."""
     s = situacao_backup(PASTA_BACKUP, agora)
@@ -163,6 +204,8 @@ def ciclo(estado: dict) -> None:
                       "Ver a tarefa \"HMPCF Renovar HTTPS Tailscale\"."):
                 estado["cert_avisado_dia"] = f"{agora:%Y-%m-%d}"
 
+    conferir_maquina(estado, f"{agora:%Y-%m-%d}")
+
     backup = problema_backup(agora)
     if backup and estado.get("backup_avisado_dia") != f"{agora:%Y-%m-%d}":
         if enviar(f"🟠 HMPCF: backup com problema — {backup}.\nVer o Painel (TI) e C:\\HMPCF\\backups\\backup.log."):
@@ -179,6 +222,7 @@ def ciclo(estado: dict) -> None:
         ]
         if celular is not None:
             partes.insert(1, "celular no ar" if celular else "celular FORA DO AR")
+        partes.append(f"{disco_livre_gb():.0f} GB livres no disco")
         tudo_ok = sistema and banco and not backup and celular is not False
         if enviar(f"{'✅' if tudo_ok else '⚠️'} HMPCF bom dia: " + ", ".join(partes) + "."):
             estado["resumo_dia"] = f"{agora:%Y-%m-%d}"

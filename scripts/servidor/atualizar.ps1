@@ -197,5 +197,14 @@ try {
     }
 }
 
+# O monitor so e reiniciado se o codigo dele mudou. Fica depois de o sistema ja
+# ter respondido: falhar aqui nao desfaz a atualizacao.
+$mudou = @(GitCmd diff --name-only $antes HEAD)
+$monitor = Get-Service "HMPCF-Monitor-Svc" -ErrorAction SilentlyContinue
+if ($monitor -and ($mudou -match "scripts/servidor/monitor\.py|services/backup_status\.py")) {
+    try { Reiniciar-Servico "HMPCF-Monitor-Svc" }
+    catch { Escrever "[AVISO] O monitor nao reiniciou: $($_.Exception.Message)" "Yellow" }
+}
+
 Escrever "[OK] Atualizado: $antes -> $(GitCmd rev-parse --short HEAD). Sistema no ar." "Green"
 exit 0
