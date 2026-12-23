@@ -9,6 +9,7 @@ import Migracao from "./Migracao";
 import Conferencia from "./Conferencia";
 import Prontuario from "./Prontuario";
 import AtualizarBpa from "./AtualizarBpa";
+import MigrarAgora from "./MigrarAgora";
 import "./Bpa.css";
 
 // Aba BPA (faturamento). As telas são do sistema, mas o trabalho é feito pelo
@@ -76,6 +77,7 @@ export default function Bpa() {
   const [antigo, setAntigo] = useState(false);
   const [profissionais, setProfissionais] = useState([]);
   const [recarregando, setRecarregando] = useState(false);
+  const [migracoes, setMigracoes] = useState(0);
 
   function setAba(id) {
     sessionStorage.setItem("hmpcf_bpa_aba", id);
@@ -186,6 +188,10 @@ export default function Bpa() {
                   ? <span title="Versão do BPA deste notebook">versão {status.numero}</span>
                   : <span className="bp-tag alerta">versão {status.numero} (há uma nova)</span>
               )}
+              <MigrarAgora
+                ocupado={status.migracao_auto?.situacao === "rodando"}
+                aoTerminar={() => { setMigracoes((n) => n + 1); recarregar(); }}
+              />
               <button className="bp-btn-sec" onClick={recarregar} disabled={recarregando}>
                 {recarregando ? "Recarregando…" : "Recarregar"}
               </button>
@@ -250,7 +256,7 @@ export default function Bpa() {
               <small>Confira se o Firebird está ligado neste notebook e clique em Recarregar.</small>
             </div>
           )}
-          {aba === "digitacao" && <Digitacao profissionais={profissionais} />}
+          {aba === "digitacao" && <Digitacao profissionais={profissionais} migracoes={migracoes} />}
           {aba === "enfermeiros" && <Enfermeiros profissionais={profissionais} />}
           {aba === "nutricao" && <Nutricao />}
           {aba === "migracao" && <Migracao migracaoAuto={status.migracao_auto} aoTerminar={recarregar} />}
