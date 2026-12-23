@@ -32,6 +32,7 @@ export default function BoletimA4({
   onRacaChange,
   onSexoChange,
   onFieldChange,
+  onNomeBlur,
   cpfRef,
   erroCpf,
   erroCns,
@@ -63,7 +64,7 @@ export default function BoletimA4({
         <div className="row top-border">
           <div className="field">
             <label>NOME COMPLETO:</label>
-            <input type="text" name="nome" value={form.nome || ""} onChange={onFieldChange} />
+            <input type="text" name="nome" value={form.nome || ""} onChange={onFieldChange} onBlur={onNomeBlur} />
           </div>
         </div>
 

@@ -21,6 +21,7 @@ import {
 } from "../utils";
 import BoletimA4 from "../components/boletim/BoletimA4";
 import ProcedenciaSelector from "../components/boletim/ProcedenciaSelector";
+import { confirmar } from "../components/ui/Confirmar";
 import "./Recepcao.css";
 
 const vazio = {
@@ -74,7 +75,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   // próximo desenho -- um clique duplo no Imprimir ainda via "não registrado")
   // e gravacaoRef guarda a gravação em andamento, que o 2º clique reaproveita.
   const registradoRef = useRef(false);
-  const docsRegistradosRef = useRef({ num_cpf: "", cns: "" });
+  const docsRegistradosRef = useRef({ num_cpf: "", cns: "", nome: "" });
   const gravacaoRef = useRef(null);
   const [erroCpf, setErroCpf] = useState("");
   const [erroCns, setErroCns] = useState("");
@@ -483,7 +484,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
           }));
         }
         registradoRef.current = true;
-        docsRegistradosRef.current = { num_cpf: dados.num_cpf, cns: dados.cns };
+        docsRegistradosRef.current = { num_cpf: dados.num_cpf, cns: dados.cns, nome: dados.nome };
         setMsg("✓ Registrado!");
         setRegistrado(true);
       }
@@ -523,6 +524,28 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     if (edicao || manual || !registradoRef.current) return;
     const completo = valor.length === (campo === "num_cpf" ? 11 : 15);
     if (completo && valor !== docsRegistradosRef.current[campo]) limparFicha();
+  }
+
+  // Mesmo caso, começando pelo nome: a recepção escreve o próximo paciente por
+  // cima. Aqui só pergunta (pode ser correção de uma letra), e só quando o
+  // primeiro nome mudou -- ao sair do campo, não a cada tecla.
+  async function conferirNomeRegistrado() {
+    if (edicao || manual || !registradoRef.current) return;
+    const primeiro = (n) => (n || "").trim().split(/\s+/)[0];
+    const novo = (formRef.current.nome || "").trim();
+    const antes = docsRegistradosRef.current.nome;
+    if (!novo || primeiro(novo) === primeiro(antes)) return;
+    const outro = await confirmar({
+      titulo: "Outro paciente?",
+      mensagem: `O atendimento de ${antes} já foi registrado.\n${novo} é outro paciente?`,
+      botao: "Começar ficha nova",
+    });
+    if (!outro) {
+      docsRegistradosRef.current = { ...docsRegistradosRef.current, nome: novo }; // não pergunta de novo
+      return;
+    }
+    limparFicha();
+    setForm({ ...vazio, nome: novo });
   }
 
   function handleLimpar() {
@@ -661,6 +684,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
             onRacaChange={handleRacaChange}
             onSexoChange={handleSexoChange}
             onFieldChange={handleChange}
+            onNomeBlur={conferirNomeRegistrado}
             cpfRef={cpfRef}
             erroCpf={erroCpf}
             erroCns={erroCns}
