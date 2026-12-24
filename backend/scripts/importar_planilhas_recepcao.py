@@ -1,6 +1,4 @@
-"""
-importar_planilhas_recepcao.py
-==============================
+"""==============================
 Carrega as planilhas manuais da recepção (Excel, ago/2021 em diante) na tabela
 `atendimentos_planilha`, usada pela aba **Entradas** (em que dias o paciente
 veio — pra achar o boletim impresso).

@@ -1,3 +1,4 @@
+"""Junta as rotas da API v1."""
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import auditoria, auth, diretoria, entradas, pacientes, psicologia, recepcao, sistema, ti

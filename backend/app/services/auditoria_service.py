@@ -1,3 +1,4 @@
+"""Auditoria: quem fez o quê e quem consultou dados de paciente."""
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional

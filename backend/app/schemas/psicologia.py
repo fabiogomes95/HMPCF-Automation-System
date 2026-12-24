@@ -1,3 +1,4 @@
+"""Dados da Psicologia."""
 from datetime import datetime
 from typing import Optional
 from zoneinfo import ZoneInfo

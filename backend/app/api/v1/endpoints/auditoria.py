@@ -1,3 +1,4 @@
+"""Consulta da auditoria. Só a TI acessa."""
 from datetime import date, datetime, time, timedelta
 from typing import Optional
 from zoneinfo import ZoneInfo

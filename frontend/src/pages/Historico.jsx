@@ -1,3 +1,8 @@
+// Aba Histórico (recepção, faturamento e TI) -- juntou o antigo Histórico e as
+// Entradas em dez/2026: em que dias o paciente deu entrada e quantas vezes, no
+// sistema e/ou nas planilhas manuais (ago/2021 em diante), pra achar o boletim
+// impresso (guardado por data). Regras em backend entradas_service.py.
+// Do sistema vêm também registro, procedência e o nº interno do atendimento.
 import { useEffect, useRef, useState } from "react";
 import {
   buscarEntradas, mensagemErro, reimportarPlanilhas, resumoPlanilhas, situacaoImportacao,
@@ -5,12 +10,6 @@ import {
 import "./Historico.css";
 import { calcularIdade, formatCNS, formatCPF, formatNumero, isoParaBR, plural } from "../utils";
 import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../components/impressao/Impressao";
-
-// Aba Histórico (recepção, faturamento e TI) -- juntou o antigo Histórico e as
-// Entradas em dez/2026: em que dias o paciente deu entrada e quantas vezes, no
-// sistema e/ou nas planilhas manuais (ago/2021 em diante), pra achar o boletim
-// impresso (guardado por data). Regras em backend entradas_service.py.
-// Do sistema vêm também registro, procedência e o nº interno do atendimento.
 
 const FONTES = [
   { valor: "ambos", rotulo: "Sistema + planilhas" },

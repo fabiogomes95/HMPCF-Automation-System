@@ -1,3 +1,4 @@
+// Testes do botão Migrar agora.
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 

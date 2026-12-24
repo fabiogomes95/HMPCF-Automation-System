@@ -1,3 +1,4 @@
+"""Busca de conta pelo nome de usuário."""
 from typing import Optional
 
 from sqlalchemy import select

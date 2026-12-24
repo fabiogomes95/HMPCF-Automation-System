@@ -1,3 +1,4 @@
+"""Acesso às sessões de login."""
 from datetime import datetime, timezone
 from typing import Optional
 

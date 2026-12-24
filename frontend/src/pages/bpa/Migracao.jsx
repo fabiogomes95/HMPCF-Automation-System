@@ -1,12 +1,11 @@
+// Migração de pacientes servidor (PostgreSQL) → Firebird deste notebook.
+// A automática roda sozinha na 1ª abertura do dia (últimos 40 dias); a manual
+// escolhe a competência. As duas nunca rodam juntas (trava no BPA local).
 import { useEffect, useRef, useState } from "react";
 import { bpaLocal, fmtNum } from "../../services/bpaLocal";
 import PacientesEmDobro from "./PacientesEmDobro";
 import PlanilhaRecepcao from "./PlanilhaRecepcao";
 import { plural } from "../../utils";
-
-// Migração de pacientes servidor (PostgreSQL) → Firebird deste notebook.
-// A automática roda sozinha na 1ª abertura do dia (últimos 40 dias); a manual
-// escolhe a competência. As duas nunca rodam juntas (trava no BPA local).
 
 const SITUACAO = {
   ok: { tag: "ok", texto: "concluída" },

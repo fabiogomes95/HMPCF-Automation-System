@@ -1,3 +1,4 @@
+"""Buscas de atendimentos da recepção."""
 from datetime import datetime
 from typing import Optional
 

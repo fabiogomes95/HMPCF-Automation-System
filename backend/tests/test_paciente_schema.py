@@ -1,3 +1,4 @@
+"""Testes do cadastro de paciente com e sem documento."""
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 

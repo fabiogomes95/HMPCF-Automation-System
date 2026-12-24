@@ -1,8 +1,8 @@
+// Campo de senha com o olho de mostrar/ocultar (o do Edge some: era fraco no
+// fundo escuro e não existe no Chrome). Repassa tudo para o <input>.
 import { useState } from "react";
 import "./ui.css";
 
-// Campo de senha com o olho de mostrar/ocultar (o do Edge some: era fraco no
-// fundo escuro e não existe no Chrome). Repassa tudo para o <input>.
 export default function CampoSenha({ className = "", ...props }) {
   const [ver, setVer] = useState(false);
   return (

@@ -1,3 +1,5 @@
+// Psicologia: registra QUEM foi atendido e QUANDO (tipo e observação breve
+// opcionais). Não é prontuário. Paciente vem da base da recepção, sem duplicar.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   buscarPacientesPsicologia, obterPacientePsicologia, listarAtendimentosPsicologia, criarAtendimentoPsicologia,
@@ -9,9 +11,6 @@ import EstadoVazio from "../../components/ui/EstadoVazio";
 import { avisar } from "../../components/ui/Avisos";
 import { confirmar } from "../../components/ui/Confirmar";
 import "./Psicologia.css";
-
-// Psicologia: registra QUEM foi atendido e QUANDO (tipo e observação breve
-// opcionais). Não é prontuário. Paciente vem da base da recepção, sem duplicar.
 
 const TIPOS = ["Acolhimento", "Avaliação", "Retorno", "Orientação familiar", "Atendimento em grupo", "Interconsulta"];
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",

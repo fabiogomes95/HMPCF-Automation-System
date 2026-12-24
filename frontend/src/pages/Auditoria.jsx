@@ -1,3 +1,4 @@
+// Tela da auditoria: quem criou, editou, excluiu ou consultou.
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import "./Auditoria.css";

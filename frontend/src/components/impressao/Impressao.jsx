@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
-import "./impressao.css";
-
 // Padrão único dos relatórios impressos / PDF (Planilha, Resumo do mês).
 // O boletim de atendimento NÃO usa isto: tem folha e regras próprias.
 //
 // Cada relatório imprime numa folha com nome próprio (@page <pagina>), assim a
 // orientação e as margens de um não vazam para os outros.
+import { useEffect, useState } from "react";
+import "./impressao.css";
 
 const HOSPITAL = "Hospital Municipal Presidente Café Filho";
 

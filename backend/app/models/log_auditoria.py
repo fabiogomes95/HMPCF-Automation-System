@@ -1,3 +1,4 @@
+"""Tabela da auditoria."""
 from datetime import datetime
 from typing import Optional
 

@@ -1,3 +1,4 @@
+"""Configurações do backend, lidas do .env."""
 import os
 from typing import Literal
 from urllib.parse import quote_plus

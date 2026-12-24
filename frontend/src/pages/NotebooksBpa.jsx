@@ -1,9 +1,9 @@
+// Em que versão está cada notebook do BPA (cada um avisa ao abrir a aba BPA).
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import { formatDataHora, plural } from "../utils";
 import { VERSAO } from "../versao";
 
-// Em que versão está cada notebook do BPA (cada um avisa ao abrir a aba BPA).
 export default function NotebooksBpa() {
   const [notebooks, setNotebooks] = useState(null);
 

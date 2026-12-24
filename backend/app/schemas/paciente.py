@@ -1,3 +1,4 @@
+"""Dados de paciente e validação de documentos."""
 import re
 from datetime import date, datetime
 from typing import Optional

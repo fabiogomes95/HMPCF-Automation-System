@@ -1,3 +1,4 @@
+// Preparo dos testes das telas: o que o jsdom não tem.
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 

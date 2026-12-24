@@ -1,3 +1,4 @@
+"""O que as rotas recebem prontas: sessão do banco, usuário logado e permissões."""
 from typing import Annotated, Optional
 
 from fastapi import Cookie, Depends, Request

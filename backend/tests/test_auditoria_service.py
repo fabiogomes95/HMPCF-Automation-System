@@ -1,3 +1,4 @@
+"""Testes da auditoria."""
 from datetime import datetime, timedelta, timezone
 
 import pytest

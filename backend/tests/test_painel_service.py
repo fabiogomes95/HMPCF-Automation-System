@@ -1,3 +1,4 @@
+"""Testes do painel: só números, nenhum dado pessoal."""
 import json
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo

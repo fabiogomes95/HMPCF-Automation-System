@@ -1,3 +1,4 @@
+"""Cadastro de pacientes."""
 import re
 from typing import Optional
 

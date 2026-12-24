@@ -1,3 +1,4 @@
+"""Tabela de pacientes, com os campos no padrão do BPA/SUS."""
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
 

@@ -1,6 +1,4 @@
-"""
-gerenciar_usuarios.py
-======================
+"""======================
 CLI pra criar/resetar senha/listar as contas de acesso à recepção.
 
 A senha nunca é passada por argumento de linha de comando (ficaria no

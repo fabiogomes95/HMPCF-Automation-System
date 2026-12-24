@@ -1,3 +1,4 @@
+"""Testes de login, sessões e senhas."""
 from datetime import datetime, timedelta, timezone
 
 import bcrypt

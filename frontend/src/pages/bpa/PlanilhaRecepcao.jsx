@@ -1,13 +1,12 @@
-import { useState } from "react";
-import { conferirPlanilhaRecepcao, mensagemErro } from "../../services/api";
-import { fmtNum } from "../../services/bpaLocal";
-import { formatCNS, formatCPF, isoParaBR, plural } from "../../utils";
-
 // Aba BPA › Migração › "Planilha da recepção": quando o sistema fica fora e a
 // recepção anota só na planilha, aqui se escolhe o .xlsx das meninas, o
 // servidor confere com o sistema e mostra o que faltou; "Lançar" cadastra os
 // pacientes novos e cria as entradas com data, hora e nº da planilha.
 // Regras e proteção contra duplicata: backend/app/services/conferencia_planilha_service.py
+import { useState } from "react";
+import { conferirPlanilhaRecepcao, mensagemErro } from "../../services/api";
+import { fmtNum } from "../../services/bpaLocal";
+import { formatCNS, formatCPF, isoParaBR, plural } from "../../utils";
 
 const SITUACAO = {
   entrada: { tag: "ok", texto: "lançar entrada" },

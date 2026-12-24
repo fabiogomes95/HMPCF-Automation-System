@@ -1,3 +1,4 @@
+"""Tabela das planilhas antigas da recepção."""
 from datetime import date, datetime, time
 from typing import Optional
 

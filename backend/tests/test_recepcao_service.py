@@ -1,3 +1,4 @@
+"""Testes das regras da recepção."""
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 

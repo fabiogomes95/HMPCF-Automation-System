@@ -1,11 +1,11 @@
+// Botão "Migrar agora" do card de pacientes: paciente lançado agora numa folha A4
+// ainda não está no Firebird deste notebook -- leva na hora (a mesma migração da
+// abertura do dia).
 import { useState } from "react";
 import { bpaLocal } from "../../services/bpaLocal";
 import { plural } from "../../utils";
 import { avisar } from "../../components/ui/Avisos";
 
-// Botão "Migrar agora" do card de pacientes: paciente lançado agora numa folha A4
-// ainda não está no Firebird deste notebook -- leva na hora (a mesma migração da
-// abertura do dia).
 export default function MigrarAgora({ ocupado, aoTerminar }) {
   const [rodando, setRodando] = useState(false);
 

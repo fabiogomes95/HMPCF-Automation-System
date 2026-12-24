@@ -1,3 +1,4 @@
+"""Tabela de atendimentos da Psicologia."""
 from datetime import datetime
 from typing import Optional
 

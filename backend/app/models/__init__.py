@@ -1,3 +1,4 @@
+"""Reúne os models, para o SQLAlchemy e o Alembic conhecerem todas as tabelas."""
 from app.models.paciente import Paciente  # noqa: F401
 from app.models.recepcao_atendimento import RecepcaoAtendimento  # noqa: F401
 from app.models.usuario import Usuario  # noqa: F401

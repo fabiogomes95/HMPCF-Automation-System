@@ -1,3 +1,4 @@
+"""Conexão com o PostgreSQL e a sessão de cada pedido."""
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,

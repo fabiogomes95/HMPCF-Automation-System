@@ -1,3 +1,4 @@
+"""Login, sessões e senhas."""
 import hashlib
 import secrets
 import time

@@ -1,3 +1,4 @@
+"""Testes das buscas de paciente."""
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 

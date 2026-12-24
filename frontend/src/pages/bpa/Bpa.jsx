@@ -1,3 +1,5 @@
+// Aba BPA (faturamento). As telas são do sistema, mas o trabalho é feito pelo
+// BPA LOCAL do notebook (Firebird / BPA Magnético offline) — ver services/bpaLocal.js.
 import { useCallback, useEffect, useState } from "react";
 import { bpaLocal, BpaDesligado, fmtNum } from "../../services/bpaLocal";
 import { dataLocalISO, plural } from "../../utils";
@@ -11,9 +13,6 @@ import Prontuario from "./Prontuario";
 import AtualizarBpa from "./AtualizarBpa";
 import AvisoPendentes from "./AvisoPendentes";
 import "./Bpa.css";
-
-// Aba BPA (faturamento). As telas são do sistema, mas o trabalho é feito pelo
-// BPA LOCAL do notebook (Firebird / BPA Magnético offline) — ver services/bpaLocal.js.
 
 const GRUPOS = [
   { rotulo: "Dia a dia", abas: [

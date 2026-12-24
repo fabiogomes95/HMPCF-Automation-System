@@ -1,3 +1,4 @@
+"""Dados dos atendimentos da recepção e da Planilha."""
 from datetime import date, datetime
 from typing import Optional
 from zoneinfo import ZoneInfo

@@ -1,3 +1,4 @@
+"""Buscas de paciente: CPF, CNS e nome."""
 from typing import Optional
 
 from sqlalchemy import func, or_, select

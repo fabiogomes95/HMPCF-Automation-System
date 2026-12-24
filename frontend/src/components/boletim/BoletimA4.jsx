@@ -1,3 +1,4 @@
+// Boletim de atendimento em folha A4, para impressão.
 import HeaderHospital from "./HeaderHospital";
 import { formatCPF, formatCNS, formatTelefone } from "../../utils";
 import "./boletim.css";

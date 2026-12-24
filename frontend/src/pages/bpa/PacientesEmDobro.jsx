@@ -1,11 +1,10 @@
+// Aba BPA › Migração: paciente com dois cadastros no Firebird DESTE notebook
+// (um sem CPF + um com CPF, mesmo nome e nascimento). "Verificar" só mostra;
+// "Corrigir" unifica (backup antes, tudo ou nada). Regras: bpa/bpa_local/services/unificar.py
 import { useState } from "react";
 import { bpaLocal, fmtNum } from "../../services/bpaLocal";
 import { confirmar } from "../../components/ui/Confirmar";
 import { formatCPF, plural } from "../../utils";
-
-// Aba BPA › Migração: paciente com dois cadastros no Firebird DESTE notebook
-// (um sem CPF + um com CPF, mesmo nome e nascimento). "Verificar" só mostra;
-// "Corrigir" unifica (backup antes, tudo ou nada). Regras: bpa/bpa_local/services/unificar.py
 
 export default function PacientesEmDobro() {
   const [r, setR] = useState(null);

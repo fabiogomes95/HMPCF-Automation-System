@@ -1,6 +1,4 @@
-"""
-listar_pacientes_duplicados.py
-==============================
+"""==============================
 SOMENTE LEITURA -- não altera nem apaga nada.
 
 Lista pacientes que parecem ser a mesma pessoa (mesmo nome + mesma data de

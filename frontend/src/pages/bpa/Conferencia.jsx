@@ -1,11 +1,10 @@
+// Conferência: lotes digitados × produção que já entrou no BPA Magnético
+// (Firebird S_PRD). "Reenviar faltantes" sempre SIMULA primeiro e só grava
+// depois de confirmar — escreve direto na produção do BPA Magnético.
 import { Fragment, useEffect, useState } from "react";
 import { bpaLocal, fmtCpf, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
 import { plural } from "../../utils";
 import { confirmar as pedirConfirmacao } from "../../components/ui/Confirmar"; // a tela já tem uma função confirmar()
-
-// Conferência: lotes digitados × produção que já entrou no BPA Magnético
-// (Firebird S_PRD). "Reenviar faltantes" sempre SIMULA primeiro e só grava
-// depois de confirmar — escreve direto na produção do BPA Magnético.
 
 const ddmm = (d) => d.slice(0, 5);
 

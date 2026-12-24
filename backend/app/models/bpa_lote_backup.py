@@ -1,3 +1,4 @@
+"""Tabela com a cópia dos lotes do BPA."""
 from datetime import datetime
 
 from sqlalchemy import DateTime, Integer, String, Text, UniqueConstraint, func

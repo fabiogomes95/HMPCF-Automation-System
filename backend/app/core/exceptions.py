@@ -1,3 +1,4 @@
+"""Erros de regra de negócio. Os services lançam; o main.py converte em resposta HTTP."""
 class HMPCFError(Exception):
     """Exceção base do domínio HMPCF — agnóstica a HTTP."""
 

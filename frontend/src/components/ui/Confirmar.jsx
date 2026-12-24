@@ -1,6 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import "./ui.css";
-
 // Confirmação do sistema no lugar do window.confirm() do navegador.
 //
 // Uso, em qualquer tela (precisa do <ConfirmacaoHost /> montado uma vez):
@@ -9,6 +6,8 @@ import "./ui.css";
 // Teclado igual ao confirm nativo, pra não quebrar o costume de quem usa:
 // Enter confirma (o botão de confirmar já vem focado), Esc cancela.
 // Sem host montado (página avulsa), cai no window.confirm.
+import { useEffect, useRef, useState } from "react";
+import "./ui.css";
 
 let abrirNoHost = null;
 

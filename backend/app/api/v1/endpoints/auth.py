@@ -1,3 +1,4 @@
+"""Login, saída, usuário atual e troca da própria senha."""
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 

@@ -1,3 +1,4 @@
+// Entrada das telas do sistema.
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./tokens.css"; // cores e medidas do sistema (antes de qualquer CSS de tela)

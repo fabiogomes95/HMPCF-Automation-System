@@ -1,3 +1,4 @@
+// Chamadas ao backend. A sessão vai num cookie, então nenhuma tela lida com token.
 import axios from "axios";
 
 const api = axios.create({

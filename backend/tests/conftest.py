@@ -1,3 +1,4 @@
+"""Preparo dos testes do backend: banco isolado e pacientes fictícios."""
 import asyncio
 import os
 from typing import AsyncGenerator

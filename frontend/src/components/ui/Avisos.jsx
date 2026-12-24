@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import "./ui.css";
-
 // Aviso rápido (toast) de sucesso/erro, no lugar das mensagens feitas à mão
 // em cada tela. Uso: avisar("Atendimento excluído.") ou avisar(msg, "erro").
 // Precisa do <AvisosHost /> montado uma vez. Cada aviso tem o próprio tempo:
 // um aviso novo não apaga o anterior antes da hora (bug das versões feitas à
 // mão, que dividiam um setTimeout só).
+import { useEffect, useRef, useState } from "react";
+import "./ui.css";
 
 const DURACAO = { ok: 4000, info: 6000, erro: 8000 }; // erro fica mais: dá tempo de ler
 let empurrar = null;

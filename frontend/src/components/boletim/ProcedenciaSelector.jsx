@@ -1,3 +1,4 @@
+// Escolha da procedência do paciente.
 import "./boletim.css";
 
 export const procedencias = [

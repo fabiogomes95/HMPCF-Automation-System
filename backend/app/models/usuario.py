@@ -1,3 +1,4 @@
+"""Tabela de contas de acesso e a lista de perfis."""
 from datetime import datetime
 from typing import Optional
 

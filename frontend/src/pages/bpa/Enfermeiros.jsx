@@ -1,11 +1,10 @@
+// Enfermeiros: divide os CPFs que os MÉDICOS já digitaram no dia entre os
+// enfermeiros marcados e gera o BPA dos enfermeiros. Refazer a divisão
+// descarta a anterior (não duplica) — regra do BPA local.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { bpaLocal, arquivoGerado, dataParaArquivo, fmtCpf, fmtNum, mascaraData } from "../../services/bpaLocal";
 import { confirmar } from "../../components/ui/Confirmar";
 import { plural } from "../../utils";
-
-// Enfermeiros: divide os CPFs que os MÉDICOS já digitaram no dia entre os
-// enfermeiros marcados e gera o BPA dos enfermeiros. Refazer a divisão
-// descarta a anterior (não duplica) — regra do BPA local.
 
 export default function Enfermeiros({ profissionais }) {
   const [data, setData] = useState(""); // sem data padrão: digitam o mês seguinte, pulando dias entre os 2 notebooks

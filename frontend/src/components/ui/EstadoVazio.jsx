@@ -1,3 +1,4 @@
+// Mensagem de lista ou busca vazia.
 import "./ui.css";
 
 /**

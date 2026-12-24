@@ -1,3 +1,4 @@
+"""Rotas de pacientes. As regras ficam em PacienteService."""
 from typing import Optional
 
 from fastapi import APIRouter, Query

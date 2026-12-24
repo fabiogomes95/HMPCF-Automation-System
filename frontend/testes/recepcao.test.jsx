@@ -1,3 +1,4 @@
+// Testes da tela da recepção, com o servidor simulado.
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 

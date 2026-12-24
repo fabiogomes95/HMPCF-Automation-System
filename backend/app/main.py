@@ -1,3 +1,4 @@
+"""Entrada do backend: rotas, erros, tarefas de fundo e as telas compiladas."""
 import asyncio
 import logging
 from contextlib import asynccontextmanager

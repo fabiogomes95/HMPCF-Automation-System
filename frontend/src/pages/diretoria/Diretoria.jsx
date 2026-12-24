@@ -1,13 +1,12 @@
+// Telas da diretoria (celular, dentro e fora do hospital via Tailscale).
+// Só consulta. O backend só deixa o perfil diretoria acessar /auth e /diretoria
+// (deps.barrar_diretoria_fora_da_area) -- esconder aqui é conveniência.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mensagemErro, painelDiretoria, pacientesDiretoria, pushTeste } from "../../services/api";
 import { ativarPush, desativarPush, situacaoPush } from "../../services/push";
 import ResumoMes from "./ResumoMes";
 import { Barras, DIAS_SEMANA, Icone, ListaBarras, MESES, dataBR, fmt, pct, procedenciasFormatadas, rotuloProcedencia, useVoltarFecha } from "./pecas";
 import "./Diretoria.css";
-
-// Telas da diretoria (celular, dentro e fora do hospital via Tailscale).
-// Só consulta. O backend só deixa o perfil diretoria acessar /auth e /diretoria
-// (deps.barrar_diretoria_fora_da_area) -- esconder aqui é conveniência.
 
 const ABAS = [
   { id: "hoje", rotulo: "Hoje", titulo: "Hoje no hospital" },

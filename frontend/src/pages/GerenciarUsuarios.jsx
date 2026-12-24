@@ -1,3 +1,4 @@
+// Contas de acesso: criar, trocar perfil e redefinir senha.
 import { useEffect, useState } from "react";
 import { listarUsuarios, criarUsuario, resetarSenhaUsuario, toggleAtivoUsuario, atualizarDadosUsuario, mensagemErro } from "../services/api";
 import { SENHA_MIN, formatDataHora } from "../utils";

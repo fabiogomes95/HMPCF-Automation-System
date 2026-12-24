@@ -1,3 +1,4 @@
+"""Tabela de sessões de login."""
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
 

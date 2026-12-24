@@ -1,7 +1,7 @@
+// Testes das telas: `npm test`. Servidor e BPA são sempre de mentira.
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
-// Testes das telas: `npm test`. Servidor e BPA são sempre de mentira.
 export default defineConfig({
   plugins: [react()],
   test: {

@@ -1,3 +1,4 @@
+"""Tabela dos aparelhos que recebem notificações."""
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func

@@ -1,10 +1,9 @@
+// Botão "Atualizar" da barra de estado do BPA: procura versão nova, confirma,
+// manda o BPA deste notebook se atualizar e espera ele voltar.
 import { useEffect, useState } from "react";
 import { bpaLocal } from "../../services/bpaLocal";
 import { confirmar } from "../../components/ui/Confirmar";
 import { avisar } from "../../components/ui/Avisos";
-
-// Botão "Atualizar" da barra de estado do BPA: procura versão nova, confirma,
-// manda o BPA deste notebook se atualizar e espera ele voltar.
 
 const FEITO = "hmpcf_bpa_atualizado";
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));

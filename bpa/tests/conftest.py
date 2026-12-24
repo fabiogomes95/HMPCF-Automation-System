@@ -1,3 +1,4 @@
+"""Preparo dos testes do BPA."""
 import os
 
 # Nos testes a migração automática nunca dispara sozinha (ela iria ao

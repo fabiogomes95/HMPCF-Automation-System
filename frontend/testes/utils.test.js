@@ -1,3 +1,4 @@
+// Testes das validações e formatações.
 import { describe, expect, it } from "vitest";
 import { formatCPF, plural, validarCNS, validarCPF } from "../src/utils";
 

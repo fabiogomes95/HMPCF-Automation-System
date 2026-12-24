@@ -1,3 +1,4 @@
+// Troca da própria senha.
 import { useState } from "react";
 import { alterarSenha, mensagemErro } from "../services/api";
 import { SENHA_MIN } from "../utils";

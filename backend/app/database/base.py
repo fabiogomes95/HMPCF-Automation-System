@@ -1,3 +1,4 @@
+"""Base dos models."""
 from sqlalchemy.orm import DeclarativeBase
 
 

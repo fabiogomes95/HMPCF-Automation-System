@@ -1,12 +1,11 @@
+// Painel gerencial (só TI) -- substitui o antigo dashboard Streamlit. Só números
+// agregados; nenhum dado pessoal vem do backend (ver painel_service.py).
 import { useCallback, useEffect, useState } from "react";
 import { buscarPainel, mensagemErro } from "../services/api";
 import "./Painel.css";
 import { formatNumero } from "../utils";
 import { CabecalhoRelatorio, MargensImpressao, useGeradoEm } from "../components/impressao/Impressao";
 import ResumoMes from "./diretoria/ResumoMes";
-
-// Painel gerencial (só TI) -- substitui o antigo dashboard Streamlit. Só números
-// agregados; nenhum dado pessoal vem do backend (ver painel_service.py).
 
 const PERIODOS = [
   { valor: "hoje", rotulo: "Hoje" },

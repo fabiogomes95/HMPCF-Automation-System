@@ -1,3 +1,4 @@
+// Tela de login.
 import { useState } from "react";
 import { login } from "../services/auth";
 import { AVISO_AUTORIA } from "../autoria";

@@ -1,3 +1,4 @@
+// Chamadas de login e sessão.
 import api from "./api";
 
 export function login(username, password, lembrar = false) {

@@ -1,3 +1,4 @@
+"""Testes das buscas de atendimentos."""
 from datetime import datetime, timezone
 
 import pytest

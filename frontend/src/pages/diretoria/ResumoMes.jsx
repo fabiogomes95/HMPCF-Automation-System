@@ -1,11 +1,10 @@
+// Resumo do mês pra levar em reunião: uma página A4 que o próprio celular
+// transforma em PDF (Imprimir › Compartilhar › Salvar em Arquivos). Sem
+// gerar PDF no servidor: nenhum dado sai do sistema sem o diretor pedir.
 import { useEffect, useState } from "react";
 import { mensagemErro, painelDiretoria } from "../../services/api";
 import { Barras, Icone, ListaBarras, MESES, MESES_LONGOS, fmt, pct, procedenciasFormatadas } from "./pecas";
 import { CabecalhoRelatorio, MargensImpressao } from "../../components/impressao/Impressao";
-
-// Resumo do mês pra levar em reunião: uma página A4 que o próprio celular
-// transforma em PDF (Imprimir › Compartilhar › Salvar em Arquivos). Sem
-// gerar PDF no servidor: nenhum dado sai do sistema sem o diretor pedir.
 
 function variacaoTexto(atual, anterior) {
   if (!anterior) return "sem base";

@@ -1,3 +1,4 @@
+// Aviso de atendimentos digitados que ficaram fora do BPA Magnético.
 import { useEffect, useState } from "react";
 import { bpaLocal } from "../../services/bpaLocal";
 import { plural } from "../../utils";

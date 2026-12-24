@@ -1,3 +1,4 @@
+// Testes da leitura do changelog nos dois formatos.
 import { describe, expect, it } from "vitest";
 import { VERSAO, VERSOES, lerVersoes } from "../src/versao";
 

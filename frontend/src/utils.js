@@ -1,3 +1,4 @@
+// Formatação e validação de documentos, datas e textos.
 export function apenasNumeros(v) {
   return (v || "").replace(/\D/g, "");
 }

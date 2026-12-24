@@ -1,3 +1,4 @@
+"""Bases comuns dos schemas, inclusive a resposta paginada."""
 from typing import Generic, TypeVar
 from pydantic import BaseModel, ConfigDict
 

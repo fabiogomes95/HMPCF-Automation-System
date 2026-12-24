@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { bpaLocal, fmtCpf, fmtNum, fmtSus } from "../../services/bpaLocal";
-
 // Buscar prontuário: acha o paciente no Firebird e mostra em que dias / com
 // qual profissional ele já foi digitado nos lotes (inclusive lotes antigos por SUS).
+import { useEffect, useRef, useState } from "react";
+import { bpaLocal, fmtCpf, fmtNum, fmtSus } from "../../services/bpaLocal";
 
 export default function Prontuario() {
   const [q, setQ] = useState("");

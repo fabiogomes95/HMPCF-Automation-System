@@ -1,3 +1,4 @@
+// Pacientes com atendimento repetido no mês.
 import { useState } from "react";
 import { buscarPlanilhaMensal, excluirAtendimentoRepetido, mensagemErro } from "../services/api";
 import { dataLocalISO, isoParaBR, parseDateFromDB, formatDataHora, plural } from "../utils";

@@ -1,3 +1,4 @@
+"""Operações de banco comuns a todos os repositórios."""
 from typing import Any, Generic, Optional, TypeVar
 
 from sqlalchemy import func, select

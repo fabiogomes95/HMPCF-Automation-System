@@ -1,3 +1,4 @@
+// Tela da recepção: acha ou cadastra o paciente, registra o atendimento e imprime.
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   buscarPaciente,

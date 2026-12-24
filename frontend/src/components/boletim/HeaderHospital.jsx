@@ -1,3 +1,4 @@
+// Cabeçalho do boletim, com o brasão e o nome do hospital.
 import "./boletim.css";
 
 export default function HeaderHospital() {

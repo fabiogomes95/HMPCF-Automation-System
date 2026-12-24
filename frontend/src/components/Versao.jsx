@@ -1,9 +1,9 @@
+// Número da versão no rodapé; clicando, abre o que há de novo.
 import { useEffect, useState } from "react";
 import { VERSAO, VERSOES } from "../versao";
 import "./ui/ui.css";
 import "./Versao.css";
 
-// Número da versão no rodapé; clicando, abre o que há de novo.
 export default function Versao() {
   const [aberto, setAberto] = useState(false);
 

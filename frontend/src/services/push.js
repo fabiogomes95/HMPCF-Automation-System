@@ -1,7 +1,7 @@
-import { pushCancelar, pushChave, pushInscrever } from "./api";
-
 // Notificações no celular da diretoria. Só existem com HTTPS e, no iPhone,
 // com o app aberto pelo ícone da tela inicial (iOS 16.4+).
+import { pushCancelar, pushChave, pushInscrever } from "./api";
+
 export function pushSuportado() {
   return window.isSecureContext && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }

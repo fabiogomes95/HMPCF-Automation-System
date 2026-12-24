@@ -1,3 +1,4 @@
+"""Rotas dos atendimentos da recepção. As regras ficam em RecepcaoService."""
 from datetime import date
 from typing import Literal, Optional
 

@@ -1,12 +1,11 @@
+// Digitação = MÉDICOS. Enfermeiros ficam na aba Enfermeiros (dividem os CPFs
+// digitados aqui). Cada "Confirmar" abre um bloco no lote do dia
+// (DD-MM-AAAA.txt); blocos do mesmo médico no mesmo dia são somados pelo BPA.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bpaLocal, arquivoGerado, arquivoParaData, fmtCpf, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
 import { plural } from "../../utils";
 import MigrarAgora from "./MigrarAgora";
 import { confirmar as pedirConfirmacao } from "../../components/ui/Confirmar"; // a tela já tem uma função confirmar()
-
-// Digitação = MÉDICOS. Enfermeiros ficam na aba Enfermeiros (dividem os CPFs
-// digitados aqui). Cada "Confirmar" abre um bloco no lote do dia
-// (DD-MM-AAAA.txt); blocos do mesmo médico no mesmo dia são somados pelo BPA.
 
 const RE_LOTE_DIA = /^\d{2}-\d{2}-\d{4}\.txt$/;
 // médico + dia em uso: volta sozinho depois de um F5

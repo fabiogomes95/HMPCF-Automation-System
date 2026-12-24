@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-
 // Peças usadas pelas telas da diretoria e pelo resumo do mês.
+import { useEffect, useState } from "react";
 
 export const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 export const MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",

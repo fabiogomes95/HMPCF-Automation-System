@@ -1,3 +1,4 @@
+// Moldura do sistema: login, menu e a tela escolhida, conforme o perfil.
 import { useEffect, useRef, useState } from "react";
 import Recepcao from "./pages/Recepcao";
 import Historico from "./pages/Historico";

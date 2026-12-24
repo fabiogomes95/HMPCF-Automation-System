@@ -1,3 +1,4 @@
+// Planilha de atendimentos por mês, dia e turno.
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   buscarPlanilhaMensal, buscarPlanilhaPlantao, excluirAtendimentoRepetido, atualizarRegistroAtendimento, mensagemErro,

@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { bpaLocal, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
-import { confirmar } from "../../components/ui/Confirmar";
-import { plural } from "../../utils";
-
 // Nutrição: lê a planilha do mês (DADOS NUTRIÇÃO.xlsx), mostra de quem é cada
 // dia e gera UM arquivo com as nutricionistas e todos os dias, pra importar no
 // BPA Magnético. Regras da planilha em bpa/nutricao.py; não mexe nos lotes
 // DD-MM-AAAA.txt da digitação.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { bpaLocal, fmtDoc, fmtNum, mascaraData } from "../../services/bpaLocal";
+import { confirmar } from "../../components/ui/Confirmar";
+import { plural } from "../../utils";
 
 const SITUACAO = {
   ok: { tag: "ok", texto: "CPF ok" },
