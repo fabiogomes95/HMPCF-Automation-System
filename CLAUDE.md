@@ -4,7 +4,7 @@ HMPCF: sistema do hospital **em produção, com dados reais de pacientes**.
 O repositório é **público**: nada de senha, chave, IP ou dado de paciente.
 Responder em português.
 
-Ler antes de mexer: `README.pt-BR.md` (operação), `docs/ARQUITETURA.md`,
+Ler antes de mexer: `docs/OPERACAO.md`, `docs/ARQUITETURA.md`,
 `docs/PENDENCIAS.md`, `docs/DIRETORIA.md`, `bpa/README.md`.
 `docs/HISTORICO.md` só quando precisar.
 

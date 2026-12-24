@@ -175,9 +175,9 @@ cada acesso, nunca as senhas; elas vão em papel lacrado ou num gerenciador de s
 - [ ] Todos os acessos da tabela entregues e testados por quem assume
 - [ ] Backup do dia anterior conferido no Painel (faixa verde) e no Drive
 - [ ] Um backup aberto de teste com `decrypt_backup.ps1`, para provar que a senha confere
-- [ ] Quem assume sabe reiniciar o `HMPCF-Backend-Svc` (ver *StopPending* no README)
+- [ ] Quem assume sabe reiniciar o `HMPCF-Backend-Svc` (ver *StopPending* em `docs/OPERACAO.md`)
 - [ ] Quem assume sabe atualizar com `atualizar.ps1` (seção acima)
-- [ ] Este guia e o README lidos por quem assume
+- [ ] Este guia e o `docs/OPERACAO.md` lidos por quem assume
 
 O código fica em `C:\HMPCF-Automation-System`, com o histórico completo; ele
 basta para manter e reinstalar o sistema, mesmo sem acesso ao GitHub. O uso

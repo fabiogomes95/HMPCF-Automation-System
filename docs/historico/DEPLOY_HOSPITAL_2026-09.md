@@ -3,7 +3,7 @@
 > **Atualização 23/09/2026:** o instalador em uso é
 > `scripts/servidor/DEPLOY_HMPCF_REMOTO.ps1` (serviço `HMPCF-Backend-Svc` via
 > nssm). `INICIAR.bat` e `instalar_servico.bat`, citados abaixo, foram para
-> `legado/lancadores_antigos/`. Operação do dia a dia: ver `README.pt-BR.md`.
+> `legado/lancadores_antigos/`. Operação do dia a dia: ver `docs/OPERACAO.md`.
 
 **Sistema:** HMPCF — Hospital Municipal Pres. Café Filho  
 **Ambiente:** Windows 10/11 — PC da Recepção — Uso 24h/dia — Rede LAN interna  

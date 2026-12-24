@@ -171,4 +171,4 @@ def conferir_periodo(data_ini: date, data_fim: date) -> dict:
 
 
 # ── Relatório em texto (CPF mascarado — não deixa documento completo em texto
-#    puro num arquivo persistido em disco; ver "Segurança" no README do projeto) ──
+#    puro num arquivo persistido em disco; ver "Segurança" em docs/OPERACAO.md) ──

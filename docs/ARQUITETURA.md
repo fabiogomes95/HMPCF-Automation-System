@@ -1,6 +1,6 @@
 # Arquitetura
 
-Visão de como o sistema é montado. Operação e instalação: `README.pt-BR.md`;
+Visão de como o sistema é montado. Operação: `docs/OPERACAO.md`; rotas: `docs/API.md`;
 servidor do zero: `docs/RECUPERACAO_SERVIDOR.md`.
 
 ---
@@ -14,6 +14,33 @@ servidor do zero: `docs/RECUPERACAO_SERVIDOR.md`.
 | `bpa/` | cada notebook do faturamento | FastAPI síncrono em `127.0.0.1:8503`; fala com o Firebird do BPA Magnético e lê o PostgreSQL do servidor |
 | `scripts/servidor/` | servidor | backup diário (serviço próprio), criptografia e cópia pra nuvem |
 | PostgreSQL 16 | servidor | fonte única de verdade (banco `hmpcf`) |
+
+---
+
+## Como as peças conversam
+
+```
+ Notebooks do faturamento (x2)                 Servidor (PC da recepção)
+ ┌──────────────────────────────┐              ┌──────────────────────────────────────┐
+ │ Chrome ── telas do sistema ──┼── :8001 ────▶│ HMPCF-Backend-Svc (FastAPI + telas)  │
+ │   │                          │              │   └─ PostgreSQL 16 (hmpcf)           │
+ │   └─ localhost:8503          │              │ HMPCF-Backup-Svc (backup 23:00)      │
+ │      BPA local (FastAPI) ────┼── :5432 ────▶│   └─ C:\HMPCF\backups_nuvem → Drive  │
+ │        └─ Firebird BPAMAG    │ bpa_leitura  └──────────────────────────────────────┘
+ │           + BPA Magnético    │
+ └──────────────────────────────┘
+```
+
+- O **navegador** do notebook carrega as telas do servidor e chama o BPA local
+  (`localhost:8503`), que só aceita pedidos vindos do sistema do hospital.
+- **Sem rede** (servidor fora do ar): o faturamento abre `localhost:8503/ui` no
+  notebook — as mesmas telas do BPA, compiladas em `bpa/ui` — e continua digitando
+  e gerando o BPA. O que depende do servidor (migração, conferência) espera a rede.
+- O **BPA local** lê pacientes/atendimentos do servidor com o usuário
+  `bpa_leitura` (só leitura), grava no Firebird do próprio notebook e manda
+  uma cópia dos lotes de digitação pro servidor.
+- Na primeira abertura do dia ele **migra sozinho** pro Firebird os pacientes
+  dos últimos 40 dias.
 
 ---
 
