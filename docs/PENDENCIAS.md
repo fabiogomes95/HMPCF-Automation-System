@@ -76,6 +76,57 @@ os itens vão sendo feitos ou entrando na lista.
 
 ## Pendente
 
+### Janela de 07/01/2027: versão 2.1.2
+
+O que está no `dev`: o IP do servidor saiu do código (o atalho e o BPA usam o
+`POSTGRES_HOST` do `bpa\.env`), as telas leem os dois formatos do histórico, e a
+documentação e os comentários foram padronizados. Não tem migração nem biblioteca nova.
+
+Notas para o `CHANGELOG.md`, no formato antigo:
+
+```
+## 2.1.2 — 07/01/2027
+
+### Correções
+- BPA: se o endereço do servidor mudar, basta trocar no arquivo de configuração do notebook
+```
+
+**Antes de enviar ao `main`**
+
+1. Em **cada** notebook, abrir o `bpa\.env` e conferir se `POSTGRES_HOST` tem o IP atual
+   do servidor. Se existir a linha `BPA_ORIGENS_PERMITIDAS`, conferir também.
+2. No Dev: subir o número (`VERSAO`, `frontend/package.json` e `package-lock.json`),
+   colar as notas, rodar os testes e `npm run build:bpa`, commitar e enviar o `dev`.
+3. Esperar o CI ficar verde. Ver no Painel se o backup da noite saiu.
+
+**Na janela** (faturamento avisado e sem migração do BPA rodando)
+
+1. `git push origin dev:main` e a tag `v2.1.2`.
+2. No servidor, rodar o `atualizar.ps1` e esperar `[OK] Atualizado`. As outras
+   mensagens estão no `RECUPERACAO_SERVIDOR.md`.
+3. Abrir a Recepção e o Painel e ver `2.1.2` no rodapé.
+4. Em **um** notebook, clicar em Atualizar. O instalador roda uma vez e reinicia o BPA.
+   Fechar o navegador, abrir pelo atalho **HMPCF - BPA** e ver "BPA ligado" na aba BPA.
+   O `abrir_bpa.vbs` só foi conferido por leitura, então este é o teste de verdade.
+5. Abrir a Digitação e a Conferência. Só depois, atualizar os outros notebooks.
+6. Na tela Notebooks do BPA, conferir se todos estão na 2.1.2. Aí a troca do formato do
+   `CHANGELOG.md`, abaixo, fica liberada para a janela seguinte.
+
+**Se o notebook de teste falhar**
+
+- O atalho abriu `127.0.0.1:8503`: falta o `POSTGRES_HOST` no `bpa\.env`. Preencher e
+  abrir de novo.
+- "Origem não autorizada": o `POSTGRES_HOST` não é o endereço aberto no navegador, ou
+  `BPA_ORIGENS_PERMITIDAS` está com o endereço antigo. Corrigir e rodar o `instalar.ps1`.
+- Outro erro: voltar **só esse notebook** e não atualizar os demais. Não mexe em `.env`,
+  lotes nem Firebird:
+
+  ```powershell
+  cd C:\HMPCF-Automation-System
+  git reset --hard v2.1.1
+  powershell -ExecutionPolicy Bypass -File bpa\instalar.ps1
+  ```
+
 ### Reiniciar o servidor numa janela calma
 
 O Agendador de Tarefas do Windows travou (24/09/2026). Nada do sistema depende
@@ -89,14 +140,6 @@ que **todos** os notebooks estiverem com essa versão (tela Notebooks do BPA):
 antes disso, o botão Atualizar do notebook antigo não mostra a lista do que mudou.
 O formato está no `CLAUDE.md`, em "Forma de trabalhar". Depois de trocar, rodar
 `npm run build:bpa`.
-
-### Conferir o atalho do BPA ao atualizar os notebooks
-
-O IP do servidor saiu do código: o atalho e o BPA usam o `POSTGRES_HOST` do
-`bpa\.env`. Antes de enviar ao `main`, conferir em **cada** notebook se essa
-linha tem o IP atual e, se houver `BPA_ORIGENS_PERMITIDAS`, se ela também tem.
-Começar por um notebook só: clicar em Atualizar, abrir o atalho **HMPCF - BPA**
-e ver "BPA ligado" na aba BPA. O `abrir_bpa.vbs` só foi conferido por leitura.
 
 ### Testar uma restauração a cada 2–3 meses
 
