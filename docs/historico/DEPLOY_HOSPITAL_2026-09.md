@@ -934,7 +934,7 @@ ls "$env:USERPROFILE\OneDrive\HMPCF-Backups"
 ```powershell
 ipconfig
 # Procure por "IPv4 Address" da placa de rede principal
-# Exemplo: 192.168.1.100
+# Exemplo: IP-DO-SERVIDOR
 ```
 
 Anotar o IP: `_______________________`
@@ -969,7 +969,7 @@ De **outro PC na mesma rede**:
 
 ```powershell
 # Substitua pelo IP do servidor
-start http://192.168.1.100:8001
+start http://IP-DO-SERVIDOR:8001
 ```
 
 O HMPCF deve abrir normalmente no navegador.
@@ -981,9 +981,9 @@ O HMPCF deve abrir normalmente no navegador.
 | Acesso | URL |
 |--------|-----|
 | No próprio PC servidor | `http://localhost:8001` |
-| De outro PC na rede | `http://192.168.1.100:8001` (usar IP real) |
-| Health check | `http://192.168.1.100:8001/health` |
-| API (dev only) | `http://192.168.1.100:8001/docs` |
+| De outro PC na rede | `http://IP-DO-SERVIDOR:8001` (usar IP real) |
+| Health check | `http://IP-DO-SERVIDOR:8001/health` |
+| API (dev only) | `http://IP-DO-SERVIDOR:8001/docs` |
 
 > **Dica:** Fixe o IP do servidor no roteador (DHCP reservation) para que o IP não mude.
 

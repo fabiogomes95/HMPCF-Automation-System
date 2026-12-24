@@ -89,31 +89,30 @@ POSTGRES_USER=postgres
 POSTGRES_PASSWORD=<peça ao usuário — é a mesma senha usada em backend/.env do servidor remoto>
 ```
 
-### ⚠️ `POSTGRES_HOST`: use o IP, não o hostname "Desktop-9c4s1co"
+### ⚠️ `POSTGRES_HOST`: use o IP, não o hostname "NOME-DO-SERVIDOR"
 
 Já tivemos esse bug de verdade numa outra máquina: em PCs com várias
 interfaces de rede (Wi-Fi, Bluetooth, adaptadores virtuais/VPN), o hostname
-`Desktop-9c4s1co` pode resolver para um endereço **IPv6 link-local**
+`NOME-DO-SERVIDOR` pode resolver para um endereço **IPv6 link-local**
 (`fe80::...`) ambíguo — o Windows escolhe a interface errada e a conexão
 quebra no meio do handshake com psycopg2 dando exatamente este erro:
 
 ```
-OperationalError: connection to server at "Desktop-9c4s1co" (fe80::...), port 5432 failed:
+OperationalError: connection to server at "NOME-DO-SERVIDOR" (fe80::...), port 5432 failed:
 server closed the connection unexpectedly
 This probably means the server terminated abnormally
 before or while processing the request.
 ```
 
 **Se esse erro aparecer, é isso.** A correção é descobrir o IPv4 real do
-servidor e usar ele direto em `POSTGRES_HOST`. Da última vez era
-`192.168.1.29` (rede do hospital, 2026-08) — já mudou uma vez antes
-(era `192.168.1.13` em 2026-07) — **confirme, pode ter mudado de novo**.
+servidor e usar ele direto em `POSTGRES_HOST`. Ele já mudou uma vez —
+**confirme, pode ter mudado de novo**.
 
 Se você tiver WinRM configurado com o servidor remoto (ver
 `docs/CONFIGURAR_WINRM_INSTRUCOES.txt`), dá pra confirmar assim:
 
 ```powershell
-Invoke-Command -ComputerName Desktop-9c4s1co -ScriptBlock {
+Invoke-Command -ComputerName NOME-DO-SERVIDOR -ScriptBlock {
     Get-NetIPAddress -AddressFamily IPv4 |
         Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" }
 }

@@ -59,7 +59,7 @@ com segurança, seria preciso checar isso **fisicamente no servidor** (Task
 Scheduler local, ou botão direito nos atalhos da área de trabalho) — ou
 aceitar o risco e consolidar mesmo assim.
 
-## 4. IP fixo da desktop-9c4s1co — adiado a pedido do usuário
+## 4. IP fixo da NOME-DO-SERVIDOR — adiado a pedido do usuário
 
 Usuário quer IP estático configurado direto na máquina (não reserva de
 DHCP no roteador), e confirmou que tem acesso físico/alternativo caso a

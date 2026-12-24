@@ -90,6 +90,14 @@ antes disso, o botão Atualizar do notebook antigo não mostra a lista do que mu
 O formato está no `CLAUDE.md`, em "Forma de trabalhar". Depois de trocar, rodar
 `npm run build:bpa`.
 
+### Conferir o atalho do BPA ao atualizar os notebooks
+
+O IP do servidor saiu do código: o atalho e o BPA usam o `POSTGRES_HOST` do
+`bpa\.env`. Antes de enviar ao `main`, conferir em **cada** notebook se essa
+linha tem o IP atual e, se houver `BPA_ORIGENS_PERMITIDAS`, se ela também tem.
+Começar por um notebook só: clicar em Atualizar, abrir o atalho **HMPCF - BPA**
+e ver "BPA ligado" na aba BPA. O `abrir_bpa.vbs` só foi conferido por leitura.
+
 ### Testar uma restauração a cada 2–3 meses
 
 Seguir `docs/RECUPERACAO_SERVIDOR.md` passo 3 num banco de teste

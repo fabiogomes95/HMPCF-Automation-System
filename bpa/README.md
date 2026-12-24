@@ -65,6 +65,9 @@ A barra do topo da aba BPA mostra "lotes em …" — confira se é a pasta certa
 - **"BPA deste notebook não está respondendo"**: espere 1 minuto (ele carrega
   os pacientes do Firebird ao ligar) e clique em *Tentar de novo*. Se
   continuar, rode `bpa\iniciar.bat` (abre com janela, mostra o erro na tela).
+- **O IP do servidor mudou**: troque o `POSTGRES_HOST` no `bpa\.env` (e o
+  `BPA_ORIGENS_PERMITIDAS`, se a linha existir) e rode o `instalar.ps1`. O
+  atalho e o BPA usam esse endereço.
 - **Pasta dos lotes errada**: ajuste `BPA_LOTES_DIR` no `bpa\.env` e rode o
   `instalar.ps1`.
 

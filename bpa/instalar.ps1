@@ -35,7 +35,7 @@ Write-Host "[OK] Dependencias instaladas/atualizadas"
 Passo "Configuracao (bpa\.env)"
 $linhasBpa = @()
 if (Test-Path $envBpa) { $linhasBpa = @(Get-Content $envBpa) }
-foreach ($c in @("FIREBIRD_PATH", "FIREBIRD_USER", "FIREBIRD_PASSWORD", "POSTGRES_USER", "POSTGRES_PASSWORD")) {
+foreach ($c in @("FIREBIRD_PATH", "FIREBIRD_USER", "FIREBIRD_PASSWORD", "POSTGRES_HOST", "POSTGRES_USER", "POSTGRES_PASSWORD")) {
     if (-not ($linhasBpa | Where-Object { $_ -match "^$c=" })) {
         Write-Host "[AVISO] Falta $c em bpa\.env -- preencha a mao (ver .env.example)" -ForegroundColor Yellow
     }
@@ -109,13 +109,12 @@ Get-ChildItem $desktop -Filter *.lnk -ErrorAction SilentlyContinue | ForEach-Obj
         Write-Host "[OK] Atalho antigo removido: $($_.Name)"
     }
 }
-$url = "http://192.168.1.29:8001"
 $lnk = $shell.CreateShortcut((Join-Path $desktop "HMPCF - BPA.lnk"))
 $lnk.TargetPath = Join-Path $env:WINDIR "System32\wscript.exe"
 $lnk.Arguments = '"' + (Join-Path $bpa "abrir_bpa.vbs") + '"'
 $lnk.WorkingDirectory = $bpa
 $lnk.IconLocation = (Join-Path $bpa "robo-icon.ico") + ",0"
-$lnk.Description = "Sistema HMPCF (aba BPA) - $url"
+$lnk.Description = "Sistema HMPCF (aba BPA)"
 $lnk.Save()
 Write-Host "[OK] Atalho 'HMPCF - BPA' na area de trabalho"
 

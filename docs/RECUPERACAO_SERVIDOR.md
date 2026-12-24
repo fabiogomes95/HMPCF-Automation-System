@@ -1,7 +1,6 @@
 # Recuperação do servidor — montar o sistema do zero
 
-Para quando o PC da recepção (servidor, `192.168.1.29`, `DESKTOP-9C4S1CO`)
-morrer, for trocado ou formatado. Leva algumas horas; o que não pode faltar é
+Para quando o PC da recepção (o servidor) morrer, for trocado ou formatado. Leva algumas horas; o que não pode faltar é
 o **backup** e os **dois segredos** abaixo.
 
 ## Antes de tudo: o que precisa existir FORA do servidor
@@ -10,6 +9,7 @@ o **backup** e os **dois segredos** abaixo.
 |---|---|---|
 | Backup criptografado `hmpcf_AAAA-MM-DD.sql.enc` | `C:\HMPCF\backups` e Google Drive (*Computadores → backups_nuvem*; antes de 24/09/2026: *Meu Drive → HMPCF-Backups*) | perde-se o banco |
 | **Senha de criptografia do backup** | `scripts\servidor\.backup_passphrase` | o backup não abre |
+| **IP fixo do servidor** (`IP-DO-SERVIDOR` neste guia) | configuração de rede do Windows (e `POSTGRES_HOST` no `bpa\.env` dos notebooks) | os notebooks e os outros PCs não acham o sistema |
 | Senha do usuário `bpa_leitura` | `C:\HMPCF\bpa_leitura_credenciais.txt` (e no `bpa\.env` dos notebooks) | os notebooks do BPA não conectam (dá pra criar outra e trocar nos 2 `bpa\.env`) |
 
 A senha de criptografia **tem que estar guardada fora do servidor** (papel no
@@ -17,9 +17,10 @@ cofre, gerenciador de senhas) — ela nunca vai pro git nem pro Google Drive.
 
 ## 1. Programas
 
-- Windows 10/11 com **IP fixo `192.168.1.29`** (os notebooks do BPA e o
-  `BPA_ORIGENS_PERMITIDAS` usam esse endereço). Se o IP mudar, ajuste
-  `BPA_ORIGENS_PERMITIDAS` no `bpa\.env` dos notebooks.
+- Windows 10/11 com **IP fixo**, o mesmo do servidor antigo. Se o IP mudar,
+  troque o `POSTGRES_HOST` no `bpa\.env` de cada notebook (e o
+  `BPA_ORIGENS_PERMITIDAS`, se a linha existir) e rode o `bpa\instalar.ps1`.
+  O endereço não fica escrito aqui porque o repositório é público.
 - **PostgreSQL 16** (instalador oficial, serviço `postgresql-x64-16`). A senha
   do usuário `postgres` vai só no `backend\.env`.
 - **Python 3.12+**, **Git**, **Node.js 18+** (para compilar as telas).
@@ -53,7 +54,7 @@ Rede (`C:\Program Files\PostgreSQL\16\data`):
 
 - `postgresql.conf`: `listen_addresses = '*'`
 - `pg_hba.conf`: `postgres` só local; pela rede **só** o `bpa_leitura`:
-  `host  hmpcf  bpa_leitura  192.168.1.0/24  scram-sha-256` (só a rede do
+  `host  hmpcf  bpa_leitura  REDE-DO-HOSPITAL/24  scram-sha-256` (só a rede do
   hospital; nunca `0.0.0.0/0`)
 - Firewall: liberar a porta 5432 (BPA) e a 8001 (sistema) na rede privada.
 - Reiniciar o serviço `postgresql-x64-16`.
@@ -123,7 +124,7 @@ ou a aba **Usuários** (TI).
 ## 7. Conferir
 
 - [ ] `http://localhost:8001/health` → `{"status":"ok"}`
-- [ ] Login funciona de outro PC em `http://192.168.1.29:8001`
+- [ ] Login funciona de outro PC em `http://IP-DO-SERVIDOR:8001`
 - [ ] Aba **Painel** (TI): faixa do backup verde depois do primeiro backup
       (force um criando o arquivo `C:\HMPCF\backups\RODAR_AGORA`)
 - [ ] `backend\.venv\Scripts\python -m alembic check` → nenhuma diferença

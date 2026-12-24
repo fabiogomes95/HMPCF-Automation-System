@@ -32,6 +32,6 @@ async def test_o_endereco_de_quem_pediu_fica_disponivel():
     async def app(scope, receive, send):
         visto.append(ip_cliente.get())
 
-    await IpCliente(app)({"type": "http", "client": ("192.168.1.50", 5000)}, None, None)
-    assert visto == ["192.168.1.50"]
+    await IpCliente(app)({"type": "http", "client": ("192.0.2.50", 5000)}, None, None)
+    assert visto == ["192.0.2.50"]
     assert ip_cliente.get() is None

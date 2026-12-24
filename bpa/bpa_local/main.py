@@ -3,6 +3,7 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import Body, FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -39,8 +40,9 @@ async def origem_autorizada(request: Request, call_next):
     if request.headers.get("host", "").lower() not in config.ENDERECOS_LOCAIS:
         return JSONResponse({"ok": False, "erro": "Endereço não autorizado"}, status_code=403)
     origem = (request.headers.get("origin") or "").rstrip("/")
-    do_sistema = origem in config.ORIGENS_SISTEMA
-    if origem and not do_sistema and origem not in config.ORIGENS_LOCAIS:
+    local = origem in config.ORIGENS_LOCAIS
+    do_sistema = bool(origem) and not local and await run_in_threadpool(config.origem_do_sistema, origem)
+    if origem and not do_sistema and not local:
         return JSONResponse({"ok": False, "erro": "Origem não autorizada"}, status_code=403)
     # Sem Origin: o navegador ainda diz de onde veio. "cross-site"/"same-site" é
     # outra página (ex.: <img src=".../api/migracao/stream"> num site qualquer,

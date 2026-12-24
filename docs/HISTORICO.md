@@ -84,7 +84,7 @@ estão no código e nos commits do git.
 - Senha real do PostgreSQL (estava commitada em texto puro em 3 arquivos, repo
   público) rotacionada e removida do código — scripts de deploy/backup agora
   pedem a senha ou leem de `backend/.env`, nunca hardcoded.
-- Rede da `desktop-9c4s1co` corrigida de "Public" para "Private"; firewall da
+- Rede da `NOME-DO-SERVIDOR` corrigida de "Public" para "Private"; firewall da
   porta 8001 restrito a Domain/Private.
 - `bpa/app.py`: parâmetro de mês validado (regex `AAAAMM`) antes de montar a
   query SQL.
@@ -143,7 +143,7 @@ e não deveria ser tocado).
 
 Aplicação **Streamlit totalmente independente** em `dashboard/`:
 - Ambiente virtual próprio (`dashboard/.venv`), instalado e executado
-  **diretamente no Desktop-9c4s1co** (a máquina real da recepção), não no
+  **diretamente no NOME-DO-SERVIDOR** (a máquina real da recepção), não no
   backend.
 - Porta própria (**8502**), separada da porta 8001 do backend.
 - Conexão somente leitura ao mesmo PostgreSQL, reaproveitando as credenciais
@@ -154,20 +154,18 @@ Aplicação **Streamlit totalmente independente** em `dashboard/`:
 
 Alternativa descartada: rodar o Streamlit em outra máquina (PC do TI) e
 expor o PostgreSQL na rede. Rejeitada para não aumentar a superfície de
-exposição do banco de produção; o processo continua só no Desktop-9c4s1co e
+exposição do banco de produção; o processo continua só no NOME-DO-SERVIDOR e
 qualquer máquina da rede acessa via navegador.
 
 ### Armadilha: dois ambientes parecidos
 
 Boa parte da sessão foi gasta tentando rodar e testar o dashboard — sem
 perceber, inicialmente, que o ambiente de execução (Bash local) era o PC
-pessoal do desenvolvedor, não o Desktop-9c4s1co real. O `.venv` e os testes
+pessoal do desenvolvedor, não o NOME-DO-SERVIDOR real. O `.venv` e os testes
 iniciais rodaram contra uma **cópia local do backup noturno** do Postgres
 (dados reais, mas até 1 dia desatualizados), não contra o banco em produção.
-Identificado pela disparidade de hostname/IP/usuário (`DESKTOP-MPE1OD9` /
-`192.168.1.100` / `pedro` vs. o real `DESKTOP-9C4S1CO` / `192.168.1.14` /
-`Recepção 02`). Resolvido recriando a `.venv` e reinstalando tudo via WinRM,
-executando de fato no Desktop-9c4s1co.
+Identificado pela diferença de nome da máquina, IP e usuário. Resolvido recriando a `.venv` e reinstalando tudo via WinRM,
+executando de fato no NOME-DO-SERVIDOR.
 
 ### Páginas implementadas
 
