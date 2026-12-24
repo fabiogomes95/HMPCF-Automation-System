@@ -82,6 +82,14 @@ O Agendador de Tarefas do Windows travou (24/09/2026). Nada do sistema depende
 mais dele, mas o próprio Windows usa (atualizações, manutenção). Um reinício
 resolve.
 
+### Passar o `CHANGELOG.md` para o formato padrão
+
+O sistema e o BPA já leem os dois formatos. Falta trocar o arquivo, e só depois
+que **todos** os notebooks estiverem com essa versão (tela Notebooks do BPA):
+antes disso, o botão Atualizar do notebook antigo não mostra a lista do que mudou.
+O formato está no `CLAUDE.md`, em "Forma de trabalhar". Depois de trocar, rodar
+`npm run build:bpa`.
+
 ### Testar uma restauração a cada 2–3 meses
 
 Seguir `docs/RECUPERACAO_SERVIDOR.md` passo 3 num banco de teste

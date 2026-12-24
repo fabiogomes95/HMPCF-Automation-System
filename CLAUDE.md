@@ -106,47 +106,31 @@ Migração (em `backend/`):
 - Mudou tela do BPA (ou algo que ela importa: `components/`, `services/`,
   `tokens.css`, `utils.js`): rodar `npm run build:bpa` e commitar `bpa/ui`.
 
-## Frontend e UI/Design
+## Interface
 
-Vale para código novo e telas que forem mexidas. O que já existe fora do padrão
-não se corrige sem pedido.
-
-- **Base e tokens:** usar `tokens.css`, `estilos/padrao.css` e `components/ui`
-  (`confirmar`, `avisar`, `EstadoVazio`, `CampoNumero`). Nunca usar `alert()`,
-  `confirm()`, `prompt()` ou `<input type="file">` nativo sem estilização.
-- **Paleta 60/30/10:** manter o azul-petróleo do tema como acento único em
-  botões principais, checkboxes e foco (nunca deixar azul padrão do navegador).
-- **Destaque por exceção:** estados normais (`Normal`, `✓ confere`, consultas
-  de leitura) ficam em tom neutro discreto; reservar âmbar/vermelho apenas para
-  exceções, alertas e pendências (`SAMU`, `UBS`, `Troca`, `Guarda`, `faltam X`).
-- **Ações destrutivas:** `Excluir`, `Remover`, `Desativar` e `Sair` devem ter
-  destaque vermelho sutil (ou hover vermelho) para diferenciar de ações neutras.
-  Nunca permitir auto-desativação do usuário logado.
-- **Dados e microcopy:**
-  - `tabular-nums` em todas as datas, horários, CPFs, CNS e contadores.
-  - Sempre formatar CPF (`000.000.000-00`) e CNS com máscara; evitar vazamento
-    de dados em listas/resumos (mascarar quando aplicável).
-  - Pluralização dinâmica obrigatória (`1 entrada` / `2 entradas`, nunca
-    `paciente(s)` ou `1 lançamento(s)`).
-  - Rótulos em formato de frase (`Normal`, `Troca`, `Guarda`), mantendo caixa
-    alta apenas para siglas reais (`SAMU`, `UBS`, `CPF`, `SUS`).
-  - Listas longas no mobile devem paginar (`Carregar mais`) em vez de gerar
-    rolagem infinita.
-- **Impressão e PDFs:**
-  - Boletim A4: não alterar a impressão sem pedido.
-  - Relatórios e planilhas: usar o cabeçalho institucional padrão (brasão, nome
-    do hospital, título e período), rodapé único (`Gerado em...` + `Página X de
-    Y`, sem duplicar data), `break-after: avoid` em títulos de plantão/seção,
-    `break-inside: avoid` em linhas (`tr`) e `A4 landscape` para tabelas largas.
+- Antes de mexer em tela, impressão ou PDF, ler o `DESIGN.md`. Vale para código
+  novo e telas que forem mexidas; o que já existe fora do padrão não se corrige
+  sem pedido.
+- Boletim A4: não alterar a impressão sem pedido.
+- CPF e CNS sempre com máscara de formato, e ocultos em listas e resumos quando
+  aplicável.
+- Nunca permitir que o usuário logado desative a si mesmo.
 
 ## Forma de trabalhar
 
 - Commits em português, `tipo(escopo): texto` (feat, fix, chore). O texto de
   `feat` e `fix` em linguagem de quem usa.
-- **Versão:** a cada envio ao `main` que muda o sistema, subir o número em `VERSAO` e
-  escrever o bloco no `CHANGELOG.md` (último número: correção; do meio: função
-  nova; primeiro: mudança grande).
-  **Nunca** `Co-Authored-By`, "Generated with Claude Code" ou qualquer
+- **Versão:** a cada envio ao `main` que muda o sistema, subir o número em `VERSAO`,
+  `frontend/package.json` e `frontend/package-lock.json` e escrever o bloco no
+  `CHANGELOG.md` (último número: correção; do meio: função nova; primeiro:
+  mudança grande).
+- **Formato do `CHANGELOG.md`:** o botão Atualizar e a janela "O que há de novo"
+  leem esse arquivo. Manter `## X.Y.Z — DD/MM/AAAA` com `Novidades` e `Correções`
+  até todos os notebooks terem a versão que lê os dois formatos (tela Notebooks do
+  BPA). Só depois passar para `## [X.Y.Z] - AAAA-MM-DD` com `Adicionado`,
+  `Alterado`, `Corrigido` e `Removido`: antes disso, o notebook antigo não mostra
+  a lista do que mudou.
+- **Nunca** `Co-Authored-By`, "Generated with Claude Code" ou qualquer
   assinatura de IA.
 - Rodar testes e build antes de commitar. Bug corrigido ganha teste.
 - **Pedir ok antes de:** push, migração, reiniciar serviço, apagar dados ou
