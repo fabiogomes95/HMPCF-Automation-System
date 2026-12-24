@@ -51,15 +51,22 @@ def _numero(texto: str) -> tuple:
         return (0,)
 
 
+# Títulos do changelog -> lista mostrada no botão. Os do Keep a Changelog
+# convivem com os antigos: cada notebook lê o changelog novo com o código velho.
+_SECOES = {"Novidades": "novidades", "Correções": "correcoes",
+           "Adicionado": "novidades", "Alterado": "novidades", "Removido": "novidades",
+           "Corrigido": "correcoes"}
+
+
 def notas(changelog: str, depois_de: str) -> dict:
     """Junta as novidades e correções das versões mais novas que `depois_de`."""
     saida = {"novidades": [], "correcoes": []}
     nova, lista = False, None
     for linha in changelog.splitlines():
         if linha.startswith("## "):
-            nova, lista = _numero(linha[3:].split()[0]) > _numero(depois_de), None
+            nova, lista = _numero(linha[3:].split()[0].strip("[]")) > _numero(depois_de), None
         elif linha.startswith("### "):
-            lista = {"Novidades": "novidades", "Correções": "correcoes"}.get(linha[4:].strip())
+            lista = _SECOES.get(linha[4:].strip())
         elif nova and lista and linha.startswith("- "):
             saida[lista].append(linha[2:].strip())
     return saida
