@@ -80,18 +80,21 @@ function usePainel(periodo, automatico, recarga) {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const atualizadoEm = useRef(null);
+  const seq = useRef(0); // resposta do período anterior não entra no novo
 
   const carregar = useCallback(async () => {
+    const n = ++seq.current;
     setCarregando(true);
     try {
       const res = await painelDiretoria(periodo);
+      if (n !== seq.current) return;
       atualizadoEm.current = new Date();
       setDados(res.data);
       setErro("");
     } catch (err) {
-      setErro(mensagemErro(err, "Não foi possível carregar. Confira a conexão (Tailscale ligado?)."));
+      if (n === seq.current) setErro(mensagemErro(err, "Não foi possível carregar. Confira a conexão (Tailscale ligado?)."));
     } finally {
-      setCarregando(false);
+      if (n === seq.current) setCarregando(false);
     }
   }, [periodo]);
 

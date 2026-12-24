@@ -98,15 +98,20 @@ export default function Psicologia({ suporte }) {
   // edição inline
   const [edit, setEdit] = useState(null);
 
+  const seqMes = useRef(0); // trocou o mês: a lista do anterior que ainda vier não vale
+
   const carregar = useCallback(async () => {
+    const n = ++seqMes.current;
     setCarregando(true);
     try {
       const res = await listarAtendimentosPsicologia(ano, mes);
-      setLista(res.data);
+      if (n === seqMes.current) setLista(res.data);
     } catch (err) {
+      if (n !== seqMes.current) return;
+      setLista([]); // senão o mês novo mostraria a lista do outro
       avisar(mensagemErro(err, "Não foi possível carregar os atendimentos."), "erro");
     } finally {
-      setCarregando(false);
+      if (n === seqMes.current) setCarregando(false);
     }
   }, [ano, mes]);
   useEffect(() => { carregar(); }, [carregar]);

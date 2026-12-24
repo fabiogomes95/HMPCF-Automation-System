@@ -56,22 +56,30 @@ def _hash_token(token: str) -> str:
 # Vale só pra senha NOVA (criar usuário, resetar, trocar): quem já tem senha
 # mais curta continua entrando. Manter igual a SENHA_MIN no frontend.
 SENHA_MIN = 6
+SENHA_MAX_BYTES = 72  # o bcrypt recusa mais que isso
 
 
 def checar_senha_nova(senha: str) -> None:
     if len(senha or "") < SENHA_MIN:
         raise BusinessRuleError(f"A senha precisa ter pelo menos {SENHA_MIN} caracteres")
+    if len(senha.encode("utf-8")) > SENHA_MAX_BYTES:
+        raise BusinessRuleError("Senha longa demais: use até 72 caracteres (letra com acento conta como dois)")
 
 
 async def conferir_senha(senha: str, password_hash: str) -> bool:
     """bcrypt leva ~0,2-0,3 s de propósito -- roda numa thread pra não parar
     o servidor inteiro (o uvicorn é um processo só) enquanto confere."""
+    if len(senha.encode("utf-8")) > SENHA_MAX_BYTES:
+        return False
     return await run_in_threadpool(bcrypt.checkpw, senha.encode("utf-8"), password_hash.encode("utf-8"))
 
 
 async def gerar_hash_senha(senha: str) -> str:
     """Mesmo motivo de conferir_senha: o hash bcrypt roda fora do loop."""
     return (await run_in_threadpool(bcrypt.hashpw, senha.encode("utf-8"), bcrypt.gensalt())).decode()
+
+
+_HASH_DE_NINGUEM = bcrypt.hashpw(secrets.token_bytes(32), bcrypt.gensalt()).decode()
 
 
 def _aware(dt: datetime) -> datetime:
@@ -120,6 +128,8 @@ class AuthService:
 
         # Mensagem genérica em ambos os casos — não revela se o usuário existe.
         if usuario is None or not usuario.ativo:
+            # Gasta o mesmo tempo de uma senha errada: a demora também não revela.
+            await conferir_senha(password, _HASH_DE_NINGUEM)
             _registrar_falha(ip)
             raise UnauthorizedError("Usuário ou senha inválidos")
 

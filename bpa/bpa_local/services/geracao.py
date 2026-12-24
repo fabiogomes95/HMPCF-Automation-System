@@ -116,7 +116,7 @@ def gerar(d: dict) -> dict:
             nome_arquivo = nomes_arquivo[categoria]
             caminho_gerado = os.path.join(pasta, nome_arquivo)
             try:
-                with open(caminho_gerado, "w", encoding="latin-1", newline="") as f:
+                with open(caminho_gerado, "w", encoding="latin-1", errors="replace", newline="") as f:
                     f.write(cabecalho + "\r\n")
                     for linha in dados["linhas"]:
                         f.write(linha + "\r\n")

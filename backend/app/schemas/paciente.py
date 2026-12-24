@@ -58,34 +58,35 @@ def _validar_dtnasc(dtnasc: str) -> bool:
     return True
 
 
+# Os limites de tamanho são os das colunas: sem eles o banco recusa e vira erro 500.
 # ── Schemas ────────────────────────────────────────────────────────────────────
 
 class PacienteCreate(BaseSchema):
 
     cns:          Optional[str] = None
     num_cpf:      Optional[str] = None
-    nome:         Optional[str] = None
+    nome:         Optional[str] = Field(None, max_length=100)
     dtnasc:       Optional[str] = None
     sexo:         Optional[str] = None
-    raca:         Optional[str] = None
-    maepcn:       Optional[str] = None
-    logpcn:       Optional[str] = None
-    numpcn:       Optional[str] = None
-    bairro_pcnte: Optional[str] = None
-    ddtel_pcnte:  Optional[str] = None
-    tel_pcnte:    Optional[str] = None
-    ibge:         str = Field(default="240360")
-    ceppcn:       str = Field(default="59575000")
-    co_lograd:    str = Field(default="081")
-    nome_social:  Optional[str] = None
-    idade:        Optional[str] = None
-    civil:        Optional[str] = None
-    ocupacao:     Optional[str] = None
-    responsavel:  Optional[str] = None
-    cidade:       Optional[str] = None
+    raca:         Optional[str] = Field(None, max_length=2)
+    maepcn:       Optional[str] = Field(None, max_length=100)
+    logpcn:       Optional[str] = Field(None, max_length=100)
+    numpcn:       Optional[str] = Field(None, max_length=100)
+    bairro_pcnte: Optional[str] = Field(None, max_length=100)
+    ddtel_pcnte:  Optional[str] = Field(None, max_length=2)
+    tel_pcnte:    Optional[str] = Field(None, max_length=9)
+    ibge:         str = Field(default="240360", max_length=6)
+    ceppcn:       str = Field(default="59575000", max_length=8)
+    co_lograd:    str = Field(default="081", max_length=3)
+    nome_social:  Optional[str] = Field(None, max_length=100)
+    idade:        Optional[str] = Field(None, max_length=50)
+    civil:        Optional[str] = Field(None, max_length=50)
+    ocupacao:     Optional[str] = Field(None, max_length=100)
+    responsavel:  Optional[str] = Field(None, max_length=100)
+    cidade:       Optional[str] = Field(None, max_length=100)
     estado:       Optional[str] = None
-    nacionalidade: str = Field(default="010")
-    naturalidade: Optional[str] = None
+    nacionalidade: str = Field(default="010", max_length=50)
+    naturalidade: Optional[str] = Field(None, max_length=100)
 
     @field_validator("num_cpf", "cns", mode="before")
     @classmethod
@@ -173,28 +174,28 @@ class PacienteUpdate(BaseSchema):
     # tinha SUS (ou só CPF). Vazio/None = "não mexer" (ver PacienteService.atualizar).
     cns:          Optional[str] = None
     num_cpf:      Optional[str] = None
-    nome:         Optional[str] = None
+    nome:         Optional[str] = Field(None, max_length=100)
     dtnasc:       Optional[str] = None
     sexo:         Optional[str] = None
-    raca:         Optional[str] = None
-    maepcn:       Optional[str] = None
-    logpcn:       Optional[str] = None
-    numpcn:       Optional[str] = None
-    bairro_pcnte: Optional[str] = None
-    ddtel_pcnte:  Optional[str] = None
-    tel_pcnte:    Optional[str] = None
-    ibge:         Optional[str] = None
-    ceppcn:       Optional[str] = None
-    co_lograd:    Optional[str] = None
-    nome_social:  Optional[str] = None
-    idade:        Optional[str] = None
-    civil:        Optional[str] = None
-    ocupacao:     Optional[str] = None
-    responsavel:  Optional[str] = None
-    cidade:       Optional[str] = None
+    raca:         Optional[str] = Field(None, max_length=2)
+    maepcn:       Optional[str] = Field(None, max_length=100)
+    logpcn:       Optional[str] = Field(None, max_length=100)
+    numpcn:       Optional[str] = Field(None, max_length=100)
+    bairro_pcnte: Optional[str] = Field(None, max_length=100)
+    ddtel_pcnte:  Optional[str] = Field(None, max_length=2)
+    tel_pcnte:    Optional[str] = Field(None, max_length=9)
+    ibge:         Optional[str] = Field(None, max_length=6)
+    ceppcn:       Optional[str] = Field(None, max_length=8)
+    co_lograd:    Optional[str] = Field(None, max_length=3)
+    nome_social:  Optional[str] = Field(None, max_length=100)
+    idade:        Optional[str] = Field(None, max_length=50)
+    civil:        Optional[str] = Field(None, max_length=50)
+    ocupacao:     Optional[str] = Field(None, max_length=100)
+    responsavel:  Optional[str] = Field(None, max_length=100)
+    cidade:       Optional[str] = Field(None, max_length=100)
     estado:       Optional[str] = None
-    nacionalidade: Optional[str] = "010"
-    naturalidade: Optional[str] = None
+    nacionalidade: Optional[str] = Field("010", max_length=50)
+    naturalidade: Optional[str] = Field(None, max_length=100)
     sem_documento: Optional[bool] = None
 
     @field_validator("num_cpf", "cns", mode="before")

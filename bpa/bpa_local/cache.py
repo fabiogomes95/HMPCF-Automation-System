@@ -36,6 +36,7 @@ class CacheFirebird:
         self.pacientes: list[dict] = []
         self.profissionais: list[dict] = []
         self.erro: str = ""
+        self.erro_profissionais: str = ""
         self.pacientes_completo = False  # False = só a amostra recente (carga inicial)
         self._retentando = False
         self._lock_retentando = threading.Lock()
@@ -54,9 +55,14 @@ class CacheFirebird:
     def carregar_profissionais(self) -> None:
         try:
             self.profissionais = bpa.carregar_profissionais_cadmed()
+            self.erro_profissionais = ""
             print(f"[BPA] {len(self.profissionais)} profissionais carregados do Firebird.")
         except Exception as e:
+            self.erro_profissionais = str(e)
             print(f"[BPA] ERRO ao carregar profissionais: {e}")
+
+    def _falhou(self) -> bool:
+        return bool(self.erro or self.erro_profissionais)
 
     def carregar_tudo(self) -> None:
         """Chamado na largada do BPA -- só a parte rápida (profissionais +
@@ -64,7 +70,7 @@ class CacheFirebird:
         inteira é buscada depois, sem segurar o startup."""
         self.carregar_profissionais()
         self.carregar_pacientes(CARGA_INICIAL_PACIENTES)
-        if self.erro:
+        if self._falhou():
             self._tentar_de_novo_em_segundo_plano()
         else:
             threading.Thread(
@@ -83,7 +89,7 @@ class CacheFirebird:
         hora em vez da amostra recente da largada."""
         self.carregar_profissionais()
         self.carregar_pacientes()
-        if self.erro:
+        if self._falhou():
             self._tentar_de_novo_em_segundo_plano()
 
     def _tentar_de_novo_em_segundo_plano(self) -> None:
@@ -100,7 +106,7 @@ class CacheFirebird:
                 print(f"[BPA] Firebird ainda não respondeu -- tentativa {tentativa}/{TENTATIVAS_MAXIMAS}...")
                 self.carregar_pacientes()
                 self.carregar_profissionais()
-                if not self.erro:
+                if not self._falhou():
                     return
         finally:
             with self._lock_retentando:

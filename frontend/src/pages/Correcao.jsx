@@ -69,6 +69,8 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
   // Só a busca por nome mais recente preenche a lista (resposta atrasada de
   // um termo anterior é descartada).
   const buscaNomeSeq                        = useRef(0);
+  // Sobe a cada paciente ou busca nova: resposta atrasada não troca a tela.
+  const consultaSeq                         = useRef(0);
   const [erroAtendimentos, setErroAtendimentos] = useState(false);
 
   // Paciente selecionado / estado geral
@@ -117,6 +119,11 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
   }
 
   function trocarModo(modo) {
+    consultaSeq.current++;
+    buscaNomeSeq.current++;
+    clearTimeout(debounceNome.current);
+    setBuscando(false);
+    setBuscandoNome(false);
     setModoBusca(modo);
     limparResultado();
     setDocBusca("");
@@ -126,12 +133,14 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
   // Falha aqui não pode virar "nenhum atendimento registrado": a TI acharia
   // que o paciente nunca veio.
   async function recarregarAtendimentos(pacienteId) {
+    const seq = consultaSeq.current;
     try {
       const res = await listarAtendimentosPorPaciente(pacienteId, 1, 50);
+      if (seq !== consultaSeq.current) return;
       setAtendimentos(res.data.items || []);
       setErroAtendimentos(false);
     } catch {
-      setErroAtendimentos(true);
+      if (seq === consultaSeq.current) setErroAtendimentos(true);
     }
   }
 
@@ -140,13 +149,16 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
     e.preventDefault();
     const doc = docBusca.trim();
     if (!doc) return;
+    const seq = ++consultaSeq.current;
     setBuscando(true);
     limparResultado();
     try {
       const res = await buscarPaciente(doc);
+      if (seq !== consultaSeq.current) return;
       setPaciente(res.data);
       await recarregarAtendimentos(res.data.id);
     } catch (err) {
+      if (seq !== consultaSeq.current) return;
       if (err.response?.status === 404) {
         setNaoEncontrado(true);
         limparFormNovoPaciente();
@@ -154,13 +166,15 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
         setErroBusca(mensagemErro(err, "Erro ao buscar paciente."));
       }
     } finally {
-      setBuscando(false);
+      if (seq === consultaSeq.current) setBuscando(false);
     }
   }
 
   // ── Busca por nome (debounce) ────────────────────────────────────────────────
   function handleNomeBuscaChange(e) {
     const v = e.target.value;
+    consultaSeq.current++;
+    setBuscando(false);
     setNomeBusca(v);
     setResultadosNome([]);
     setPaciente(null);
@@ -193,6 +207,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
   }
 
   async function selecionarDaLista(item) {
+    const seq = ++consultaSeq.current;
     setNomeBusca(item.nome || "");
     setResultadosNome([]);
     setBuscando(true);
@@ -200,7 +215,7 @@ export default function Correcao({ onAbrirA4 = null, podeExcluir = false }) {
       setPaciente(item);
       await recarregarAtendimentos(item.id);
     } finally {
-      setBuscando(false);
+      if (seq === consultaSeq.current) setBuscando(false);
     }
   }
 

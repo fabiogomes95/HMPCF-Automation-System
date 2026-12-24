@@ -263,6 +263,7 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
   const [erro, setErro] = useState("");
   const [planilhas, setPlanilhas] = useState(null);
   const ultima = useRef({ q: "", fonte: "" });
+  const seqBusca = useRef(0); // só a busca mais recente aparece
   const geradoEm = useGeradoEm();
 
   function carregarResumo() {
@@ -274,16 +275,18 @@ export default function Historico({ podeImportar = false, onAbrirRecepcao }) {
     const t = termo.trim();
     if (!t) return;
     ultima.current = { q: t, fonte: fonteBusca };
+    const seq = ++seqBusca.current;
     setBuscando(true);
     setErro("");
     try {
       const r = await buscarEntradas(t, fonteBusca);
-      setResultado(r.data);
+      if (seq === seqBusca.current) setResultado(r.data);
     } catch (e) {
+      if (seq !== seqBusca.current) return;
       setResultado(null);
       setErro(mensagemErro(e, "Não foi possível buscar."));
     } finally {
-      setBuscando(false);
+      if (seq === seqBusca.current) setBuscando(false);
     }
   }
 

@@ -1,6 +1,6 @@
 // Testes da tela da recepção, com o servidor simulado.
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 vi.mock("../src/services/api", () => ({
   buscarPaciente: vi.fn(),
@@ -72,6 +72,43 @@ describe("Recepção depois de registrar", () => {
     fireEvent.click(imprimir);
     await waitFor(() => expect(botao().textContent).toContain("Registrado"));
     expect(api.criarAtendimento).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Busca do paciente", () => {
+  const cpf = () => screen.getAllByPlaceholderText("000.000.000-00")[0];
+  const sus = () => screen.getAllByPlaceholderText("000 0000 0000 0000")[0];
+
+  it("digitar o cartão SUS não cancela a busca do CPF", async () => {
+    render(<Recepcao />);
+    digitar(cpf(), "11144477735");
+    digitar(sus(), "7");
+    await waitFor(() => expect(api.buscarPaciente).toHaveBeenCalledWith("11144477735"));
+  });
+
+  it("resposta que chega depois de Limpar não volta para a ficha", async () => {
+    let responder;
+    api.buscarPaciente.mockReturnValue(new Promise((ok) => { responder = ok; }));
+    render(<Recepcao />);
+    digitar(cpf(), "11144477735");
+    await waitFor(() => expect(api.buscarPaciente).toHaveBeenCalled());
+    fireEvent.click(screen.getByText("Limpar"));
+    await act(async () => responder({ data: { id: 9, nome: "PACIENTE ANTERIOR" } }));
+    expect(campo("nome").value).toBe("");
+  });
+
+  it("não registra com data que não existe nem com hora incompleta", async () => {
+    render(<Recepcao />);
+    digitar(campo("nome"), "PESSOA TESTE");
+    fireEvent.click(document.querySelector('input[name="bol-sexo"][value="M"]'));
+    digitar(screen.getAllByPlaceholderText("DD/MM/AAAA")[0], "31/02/1990");
+    fireEvent.click(botao());
+    await waitFor(() => expect(document.querySelector(".msg-badge").textContent).toContain("inválida"));
+    digitar(screen.getAllByPlaceholderText("DD/MM/AAAA")[0], "01/01/1990");
+    digitar(screen.getByDisplayValue(/^\d{2}:\d{2}$/), "9:");
+    fireEvent.click(botao());
+    await waitFor(() => expect(document.querySelector(".msg-badge").textContent).toContain("hora"));
+    expect(api.criarPaciente).not.toHaveBeenCalled();
   });
 });
 

@@ -9,6 +9,7 @@ import json
 import os
 import re
 import threading
+import time
 from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
@@ -30,9 +31,20 @@ def _arquivo() -> Path:
     return Path(settings.PLANILHA_AJUSTES_FILE)
 
 
+def insistir(acao):
+    """O Windows recusa ler ou trocar um arquivo que o outro processo do backend
+    está usando naquele instante: espera um pouco e tenta de novo."""
+    for espera in (0.02, 0.05, 0.1, 0.2, 0.4):
+        try:
+            return acao()
+        except PermissionError:
+            time.sleep(espera)
+    return acao()
+
+
 def _ler() -> dict:
     try:
-        dados = json.loads(_arquivo().read_text(encoding="utf-8"))
+        dados = json.loads(insistir(lambda: _arquivo().read_text(encoding="utf-8")))
         return dados if isinstance(dados, dict) else {}
     except (FileNotFoundError, ValueError):
         return {}
@@ -43,7 +55,7 @@ def _gravar(dados: dict) -> None:
     arq.parent.mkdir(parents=True, exist_ok=True)
     tmp = arq.with_suffix(".tmp")
     tmp.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, arq)  # troca atômica: nunca fica um arquivo pela metade
+    insistir(lambda: os.replace(tmp, arq))  # troca atômica: nunca fica um arquivo pela metade
 
 
 @contextmanager

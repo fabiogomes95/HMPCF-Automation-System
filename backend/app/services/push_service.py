@@ -33,9 +33,11 @@ def ativo() -> bool:
 
 
 async def inscrever(session: AsyncSession, usuario: Usuario, sub: dict) -> None:
-    endpoint = (sub.get("endpoint") or "").strip()
-    keys = sub.get("keys") or {}
-    if not endpoint.startswith("https://") or not keys.get("p256dh") or not keys.get("auth"):
+    endpoint = str(sub.get("endpoint") or "").strip()
+    keys = sub.get("keys") if isinstance(sub.get("keys"), dict) else {}
+    chaves_ok = all(isinstance(keys.get(nome), str) and 0 < len(keys[nome]) <= limite
+                    for nome, limite in (("p256dh", 200), ("auth", 100)))  # tamanhos das colunas
+    if not endpoint.startswith("https://") or not chaves_ok:
         raise ValidationError("Inscrição de notificação inválida")
     existente = (await session.execute(
         select(PushInscricao).where(PushInscricao.endpoint == endpoint)
@@ -70,6 +72,9 @@ def _enviar_um(inscricao: PushInscricao, payload: str) -> Optional[int]:
         return None
     except WebPushException as exc:
         return exc.response.status_code if exc.response is not None else 0
+    except Exception as exc:  # sem internet, prazo esgotado: os outros aparelhos ainda recebem
+        log.warning("Push: falha ao enviar (%s)", type(exc).__name__)
+        return 0
 
 
 async def enviar(session: AsyncSession, titulo: str, corpo: str,

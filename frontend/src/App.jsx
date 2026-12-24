@@ -115,6 +115,8 @@ export default function App() {
     const usuarioAnterior = usuario;
     try {
       await logout();
+    } catch {
+      avisar("Sem conexão com o servidor: a sessão pode continuar aberta neste computador.", "erro");
     } finally {
       const novoUsuario = await refreshUsuario();
       // Se voltou logado como outro usuário (auto-login local), avisa --

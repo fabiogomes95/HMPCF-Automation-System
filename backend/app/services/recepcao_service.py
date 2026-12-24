@@ -359,6 +359,8 @@ class RecepcaoService:
                 update_data.pop("paciente_id")
             elif not await self._paciente_repo.get(novo):
                 raise NotFoundError("Paciente", novo)
+        if update_data.get("data_atendimento", atendimento) is None:
+            update_data.pop("data_atendimento")  # obrigatória no banco: vazio = não mexer
         self._checar_prazo(atendimento, update_data)
         for field, value in update_data.items():
             setattr(atendimento, field, value)

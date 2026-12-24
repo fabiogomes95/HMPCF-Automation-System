@@ -65,7 +65,7 @@ export default function BoletimA4({
         <div className="row top-border">
           <div className="field">
             <label>NOME COMPLETO:</label>
-            <input type="text" name="nome" value={form.nome || ""} onChange={onFieldChange} onBlur={onNomeBlur} />
+            <input type="text" name="nome" value={form.nome || ""} onChange={onFieldChange} maxLength={100} onBlur={onNomeBlur} />
           </div>
         </div>
 
@@ -73,7 +73,7 @@ export default function BoletimA4({
         <div className="row">
           <div className="field">
             <label>NOME SOCIAL:</label>
-            <input type="text" name="nome_social" value={form.nome_social || ""} onChange={onFieldChange} />
+            <input type="text" name="nome_social" value={form.nome_social || ""} onChange={onFieldChange} maxLength={100} />
           </div>
         </div>
 
@@ -81,7 +81,7 @@ export default function BoletimA4({
         <div className="row">
           <div className="field campo-naturalidade">
             <label>NATURALIDADE:</label>
-            <input type="text" name="naturalidade" value={form.naturalidade || ""} onChange={onFieldChange} />
+            <input type="text" name="naturalidade" value={form.naturalidade || ""} onChange={onFieldChange} maxLength={100} />
           </div>
           <div className="field campo-dn">
             <label>DN:</label>
@@ -195,7 +195,7 @@ export default function BoletimA4({
           </div>
           <div className="field" style={{ flex: 1.5 }}>
             <label>OCUPAÇÃO:</label>
-            <input type="text" name="ocupacao" value={form.ocupacao || ""} onChange={onFieldChange} />
+            <input type="text" name="ocupacao" value={form.ocupacao || ""} onChange={onFieldChange} maxLength={100} />
           </div>
         </div>
 
@@ -203,7 +203,7 @@ export default function BoletimA4({
         <div className="row">
           <div className="field">
             <label>NOME DA MÃE:</label>
-            <input type="text" name="maepcn" value={form.maepcn || ""} onChange={onFieldChange} />
+            <input type="text" name="maepcn" value={form.maepcn || ""} onChange={onFieldChange} maxLength={100} />
           </div>
         </div>
 
@@ -211,7 +211,7 @@ export default function BoletimA4({
         <div className="row">
           <div className="field" style={{ flex: 1 }}>
             <label>RESPONSÁVEL:</label>
-            <input type="text" name="responsavel" value={form.responsavel || ""} onChange={onFieldChange} />
+            <input type="text" name="responsavel" value={form.responsavel || ""} onChange={onFieldChange} maxLength={100} />
           </div>
           <div className="field" style={{ flex: "0 0 175px" }}>
             <label>TEL:</label>
@@ -228,7 +228,7 @@ export default function BoletimA4({
         <div className="row">
           <div className="field" style={{ flex: 1 }}>
             <label>ENDEREÇO:</label>
-            <input type="text" name="logpcn" value={form.logpcn || ""} onChange={onFieldChange} />
+            <input type="text" name="logpcn" value={form.logpcn || ""} onChange={onFieldChange} maxLength={100} />
             {onFamilia && (
               <button
                 type="button"
@@ -250,11 +250,11 @@ export default function BoletimA4({
         <div className="row spacer-row">
           <div className="field" style={{ flex: 2 }}>
             <label>BAIRRO:</label>
-            <input type="text" name="bairro_pcnte" value={form.bairro_pcnte || ""} onChange={onFieldChange} />
+            <input type="text" name="bairro_pcnte" value={form.bairro_pcnte || ""} onChange={onFieldChange} maxLength={100} />
           </div>
           <div className="field" style={{ flex: 2.2 }}>
             <label>CIDADE:</label>
-            <input type="text" name="cidade" value={form.cidade || ""} onChange={onFieldChange} />
+            <input type="text" name="cidade" value={form.cidade || ""} onChange={onFieldChange} maxLength={100} />
           </div>
           <div className="field" style={{ flex: "0 0 58px" }}>
             <label>UF:</label>

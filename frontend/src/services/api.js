@@ -39,7 +39,7 @@ function toISODatetime(dataBR, hora) {
   const partes = dataBR.split("/");
   if (partes.length !== 3) return null;
   const [dia, mes, ano] = partes;
-  return `${ano}-${mes}-${dia}T${hora}:00`;
+  return `${ano}-${mes}-${dia}T${hora.padStart(5, "0")}:00`; // "9:30" → "09:30"
 }
 
 // Backend → Frontend: normaliza campos com nomes diferentes

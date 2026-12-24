@@ -4,6 +4,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import TIUser, DBSession
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
@@ -93,8 +94,12 @@ async def criar_usuario(dados: CriarUsuarioInput, session: DBSession, usuario: T
     if await repo.get_by_username(username):
         raise ConflictError(f"Usuário '{username}' já existe")
     pw_hash = await gerar_hash_senha(dados.password)
-    user = await repo.add(Usuario(username=username, password_hash=pw_hash, role=dados.role,
-                                  tipo=tipo, nome_exibicao=nome))
+    try:
+        async with session.begin_nested():
+            user = await repo.add(Usuario(username=username, password_hash=pw_hash, role=dados.role,
+                                          tipo=tipo, nome_exibicao=nome))
+    except IntegrityError as e:  # dois cliques em "Criar" ao mesmo tempo
+        raise ConflictError(f"Usuário '{username}' já existe") from e
     await AuditoriaService(session).registrar(usuario, "criar", "usuario", user.id, campos_alterados=["role", "tipo"])
     return UsuarioOut.model_validate(user)
 

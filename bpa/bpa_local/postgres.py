@@ -16,7 +16,11 @@ def nome_mes(m: int, a: int) -> str:
 
 def conectar():
     try:
-        return psycopg2.connect(**POSTGRES, connect_timeout=5, options="-c client_encoding=LATIN1")
+        con = psycopg2.connect(**POSTGRES, connect_timeout=5, options="-c client_encoding=LATIN1")
+        # LATIN1 só para a mensagem de erro da conexão. Nas consultas, um único
+        # nome com caractere de fora dele (aspas curvas, emoji) derrubaria tudo.
+        con.set_client_encoding("UTF8")
+        return con
     except UnicodeDecodeError as e:
         # A mensagem de erro do libpq vem em Latin1 (acentos do servidor);
         # psycopg2 tenta decodificar como UTF-8 e quebra, escondendo o erro real.

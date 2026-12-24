@@ -3,7 +3,7 @@
 Roda como serviço do nssm (HMPCF-Backup-Svc, conta LocalSystem) e chama o
 mesmo backup_postgres.bat de sempre:
   - todo dia a partir das 23:00, uma vez por dia (backup feito mais cedo
-    não conta);
+    não conta); se falhar, tenta mais 2 vezes, com 10 minutos entre elas;
   - ao ligar, se o último backup tem mais de 26 h (PC desligado às 23:00),
     faz na hora;
   - se existir C:\\HMPCF\\backups\\RODAR_AGORA, faz no próximo minuto e apaga o arquivo.
@@ -29,17 +29,39 @@ ESTADO = PASTA / "agendador_backup.json"
 GATILHO = PASTA / "RODAR_AGORA"  # criar esse arquivo (vazio) = backup no próximo minuto
 HORA = 23
 ATRASO_MAXIMO = timedelta(hours=26)
+TENTATIVAS = 3
+ESPERA_NOVA_TENTATIVA = timedelta(minutes=10)
 
 
 def log(msg: str) -> None:
     print(f"{datetime.now():%d/%m/%Y %H:%M:%S} {msg}", flush=True)
 
 
-def ultimo_dia_feito() -> str:
+def _estado() -> dict:
     try:
-        return json.loads(ESTADO.read_text(encoding="utf-8")).get("dia", "")
+        estado = json.loads(ESTADO.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return ""
+        return {}
+    return estado if isinstance(estado, dict) else {}
+
+
+def ultimo_dia_feito() -> str:
+    return _estado().get("dia", "")
+
+
+def na_hora_do_backup(agora: datetime) -> bool:
+    if agora.hour < HORA:
+        return False
+    estado = _estado()
+    if estado.get("dia") != f"{agora:%Y-%m-%d}":
+        return True
+    # O de hoje falhou (banco parado, disco cheio): insiste antes de deixar pra amanhã
+    if not estado.get("codigo") or estado.get("tentativas", 1) >= TENTATIVAS:
+        return False
+    try:
+        return agora - datetime.fromisoformat(estado["quando"]) >= ESPERA_NOVA_TENTATIVA
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def backup_mais_novo() -> datetime | None:
@@ -57,7 +79,9 @@ def rodar_backup(motivo: str) -> None:
     if inicio.hour < HORA:
         return  # backup manual ou atrasado não substitui o das 23:00
     PASTA.mkdir(parents=True, exist_ok=True)
-    ESTADO.write_text(json.dumps({"dia": f"{inicio:%Y-%m-%d}", "codigo": r.returncode,
+    dia, anterior = f"{inicio:%Y-%m-%d}", _estado()
+    tentativas = anterior.get("tentativas", 1) + 1 if anterior.get("dia") == dia else 1
+    ESTADO.write_text(json.dumps({"dia": dia, "codigo": r.returncode, "tentativas": tentativas,
                                   "quando": datetime.now().isoformat(timespec="seconds")}), encoding="utf-8")
 
 
@@ -71,7 +95,7 @@ def main() -> None:
         if GATILHO.exists():
             GATILHO.unlink(missing_ok=True)
             rodar_backup("pedido manual (RODAR_AGORA)")
-        elif agora.hour >= HORA and ultimo_dia_feito() != f"{agora:%Y-%m-%d}":
+        elif na_hora_do_backup(agora):
             rodar_backup("horário das 23:00")
         time.sleep(60)
 

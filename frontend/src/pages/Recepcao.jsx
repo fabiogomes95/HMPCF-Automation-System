@@ -14,6 +14,7 @@ import {
   parseDateFromDB,
   formatTelefone,
   calcularIdade,
+  dataBRExiste,
   formatarIdade,
   validarCPF,
   validarCNS,
@@ -105,7 +106,8 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   const [procedencia, setProcedencia] = useState("NORMAL");
   const [atdInfo, setAtdInfo] = useState({ data: "", hora: "", registro: "" });
   const [relogioAtivo, setRelogioAtivo] = useState(!manual);
-  const debounceRef = useRef(null);
+  // um por campo: digitar o SUS não pode cancelar a busca do CPF
+  const debounceRef = useRef({});
   const pacienteEncontradoRef = useRef(false);
   const cpfRef = useRef(null);
   const formRef = useRef(form);
@@ -160,6 +162,14 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   function calcIdade(dtnasc) {
     const obj = calcularIdade(dtnasc);
     setIdade(obj ? formatarIdade(obj) : "");
+  }
+
+  // Com paciente já carregado, o documento sem cadastro vai ser gravado NELE:
+  // certo para corrigir o número, errado se for outra pessoa.
+  function avisarSemCadastro() {
+    setMsg(pacienteEncontradoRef.current
+      ? "Documento sem cadastro: a ficha continua do mesmo paciente. Se for outro, clique em Limpar."
+      : "+ Novo paciente");
   }
 
   const autoBusca = useCallback(async (raw) => {
@@ -238,13 +248,13 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
         } else {
           setAviso("");
         }
-      } else if (!pacienteEncontradoRef.current) {
-        setMsg("+ Novo paciente");
+      } else {
+        avisarSemCadastro();
       }
     } catch (err) {
       if (!atual()) return;
       if (err?.response?.status === 404) {
-        if (!pacienteEncontradoRef.current) setMsg("+ Novo paciente");
+        avisarSemCadastro();
       } else {
         setMsg("Erro ao buscar");
       }
@@ -255,6 +265,23 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
       }
     }
   }, []);
+
+  function agendarBusca(raw, tamanho) {
+    clearTimeout(debounceRef.current[tamanho]);
+    if (raw.length === tamanho) debounceRef.current[tamanho] = setTimeout(() => autoBusca(raw), 300);
+  }
+
+  // Ficha limpa: o que ainda ia ser buscado, ou está a caminho, era do paciente anterior.
+  function descartarBuscas() {
+    for (const tamanho of [11, 15]) {
+      clearTimeout(debounceRef.current[tamanho]);
+      buscaDocRef.current[tamanho].seq++;
+      buscaDocRef.current[tamanho].doc = "";
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => () => Object.values(debounceRef.current).forEach(clearTimeout), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // O documento que estava sendo buscado foi alterado antes da resposta chegar:
   // a resposta que vier já não vale pra esse campo.
@@ -294,6 +321,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
 
   function handleCPFChange(e) {
     const raw = apenasNumeros(e.target.value).slice(0, 11);
+    clearTimeout(debounceRef.current[11]);
     descartarBuscaSeMudou(raw, 11);
     novaFichaSeRegistrada("num_cpf", raw);
     if (raw.length >= 1) congelarRelogio();
@@ -305,14 +333,12 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     }
     setErroCpf("");
     if (raw.length < 11) setMsg("");
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (raw.length === 11) {
-      debounceRef.current = setTimeout(() => autoBusca(raw), 300);
-    }
+    agendarBusca(raw, 11);
   }
 
   function handleCNSChange(e) {
     const raw = apenasNumeros(e.target.value).slice(0, 15);
+    clearTimeout(debounceRef.current[15]);
     descartarBuscaSeMudou(raw, 15);
     novaFichaSeRegistrada("cns", raw);
     if (raw.length >= 1) congelarRelogio();
@@ -324,10 +350,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
     }
     setErroCns("");
     if (raw.length < 15) setMsg("");
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (raw.length === 15) {
-      debounceRef.current = setTimeout(() => autoBusca(raw), 300);
-    }
+    agendarBusca(raw, 15);
   }
 
   function handleChange(e) {
@@ -421,7 +444,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
       erros.push({ campo: "dtnasc", msg: "Data de nascimento é obrigatória." });
     } else {
       const partes = form.dtnasc.split("/");
-      if (partes.length !== 3 || partes[2].length !== 4) {
+      if (!dataBRExiste(form.dtnasc)) {
         erros.push({ campo: "dtnasc", msg: "Data de nascimento inválida." });
       } else {
         const nasc = new Date(
@@ -431,14 +454,19 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
         );
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);
-        if (isNaN(nasc.getTime())) {
-          erros.push({ campo: "dtnasc", msg: "Data de nascimento inválida." });
-        } else if (nasc > hoje) {
+        if (nasc > hoje) {
           erros.push({ campo: "dtnasc", msg: "Data de nascimento não pode ser futura." });
         } else if ((hoje - nasc) / (1000 * 60 * 60 * 24 * 365) > 130) {
           erros.push({ campo: "dtnasc", msg: "Data de nascimento absurda (mais de 130 anos)." });
         }
       }
+    }
+
+    // Incompletas, o servidor usaria o horário de agora sem avisar.
+    if (!dataBRExiste(atdInfo.data)) {
+      erros.push({ campo: "atendimento", msg: "Confira a data do atendimento (DD/MM/AAAA)." });
+    } else if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(atdInfo.hora || "")) {
+      erros.push({ campo: "atendimento", msg: "Confira a hora do atendimento (HH:MM)." });
     }
 
     return erros;
@@ -575,6 +603,7 @@ export default function Recepcao({ edicao = null, manual = null, onVoltar = null
   }
 
   function limparFicha() {
+    descartarBuscas();
     setRelogioAtivo(true);
     setRegistrado(false);
     registradoRef.current = false;

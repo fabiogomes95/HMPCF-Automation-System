@@ -49,6 +49,16 @@ export default function PlanilhaAtendimentos({ podeAjustar = false }) {
   // (senão o refresh traria de volta a ordem antiga por alguns segundos).
   const versaoAjustesRef = useRef(0);
 
+  const mesRef = useRef(mes);
+  useEffect(() => { mesRef.current = mes; }, [mes]);
+
+  // Depois de gravar. Se trocaram de mês enquanto a busca voltava, não cobre a tela.
+  async function recarregarMes() {
+    const [ano, mesNum] = mes.split("-").map(Number);
+    const res = await buscarPlanilhaMensal(ano, mesNum);
+    if (mesRef.current === mes) setItems(res.data.items);
+  }
+
   // ativo(): false quando o mês/filtro mudou enquanto a busca estava no ar --
   // a resposta é de outro mês e não pode cobrir a tela atual.
   async function carregarAjustes(ano, mesNum, ativo = () => true) {
@@ -246,9 +256,7 @@ export default function PlanilhaAtendimentos({ podeAjustar = false }) {
     try {
       await atualizarRegistroAtendimento(item.atendimento_id, editRegVal);
       setEditRegId(null);
-      const [ano, mesNum] = mes.split("-").map(Number);
-      const res = await buscarPlanilhaMensal(ano, mesNum);
-      setItems(res.data.items);
+      await recarregarMes();
     } catch (err) {
       avisar(mensagemErro(err, "Erro ao salvar registro."), "erro");
     }
@@ -314,9 +322,7 @@ export default function PlanilhaAtendimentos({ podeAjustar = false }) {
     }))) return;
     try {
       await excluirAtendimentoRepetido(item.atendimento_id);
-      const [ano, mesNum] = mes.split("-").map(Number);
-      const res = await buscarPlanilhaMensal(ano, mesNum);
-      setItems(res.data.items);
+      await recarregarMes();
       avisar("Atendimento excluído.");
     } catch (err) {
       avisar(mensagemErro(err, "Erro ao excluir."), "erro");

@@ -92,7 +92,9 @@ def sincronizar() -> dict:
         sha = hashlib.sha256(dados).hexdigest()
         if enviados.get(nome) != sha:
             mtime = datetime.fromtimestamp(caminho.stat().st_mtime, tz=timezone.utc)
-            mudados.append((nome, dados.decode("utf-8", errors="replace"), sha, len(dados), mtime))
+            # o PostgreSQL recusa NUL (queda de energia deixa alguns no fim do arquivo)
+            texto = dados.decode("utf-8", errors="replace").replace("\x00", "")
+            mudados.append((nome, texto, sha, len(dados), mtime))
 
     agora = datetime.now().isoformat(timespec="seconds")
     if not mudados:

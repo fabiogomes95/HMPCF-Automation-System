@@ -24,14 +24,27 @@ def buscar(q: str, incluir_sus: bool) -> list[dict]:
     return bpa.buscar_pacientes_memoria(q, cache.pacientes, limite=40, incluir_sus=incluir_sus)
 
 
+def _data(texto: str) -> datetime | None:
+    try:
+        quando = datetime.strptime(texto, "%d/%m/%Y")
+    except ValueError:
+        return None
+    return quando if quando.year >= 2000 else None
+
+
 def cabecalho(d: dict) -> dict:
     medico = (d.get("medico") or "").strip()
     cns = (d.get("cns") or "").strip()
     data = (d.get("data") or "").strip()
     if not medico or len(data) < 10:
         return {"ok": False, "erro": "Preencha profissional e data."}
+    if not _data(data):
+        return {"ok": False, "erro": "Essa data não existe. Confira o dia, o mês e o ano."}
     arquivo = bpa.nome_arquivo_lote(data)
-    bpa.criar_cabecalho_lote(arquivo, medico, data, cns=cns)
+    try:
+        bpa.criar_cabecalho_lote(arquivo, medico, data, cns=cns)
+    except bpa.LoteError as e:
+        return {"ok": False, "erro": str(e)}
     # conta pacientes já gravados no arquivo (sessões anteriores do dia)
     try:
         grupos = bpa.ler_arquivo_lote(bpa.caminho_lote(arquivo))
@@ -70,6 +83,8 @@ def prontuario_buscar(q: str) -> dict:
         return {"ok": False, "erro": f"Firebird indisponível: {e}"}
     try:
         candidatos = bpa.buscar_paciente_cadcns_live(con, q)
+    except Exception as e:
+        return {"ok": False, "erro": f"A busca no Firebird falhou: {e}"}
     finally:
         con.close()
 
@@ -91,17 +106,24 @@ def prontuario_buscar(q: str) -> dict:
     pacientes = []
     for c, docs in zip(candidatos, docs_por_candidato):
         ocorrencias = [oc for d in docs for oc in ocorrencias_por_doc.get(d, [])]
-        ocorrencias.sort(key=lambda o: datetime.strptime(o["data"], "%d/%m/%Y"), reverse=True)
+        ocorrencias.sort(key=lambda o: _data(o["data"]) or datetime.min, reverse=True)
         pacientes.append({**c, "ocorrencias": ocorrencias})
     return {"ok": True, "pacientes": pacientes}
 
 
 def enfermeiros_dividir(d: dict) -> dict:
     """Divide os CPFs já digitados pros médicos do dia entre os enfermeiros."""
+    # Lê o lote, consulta o Firebird e regrava tudo: um paciente gravado no meio
+    # disso sumiria.
+    with bpa.TRAVA_LOTES:
+        return _dividir(d)
+
+
+def _dividir(d: dict) -> dict:
     data = (d.get("data") or "").strip()
     enfermeiros = d.get("enfermeiros") or []
 
-    if len(data) < 10:
+    if not _data(data):
         return {"ok": False, "erro": "Informe a data (DD/MM/AAAA)."}
     if not enfermeiros:
         return {"ok": False, "erro": "Selecione ao menos um enfermeiro."}
@@ -154,6 +176,8 @@ def enfermeiros_dividir(d: dict) -> dict:
         bpa.regravar_lote(arquivo, grupos_medico + novos_grupos)
 
         return {"ok": True, "arquivo": arquivo, "total": len(documentos), "distribuicao": resumo}
+    except Exception as e:
+        return {"ok": False, "erro": str(e)}
     finally:
         con.close()
 
@@ -212,12 +236,18 @@ def desfazer_ultimo(d: dict) -> dict:
     doc = (d.get("cpf") or "").strip().replace(".", "").replace("-", "").replace(" ", "")
     if not arquivo or not doc:
         return {"ok": False, "erro": "Arquivo ou CPF inválido."}
-    caminho = bpa.caminho_lote(arquivo)
+    try:
+        with bpa.TRAVA_LOTES:
+            return _tirar_ultimo(bpa.caminho_lote(arquivo), doc)
+    except bpa.LoteError as e:
+        return {"ok": False, "erro": str(e)}
+
+
+def _tirar_ultimo(caminho: str, doc: str) -> dict:
     if not os.path.exists(caminho):
         return {"ok": False, "erro": "Lote não encontrado."}
 
-    with open(caminho, encoding="utf-8") as f:
-        linhas = f.readlines()
+    linhas = bpa.ler_texto_lote(caminho).splitlines(keepends=True)
     for i in range(len(linhas) - 1, -1, -1):
         conteudo = linhas[i].strip()
         if not conteudo:
@@ -225,7 +255,6 @@ def desfazer_ultimo(d: dict) -> dict:
         if "PROFISSIONAL:" in conteudo.upper() or conteudo != doc:
             return {"ok": False, "erro": "Só dá para desfazer o último paciente gravado neste lote."}
         del linhas[i]
-        with open(caminho, "w", encoding="utf-8") as f:
-            f.writelines(linhas)
+        bpa.gravar_texto_lote(caminho, "".join(linhas))
         return {"ok": True}
     return {"ok": False, "erro": "Lote sem pacientes."}

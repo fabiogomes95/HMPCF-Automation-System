@@ -9,6 +9,7 @@ from app.models.recepcao_atendimento import ClassificacaoRisco
 from app.schemas.common import BaseSchema
 
 
+REGISTRO_MAXIMO = 32767  # a coluna é SmallInteger
 _FUSO_HOSPITAL = ZoneInfo("America/Sao_Paulo")
 
 
@@ -38,7 +39,7 @@ class RecepcaoCreate(BaseSchema):
         default=None,
         description="Data/hora do atendimento (padrão: agora)",
     )
-    registro:             Optional[int] = None
+    registro:             Optional[int] = Field(None, ge=0, le=REGISTRO_MAXIMO)
     classificacao_risco: Optional[ClassificacaoRisco] = None
     procedencia:          Optional[str] = None
     observacoes:          Optional[str] = None
@@ -61,7 +62,7 @@ class RecepcaoUpdate(BaseSchema):
     # era de outro cadastro).
     paciente_id:          Optional[int] = None
     data_atendimento:     Optional[datetime] = None
-    registro:             Optional[int] = None
+    registro:             Optional[int] = Field(None, ge=0, le=REGISTRO_MAXIMO)
     classificacao_risco:  Optional[ClassificacaoRisco] = None
     procedencia:          Optional[str] = None
     observacoes:          Optional[str] = None

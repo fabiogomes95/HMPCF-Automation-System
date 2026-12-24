@@ -229,7 +229,7 @@ def gerar(d: dict) -> dict:
         caminho = os.path.join(pasta, nome_arquivo)
         cabecalho = bpa.montar_cabecalho(competencia, len(linhas), n_folhas, linhas)
         try:
-            with open(caminho, "w", encoding="latin-1", newline="") as f:
+            with open(caminho, "w", encoding="latin-1", errors="replace", newline="") as f:
                 f.write(cabecalho + "\r\n")
                 for linha in linhas:
                     f.write(linha + "\r\n")

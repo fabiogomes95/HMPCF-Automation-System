@@ -1,7 +1,7 @@
 // Enfermeiros: divide os CPFs que os MÉDICOS já digitaram no dia entre os
 // enfermeiros marcados e gera o BPA dos enfermeiros. Refazer a divisão
 // descarta a anterior (não duplica) — regra do BPA local.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bpaLocal, arquivoGerado, dataParaArquivo, fmtCpf, fmtNum, mascaraData } from "../../services/bpaLocal";
 import { confirmar } from "../../components/ui/Confirmar";
 import { plural } from "../../utils";
@@ -25,21 +25,24 @@ export default function Enfermeiros({ profissionais }) {
   const enfermeiros = useMemo(() => profissionais.filter((p) => p.categoria === "enfermeiro"), [profissionais]);
   const dataCompleta = data.length === 10;
 
+  const seqLote = useRef(0); // trocou a data: o lote do dia anterior que ainda vier não vale
   const carregarLote = useCallback(async () => {
+    const seq = ++seqLote.current;
     if (!dataCompleta) return;
     setCarregando(true);
     setErro("");
     try {
       const r = await bpaLocal.lote(dataParaArquivo(data));
+      if (seq !== seqLote.current) return;
       setLote(r);
       if (r.ok) {
         // já marca quem está na divisão salva
         setMarcados(new Set(r.blocos.filter((b) => b.categoria === "enfermeiro").map((b) => b.cns)));
       }
     } catch (e) {
-      setLote({ ok: false, erro: e.message });
+      if (seq === seqLote.current) setLote({ ok: false, erro: e.message });
     } finally {
-      setCarregando(false);
+      if (seq === seqLote.current) setCarregando(false);
     }
   }, [data, dataCompleta]);
 

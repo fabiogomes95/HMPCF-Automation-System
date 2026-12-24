@@ -23,7 +23,9 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
+from app.core.exceptions import BusinessRuleError  # noqa: E402
 from app.models.usuario import Usuario  # noqa: E402
+from app.services.auth_service import checar_senha_nova  # noqa: E402
 
 ROLES_CONHECIDOS = {"recepcao", "faturamento", "ti", "diretoria", "psicologia"}
 
@@ -42,8 +44,10 @@ def _pedir_senha_confirmada() -> str:
     if senha != confirmacao:
         print("ERRO: as senhas não conferem.")
         sys.exit(1)
-    if len(senha) < 8:
-        print("ERRO: use uma senha com pelo menos 8 caracteres.")
+    try:
+        checar_senha_nova(senha)
+    except BusinessRuleError as e:
+        print(f"ERRO: {e}")
         sys.exit(1)
     return senha
 

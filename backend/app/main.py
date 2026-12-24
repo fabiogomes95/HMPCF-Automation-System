@@ -28,7 +28,9 @@ from app.database.session import AsyncSessionLocal, engine
 from app.services import push_service
 from app.services.auditoria_service import AuditoriaService
 
-DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+RAIZ = Path(__file__).resolve().parent.parent.parent
+DIST = RAIZ / "frontend" / "dist"
+VERSAO = (RAIZ / "VERSAO").read_text(encoding="utf-8").strip() if (RAIZ / "VERSAO").exists() else "?"
 
 
 log = logging.getLogger("uvicorn.error")  # o logger que o uvicorn já manda pro nssm_backend.log
@@ -77,7 +79,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="2.0.0",
+    version=VERSAO,
     description="Plataforma hospitalar HMPCF — backend modular PostgreSQL",
     lifespan=lifespan,
     # Oculta documentação em produção
@@ -147,6 +149,13 @@ async def _pydantic_validation(request: Request, exc: RequestValidationError):
         campo = " → ".join(str(p) for p in primeiro.get("loc", []) if p != "body")
         msg = primeiro.get("msg", "Dados inválidos")
         msg = msg.removeprefix("Value error, ")
+        limite = primeiro.get("ctx") or {}
+        if primeiro.get("type") == "string_too_long":
+            msg = f"Texto longo demais: até {limite.get('max_length')} caracteres"
+        elif primeiro.get("type") == "less_than_equal":
+            msg = f"Número alto demais: até {limite.get('le')}"
+        elif primeiro.get("type") == "greater_than_equal":
+            msg = f"Número baixo demais: a partir de {limite.get('ge')}"
         detail = f"{msg} (campo: {campo})" if campo else msg
     else:
         detail = "Dados inválidos"

@@ -39,3 +39,28 @@ def test_backup_antes_das_23h_nao_cancela_o_da_noite(agendador, monkeypatch):
 def test_backup_das_23h_conta_uma_vez_no_dia(agendador, monkeypatch):
     _rodar_as(agendador, monkeypatch, 23)
     assert agendador.ultimo_dia_feito() == "2026-01-10"
+
+
+def test_backup_que_falhou_tenta_mais_duas_vezes(agendador, monkeypatch):
+    monkeypatch.setattr(agendador.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1))
+    relogio = {"agora": datetime(2026, 1, 10, 23, 0)}
+
+    class Relogio(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return relogio["agora"]
+
+    monkeypatch.setattr(agendador, "datetime", Relogio)
+    rodadas = []
+    for minuto in range(60):
+        relogio["agora"] = datetime(2026, 1, 10, 23, minuto)
+        if agendador.na_hora_do_backup(relogio["agora"]):
+            agendador.rodar_backup("teste")
+            rodadas.append(minuto)
+    assert rodadas == [0, 10, 20]
+    assert agendador.na_hora_do_backup(datetime(2026, 1, 11, 23, 0))
+
+
+def test_backup_que_deu_certo_nao_repete(agendador, monkeypatch):
+    _rodar_as(agendador, monkeypatch, 23)
+    assert not agendador.na_hora_do_backup(datetime(2026, 1, 10, 23, 59))

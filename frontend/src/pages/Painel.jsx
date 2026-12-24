@@ -1,6 +1,6 @@
 // Painel gerencial (só TI) -- substitui o antigo dashboard Streamlit. Só números
 // agregados; nenhum dado pessoal vem do backend (ver painel_service.py).
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { buscarPainel, mensagemErro } from "../services/api";
 import "./Painel.css";
 import { formatNumero } from "../utils";
@@ -221,17 +221,22 @@ export default function Painel() {
   const [resumo, setResumo] = useState(false);
   const geradoEm = useGeradoEm();
 
+  const seq = useRef(0); // resposta do período anterior não entra no novo
+
   const carregar = useCallback(async () => {
+    const n = ++seq.current;
     setCarregando(true);
     try {
       const res = await buscarPainel(periodo);
+      if (n !== seq.current) return;
       if (!res.data?.destaques) throw new Error("resposta inesperada");
       setDados(res.data);
       setErro("");
     } catch (err) {
+      if (n !== seq.current) return;
       setErro(mensagemErro(err, "Não foi possível carregar o painel. Se acabou de ser atualizado, o servidor pode precisar ser reiniciado."));
     } finally {
-      setCarregando(false);
+      if (n === seq.current) setCarregando(false);
     }
   }, [periodo]);
 

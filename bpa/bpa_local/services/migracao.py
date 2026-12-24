@@ -4,6 +4,7 @@ antigo app Flask."""
 import json
 import re
 import threading
+import unicodedata
 from datetime import date, datetime
 from typing import Iterator
 
@@ -15,12 +16,19 @@ from bpa_local.config import BASE
 from bpa_local.services import limpar
 
 
+def _win1252(texto: str) -> str:
+    """Troca por "?" o que o Firebird (WIN1252) não guarda, como emoji. Vale para
+    a gravação e para a comparação: sem isto o paciente era recusado, ou
+    "atualizado" de novo a cada migração."""
+    return unicodedata.normalize("NFC", texto).encode("cp1252", errors="replace").decode("cp1252")
+
+
 def _texto(valor, max_len=9999) -> str:
     """Maiúsculo, cortado no tamanho da coluna do Firebird -- e sem espaço no
     fim DEPOIS do corte: "FULANO BELTRANO CICRANO TESTE DE MELO" cortado em 30
     termina em "DE ". Lido de volta do Firebird o espaço some, a comparação com
     o Postgres nunca batia e o mesmo paciente era "atualizado" toda migração."""
-    return str(valor).strip().upper()[:max_len].rstrip() if valor is not None else ""
+    return _win1252(str(valor).strip().upper())[:max_len].rstrip() if valor is not None else ""
 
 
 def _sexo(valor) -> str:
@@ -42,7 +50,7 @@ def chave_nome_nasc(nome, dtnasc) -> tuple[str, str]:
     Firebird. Ao contrário, nome com espaço duplo e mais de 30 letras dava
     chave diferente do lado Postgres ("...NETO") e do Firebird ("...NET"), e o
     paciente era inserido de novo a cada migração."""
-    return (re.sub(r"\s+", " ", str(nome or "").strip().upper()[:30]).strip(), _dtnasc(dtnasc) or "")
+    return (re.sub(r"\s+", " ", _win1252(str(nome or "").strip().upper())[:30]).strip(), _dtnasc(dtnasc) or "")
 
 
 def _carregar_existentes_fb(cur) -> tuple[set, set, dict, dict]:
@@ -162,9 +170,10 @@ def preview(d: dict) -> dict:
         cpf_invalido = total - len(validos) - len(sem_doc)
 
         fb = bpa.conectar()
-        fb_cur = fb.cursor()
-        cpf_set, nome_nasc, cpf_dados, sem_cpf_ids = _carregar_existentes_fb(fb_cur)
-        fb.close()
+        try:
+            cpf_set, nome_nasc, cpf_dados, sem_cpf_ids = _carregar_existentes_fb(fb.cursor())
+        finally:
+            fb.close()
 
         novos = ja_existem = novos_sem_doc = atualizar = 0
         for r in sem_doc:
@@ -195,8 +204,6 @@ def preview(d: dict) -> dict:
         pg.close()
 
 
-
-
 # Uma migração por vez (manual ou automática): as duas numeram cadastro novo
 # com MAX(ID_CADCNS)+1 -- rodando juntas repetiriam o mesmo ID.
 TRAVA = threading.Lock()
@@ -221,9 +228,27 @@ def stream(mes: str) -> Iterator[str]:
 
 def migrar(query: str) -> Iterator[dict]:
     """Núcleo da migração (manual e automática): gera eventos
-    {"tipo": log | progresso | erro | fim, ...}. Quem chama segura a TRAVA."""
+    {"tipo": log | progresso | erro | fim, ...}. Quem chama segura a TRAVA.
+
+    Termina sempre com "fim" ou "erro" e fecha as conexões, mesmo se o banco cair
+    no meio ou a tela for fechada."""
+    conexoes: list = []
+    try:
+        yield from _migrar(query, conexoes)
+    except Exception as e:
+        yield {"tipo": "erro", "msg": f"A migração parou no meio: {e}. O que já tinha entrado foi mantido; rode de novo."}
+    finally:
+        for con in conexoes:
+            try:
+                con.close()
+            except Exception:
+                pass  # conexão que já caiu
+
+
+def _migrar(query: str, conexoes: list) -> Iterator[dict]:
     try:
         pg = postgres.conectar()
+        conexoes.append(pg)
     except Exception as e:
         yield {"tipo": "erro", "msg": f"PostgreSQL indisponível: {e}"}
         return
@@ -236,7 +261,6 @@ def migrar(query: str) -> Iterator[dict]:
         rows = cur.fetchall()
     except Exception as e:
         yield {"tipo": "erro", "msg": f"Consulta falhou: {e}"}
-        pg.close()
         return
 
     total = len(rows)
@@ -248,15 +272,14 @@ def migrar(query: str) -> Iterator[dict]:
             "erros": 0, "cpf_invalidos": 0, "sem_documento": 0,
             "detalhes": {"novos": [], "atualizados": [], "erros": []}, "relatorio": None,
         }
-        pg.close()
         return
 
     try:
         fb = bpa.conectar()
+        conexoes.append(fb)
         fb_cur = fb.cursor()
     except Exception as e:
         yield {"tipo": "erro", "msg": f"Firebird indisponível: {e}"}
-        pg.close()
         return
 
     yield {"tipo": "log", "msg": "Conectado ao Firebird."}
@@ -413,10 +436,9 @@ def migrar(query: str) -> Iterator[dict]:
     try:
         fb.commit()
     except Exception as e:
-        yield {"tipo": "log", "msg": f"Erro no commit: {e}"}
+        yield {"tipo": "erro", "msg": f"O Firebird não confirmou os últimos pacientes ({e}). Rode a migração de novo."}
+        return
 
-    fb.close()
-    pg.close()
     cache.carregar_pacientes()
 
     pasta_rel = BASE / "migracao_relatorios"

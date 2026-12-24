@@ -124,7 +124,7 @@ class PacienteService:
             if not update_data.get(doc) or update_data[doc] == getattr(paciente, doc):
                 update_data.pop(doc, None)
         # Obrigatórios do cadastro: vazio também é "não mexer", nunca apaga.
-        for obrigatorio in ("nome", "dtnasc", "sexo"):
+        for obrigatorio in ("nome", "dtnasc", "sexo", "ibge", "ceppcn", "co_lograd", "nacionalidade"):
             if update_data.get(obrigatorio) is None:
                 update_data.pop(obrigatorio, None)
 
@@ -144,12 +144,15 @@ class PacienteService:
             if outro is not None and outro.id != paciente_id:
                 update_data.pop("cns")
 
-        for field, value in update_data.items():
-            setattr(paciente, field, value)
-        if novo_cpf:
-            paciente.sem_documento = False
-
-        await self.session.flush()
+        try:  # outro PC pode gravar o mesmo documento no mesmo instante (ver criar)
+            async with self.session.begin_nested():
+                for field, value in update_data.items():
+                    setattr(paciente, field, value)
+                if novo_cpf:
+                    paciente.sem_documento = False
+                await self.session.flush()
+        except IntegrityError as e:
+            raise ConflictError("Já existe paciente com este CPF ou cartão SUS") from e
         await self.session.refresh(paciente)
         await self._auditoria.registrar(
             self._usuario, "atualizar", "paciente", paciente_id,

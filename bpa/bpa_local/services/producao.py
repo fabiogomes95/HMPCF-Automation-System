@@ -3,10 +3,16 @@ situação do dia e reenvio dos faltantes.
 
 Escreve no Firebird (S_PRD) — a numeração de folha/sequência vem do
 bpa_gerador."""
+import threading
 from datetime import datetime
 
 import bpa_gerador as bpa
 import conferencia
+
+
+# Dois cliques em "gravar" ao mesmo tempo lançariam os mesmos faltantes em
+# dobro: o segundo espera e confere de novo.
+_TRAVA_REENVIO = threading.Lock()
 
 
 def _periodo(data_ini_str: str, data_fim_str: str):
@@ -32,6 +38,11 @@ def conferir(data_ini_str: str, data_fim_str: str) -> dict:
 
 def reenviar_faltantes(d: dict) -> dict:
     """Lança direto no S_PRD o que a conferência achou faltando (commit=False = só simula)."""
+    with _TRAVA_REENVIO:
+        return _reenviar(d)
+
+
+def _reenviar(d: dict) -> dict:
     data_ini_str = (d.get("data_ini") or "").strip()
     data_fim_str = (d.get("data_fim") or "").strip()
     commit = bool(d.get("commit"))

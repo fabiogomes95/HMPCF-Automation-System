@@ -58,6 +58,14 @@ export function formatTelefone(v) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
+// "31/02/1990" e "01/13/2026" não existem; o Date aceitaria e viraria outro dia.
+export function dataBRExiste(texto) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto || "");
+  if (!m) return false;
+  const d = new Date(+m[3], +m[2] - 1, +m[1]);
+  return d.getFullYear() === +m[3] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[1];
+}
+
 export function calcularIdade(dtnasc) {
   if (!dtnasc) return null;
   const partes = dtnasc.split("/");
@@ -65,7 +73,7 @@ export function calcularIdade(dtnasc) {
   const dia = parseInt(partes[0], 10);
   const mes = parseInt(partes[1], 10);
   const ano = parseInt(partes[2], 10);
-  if (!dia || !mes || !ano) return null;
+  if (!dataBRExiste(dtnasc)) return null;
 
   const hoje = new Date();
   const nasc = new Date(ano, mes - 1, dia);

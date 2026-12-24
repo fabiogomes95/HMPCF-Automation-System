@@ -71,6 +71,7 @@ export default function Digitacao({ profissionais, migracoes, migrando, aoMigrar
   const [q, setQ] = useState("");
   const [resultados, setResultados] = useState([]);
   const [sel, setSel] = useState(0);
+  const termoDaLista = useRef(""); // o que foi digitado quando esta lista chegou
   // do médico no dia, mais novo primeiro; daSessao = gravado agora (pode desfazer)
   const [gravados, setGravados] = useState([]);
   const [desfazendo, setDesfazendo] = useState(false);
@@ -79,6 +80,7 @@ export default function Digitacao({ profissionais, migracoes, migrando, aoMigrar
   const buscaRef = useRef(null);
   const medicoRef = useRef(null);
   const seqBusca = useRef(0);
+  const seqSituacao = useRef(0);
 
   // ── 3. gerar
   const [lotes, setLotes] = useState([]);
@@ -109,14 +111,16 @@ export default function Digitacao({ profissionais, migracoes, migrando, aoMigrar
   }
   async function carregarSituacao(dataBR) {
     if (!dataBR) return;
+    const n = ++seqSituacao.current;
     setConferindoDia(true);
     try {
-      setSituacao(await bpaLocal.situacaoDia(dataBR));
+      const s = await bpaLocal.situacaoDia(dataBR);
+      if (n === seqSituacao.current) setSituacao(s);
     } catch (e) {
       // antes ficava null e a tela mostrava "Conferindo…" pra sempre
-      setSituacao({ ok: false, erro: e.message || "Não consegui conferir o BPA Magnético." });
+      if (n === seqSituacao.current) setSituacao({ ok: false, erro: e.message || "Não consegui conferir o BPA Magnético." });
     } finally {
-      setConferindoDia(false);
+      if (n === seqSituacao.current) setConferindoDia(false);
     }
   }
 
@@ -176,6 +180,10 @@ export default function Digitacao({ profissionais, migracoes, migrando, aoMigrar
   function trocar() {
     sessionStorage.removeItem(CHAVE_SESSAO);
     setGravados([]);
+    setTotalLote(0);
+    seqSituacao.current++;
+    setSituacao(null);
+    setConferindoDia(false);
     setSessao(null);
     setMedico(null);
     setBuscaMedico("");
@@ -188,15 +196,16 @@ export default function Digitacao({ profissionais, migracoes, migrando, aoMigrar
   // Busca com espera curta; ignora resposta velha se a pessoa continuou digitando
   useEffect(() => {
     const termo = q.trim();
+    const n = ++seqBusca.current;
     if (termo.length < 2) {
       setResultados([]);
       return;
     }
-    const n = ++seqBusca.current;
     const t = setTimeout(async () => {
       try {
         const lista = await bpaLocal.buscar(termo);
         if (n === seqBusca.current) {
+          termoDaLista.current = termo;
           setResultados(lista);
           setSel(0);
         }
@@ -255,7 +264,8 @@ export default function Digitacao({ profissionais, migracoes, migrando, aoMigrar
       setSel((s) => Math.max(s - 1, 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      gravar(resultados[sel]);
+      // Enter antes de a lista acompanhar o que foi digitado gravaria outro paciente
+      if (termoDaLista.current === q.trim()) gravar(resultados[sel]);
     } else if (e.key === "Escape") {
       setQ("");
     }

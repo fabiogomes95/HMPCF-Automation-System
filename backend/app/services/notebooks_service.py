@@ -7,6 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from app.core.config import settings
+from app.services.planilha_ajustes_service import insistir
 
 MAXIMO = 30  # nome de computador vem do navegador: a lista não cresce sem limite
 
@@ -17,7 +18,7 @@ def _arquivo() -> Path:
 
 def _ler() -> dict:
     try:
-        dados = json.loads(_arquivo().read_text(encoding="utf-8"))
+        dados = json.loads(insistir(lambda: _arquivo().read_text(encoding="utf-8")))
         return dados if isinstance(dados, dict) else {}
     except (FileNotFoundError, ValueError):
         return {}
@@ -32,7 +33,7 @@ def registrar(computador: str, versao: str) -> None:
     arq.parent.mkdir(parents=True, exist_ok=True)
     tmp = arq.with_name(f"notebooks_bpa.{os.getpid()}.tmp")
     tmp.write_text(json.dumps(dict(recentes), ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, arq)
+    insistir(lambda: os.replace(tmp, arq))
 
 
 def listar() -> list[dict]:

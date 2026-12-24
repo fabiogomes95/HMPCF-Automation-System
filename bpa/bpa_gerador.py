@@ -15,6 +15,8 @@ from __future__ import annotations
 import os
 import random
 import re
+import threading
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -63,6 +65,11 @@ PREFIXO_ID = "ID:"
 
 def doc_por_id(id_cadcns) -> str:
     return f"{PREFIXO_ID}{int(id_cadcns)}"
+
+
+# Gravar, desfazer, dividir e abrir cabeçalho rodam em threads diferentes e
+# mexem no mesmo arquivo: um de cada vez. RLock porque uma função chama a outra.
+TRAVA_LOTES = threading.RLock()
 
 
 class LoteError(Exception):
@@ -275,6 +282,51 @@ def buscar_pacientes_memoria(
 
 
 # ── Leitura do arquivo de lote ───────────────────────────────────────────────
+def ler_texto_lote(caminho: str) -> str:
+    """Texto do lote, mesmo salvo à mão no Bloco de Notas (UTF-8 com marca no
+    começo ou ANSI). Os NUL que uma queda de energia deixa no fim são ignorados."""
+    dados = Path(caminho).read_bytes().replace(b"\x00", b"")
+    try:
+        texto = dados.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        texto = dados.decode("cp1252", errors="replace")
+    return texto.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def gravar_texto_lote(caminho: str, texto: str) -> None:
+    """Troca o lote inteiro de uma vez: se a energia cair no meio, o arquivo
+    antigo continua lá. O Windows recusa a troca enquanto o antivírus ou outro
+    programa lê o arquivo, por isso insiste um pouco."""
+    temporario = f"{caminho}.tmp"
+    with open(temporario, "w", encoding="utf-8") as f:
+        f.write(texto)
+        f.flush()
+        os.fsync(f.fileno())
+    for tentativa in range(10):
+        try:
+            os.replace(temporario, caminho)
+            return
+        except PermissionError:
+            if tentativa == 9:
+                os.unlink(temporario)
+                raise LoteError("O lote está aberto em outro programa. Feche-o e tente de novo.") from None
+            time.sleep(0.1)
+
+
+def _acrescentar_ao_lote(caminho: str, texto: str) -> None:
+    # Arquivo editado à mão pode não terminar em quebra de linha: sem isto o
+    # documento novo gruda no anterior e os dois se perdem.
+    if os.path.exists(caminho):
+        atual = ler_texto_lote(caminho)
+        if atual and not atual.endswith("\n"):
+            texto = "\n" + texto
+    try:
+        with open(caminho, "a", encoding="utf-8") as f:
+            f.write(texto)
+    except PermissionError:
+        raise LoteError("O lote está aberto em outro programa. Feche-o e tente de novo.") from None
+
+
 def ler_arquivo_lote(caminho_arquivo: str) -> list[dict]:
     """
     Lê um arquivo no formato:
@@ -299,8 +351,7 @@ def ler_arquivo_lote(caminho_arquivo: str) -> list[dict]:
     if not os.path.exists(caminho_arquivo):
         raise LoteError(f"Arquivo não encontrado: {caminho_arquivo}")
 
-    with open(caminho_arquivo, encoding="utf-8") as f:
-        linhas_arquivo = f.readlines()
+    linhas_arquivo = ler_texto_lote(caminho_arquivo).splitlines()
 
     grupos: dict[tuple[str, str], dict] = {}
     ordem: list[tuple[str, str]] = []
@@ -798,7 +849,7 @@ def gerar_arquivo(linhas: list[str], cabecalho: str, competencia: str, pasta: st
     os.makedirs(pasta, exist_ok=True)
     nome  = os.path.join(pasta, f"BPAI_{CNES}_{competencia}.txt")
     # newline="" garante CRLF real sem duplicação em qualquer plataforma
-    with open(nome, "w", encoding="latin-1", newline="") as f:
+    with open(nome, "w", encoding="latin-1", errors="replace", newline="") as f:
         f.write(cabecalho + "\r\n")
         for linha in linhas:
             f.write(linha + "\r\n")
@@ -839,8 +890,8 @@ def listar_lotes() -> list[dict]:
 def criar_cabecalho_lote(nome_arquivo: str, medico: str, data: str, cns: str = "") -> None:
     caminho   = caminho_lote(nome_arquivo)
     cns_part  = f" | CNS: {cns.strip()}" if cns and cns.strip() else ""
-    with open(caminho, "a", encoding="utf-8") as f:
-        f.write(f"PROFISSIONAL: {medico.upper()}{cns_part} | DATA: {data}\n")
+    with TRAVA_LOTES:
+        _acrescentar_ao_lote(caminho, f"PROFISSIONAL: {medico.upper()}{cns_part} | DATA: {data}\n")
 
 
 def dividir_por_profissionais(documentos: list[str], profissionais: list[dict],
@@ -881,12 +932,13 @@ def regravar_lote(nome_arquivo: str, grupos: list[dict]) -> None:
     novo. `grupos` no mesmo formato retornado por `ler_arquivo_lote`.
     """
     caminho = caminho_lote(nome_arquivo)
-    with open(caminho, "w", encoding="utf-8") as f:
-        for g in grupos:
-            cns_part = f" | CNS: {g['cns'].strip()}" if (g.get("cns") or "").strip() else ""
-            f.write(f"PROFISSIONAL: {g['medico_raw'].upper()}{cns_part} | DATA: {g['data']}\n")
-            for doc in g["documentos"]:
-                f.write(f"{doc}\n")
+    linhas = []
+    for g in grupos:
+        cns_part = f" | CNS: {g['cns'].strip()}" if (g.get("cns") or "").strip() else ""
+        linhas.append(f"PROFISSIONAL: {g['medico_raw'].upper()}{cns_part} | DATA: {g['data']}\n")
+        linhas.extend(f"{doc}\n" for doc in g["documentos"])
+    with TRAVA_LOTES:
+        gravar_texto_lote(caminho, "".join(linhas))
 
 
 def adicionar_documento_lote(nome_arquivo: str, documento: str) -> None:
@@ -896,24 +948,24 @@ def adicionar_documento_lote(nome_arquivo: str, documento: str) -> None:
     if not doc_limpo:
         raise LoteError("Documento inválido.")
 
-    pacientes_no_lote = 0
-    ultimo_cabecalho = ""
-    if os.path.exists(caminho):
-        with open(caminho, encoding="utf-8") as f:
-            linhas = f.readlines()
+    with TRAVA_LOTES:
+        pacientes_no_lote = 0
+        ultimo_cabecalho = ""
+        linhas = ler_texto_lote(caminho).splitlines() if os.path.exists(caminho) else []
         for linha in reversed(linhas):
             linha_limpa = linha.strip()
             if not linha_limpa:
                 continue
-            if linha_limpa.upper().startswith("PROFISSIONAL:"):
+            if "PROFISSIONAL:" in linha_limpa.upper():
                 ultimo_cabecalho = linha_limpa
                 break
             pacientes_no_lote += 1
+        if not ultimo_cabecalho:
+            # Sem profissional a leitura do lote ignora o paciente, sem avisar
+            raise LoteError("O lote deste dia não tem profissional. Escolha o profissional de novo antes de gravar.")
 
-    with open(caminho, "a", encoding="utf-8") as f:
-        if pacientes_no_lote >= 99 and ultimo_cabecalho:
-            f.write(f"\n{ultimo_cabecalho}\n")
-        f.write(f"{doc_limpo}\n")
+        cabecalho = f"\n{ultimo_cabecalho}\n" if pacientes_no_lote >= 99 else ""
+        _acrescentar_ao_lote(caminho, f"{cabecalho}{doc_limpo}\n")
 
 
 # ── Busca de prontuário nos lotes diários (localizar dia/profissional) ──────
@@ -930,8 +982,15 @@ def listar_arquivos_lote_dia() -> list[Path]:
     digitação em si). Ordenado do mais recente pro mais antigo.
     """
     pasta = Path(garantir_pasta_lotes())
-    achados = [c for c in pasta.rglob("*.txt") if _RE_ARQUIVO_LOTE_DIA.match(c.name)]
-    return sorted(achados, key=lambda c: datetime.strptime(c.stem, "%d-%m-%Y"), reverse=True)
+    achados = []
+    for c in pasta.rglob("*.txt"):
+        if not _RE_ARQUIVO_LOTE_DIA.match(c.name):
+            continue
+        try:
+            achados.append((datetime.strptime(c.stem, "%d-%m-%Y"), c))
+        except ValueError:
+            continue  # nome parecido, mas a data não existe (99-99-2026.txt)
+    return [c for _, c in sorted(achados, key=lambda a: a[0], reverse=True)]
 
 
 def buscar_documentos_nos_lotes(documentos: set[str]) -> dict[str, list[dict]]:

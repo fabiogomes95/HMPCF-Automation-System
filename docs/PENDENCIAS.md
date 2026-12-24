@@ -80,7 +80,9 @@ os itens vão sendo feitos ou entrando na lista.
 
 O que está no `dev`: o IP do servidor saiu do código (o atalho e o BPA usam o
 `POSTGRES_HOST` do `bpa\.env`), as telas leem os dois formatos do histórico, e a
-documentação e os comentários foram padronizados. Não tem migração nem biblioteca nova.
+documentação e os comentários foram padronizados. Da auditoria de 24/12/2026 entraram
+as correções das notas abaixo. Não tem migração do banco; a única biblioteca que muda é o
+`axios` das telas (1.23.0).
 
 Notas para o `CHANGELOG.md`, no formato antigo:
 
@@ -88,7 +90,17 @@ Notas para o `CHANGELOG.md`, no formato antigo:
 ## 2.1.2 — 07/01/2027
 
 ### Correções
+- Recepção: digitar o cartão SUS não cancela mais a busca do CPF, e o paciente anterior não volta depois de Limpar
+- Recepção: data de nascimento que não existe e hora incompleta são recusadas antes de gravar
+- Salvar um cadastro com CPF de outra pessoa ou texto longo demais mostra o motivo
+- Trocar de mês, de período ou de paciente rápido não mostra mais os dados da escolha anterior
+- BPA: Enter rápido na busca não grava mais o paciente da lista anterior
+- BPA: o lote do dia não se perde se a energia cair, e aceita arquivo salvo no Bloco de Notas
+- BPA: data que não existe é recusada na Digitação
+- BPA: a migração avisa quando para no meio e aceita nome com caractere especial
+- BPA: dois cliques em Reenviar faltantes não lançam em dobro
 - BPA: se o endereço do servidor mudar, basta trocar no arquivo de configuração do notebook
+- Backup das 23h tenta de novo quando falha
 ```
 
 **Antes de enviar ao `main`**
@@ -108,8 +120,10 @@ Notas para o `CHANGELOG.md`, no formato antigo:
 4. Em **um** notebook, clicar em Atualizar. O instalador roda uma vez e reinicia o BPA.
    Fechar o navegador, abrir pelo atalho **HMPCF - BPA** e ver "BPA ligado" na aba BPA.
    O `abrir_bpa.vbs` só foi conferido por leitura, então este é o teste de verdade.
-5. Abrir a Digitação e a Conferência. Só depois, atualizar os outros notebooks.
-6. Na tela Notebooks do BPA, conferir se todos estão na 2.1.2. Aí a troca do formato do
+5. Reiniciar o serviço `HMPCF-Backup-Svc` no servidor, para valer a nova tentativa do
+   backup (o `atualizar.ps1` não reinicia esse serviço).
+6. Abrir a Digitação e a Conferência. Só depois, atualizar os outros notebooks.
+7. Na tela Notebooks do BPA, conferir se todos estão na 2.1.2. Aí a troca do formato do
    `CHANGELOG.md`, abaixo, fica liberada para a janela seguinte.
 
 **Se o notebook de teste falhar**
