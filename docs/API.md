@@ -14,7 +14,7 @@ perfil TI (403 para os outros).
 | `diretoria` | `GET /diretoria/painel?periodo=` (painel sem backup/BPA/qualidade) · `GET /diretoria/pacientes?q=` (registra consulta na auditoria) · `/diretoria/push/*` (avisos no celular) — diretoria e TI |
 | `psicologia` | `GET /psicologia/pacientes?q=` · `/pacientes/{id}` · `GET/POST /psicologia/atendimentos` · `PUT/DELETE /psicologia/atendimentos/{id}` — psicologia e TI (a TI não edita nem exclui) |
 | `auditoria` | `GET /auditoria` (`paciente_documento=` CPF/CNS: todos os acessos a esse paciente) **TI** |
-| `sistema` | `POST /sistema/notebooks` (versão de cada notebook) faturamento · `GET /sistema/notebooks` **TI** · `POST /sistema/erros` (erro de tela) |
+| `sistema` | `POST /sistema/notebooks` (versão de cada notebook) faturamento · `GET /sistema/notebooks` **TI** · `GET /sistema/siasus` (versões novas do BPA e das tabelas) faturamento e TI · `POST /sistema/erros` (erro de tela) |
 | infra | `GET /health` |
 
 O BPA local (`localhost:8503/api/...`) tem a própria API, usada só pelas telas

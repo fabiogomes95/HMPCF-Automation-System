@@ -201,7 +201,7 @@ try {
 # ter respondido: falhar aqui nao desfaz a atualizacao.
 $mudou = @(GitCmd diff --name-only $antes HEAD)
 $monitor = Get-Service "HMPCF-Monitor-Svc" -ErrorAction SilentlyContinue
-if ($monitor -and ($mudou -match "scripts/servidor/monitor\.py|services/backup_status\.py")) {
+if ($monitor -and ($mudou -match "scripts/servidor/monitor\.py|services/(backup_status|siasus_service)\.py")) {
     try { Reiniciar-Servico "HMPCF-Monitor-Svc" }
     catch { Escrever "[AVISO] O monitor nao reiniciou: $($_.Exception.Message)" "Yellow" }
 }

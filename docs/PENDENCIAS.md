@@ -76,18 +76,22 @@ os itens vão sendo feitos ou entrando na lista.
 
 ## Pendente
 
-### Janela de 07/01/2027: versão 2.1.2
+### Janela de 07/01/2027: versão 2.2.0
 
 O que está no `dev`: o IP do servidor saiu do código (o atalho e o BPA usam o
 `POSTGRES_HOST` do `bpa\.env`), as telas leem os dois formatos do histórico, e a
 documentação e os comentários foram padronizados. Da auditoria de 24/12/2026 entraram
-as correções das notas abaixo. Não tem migração do banco; a única biblioteca que muda é o
+as correções das notas abaixo. Também entra o aviso de versão nova do BPA e das tabelas. Não tem migração do banco; a única biblioteca que muda é o
 `axios` das telas (1.23.0).
 
 Notas para o `CHANGELOG.md`, no formato antigo:
 
 ```
-## 2.1.2 — 07/01/2027
+## 2.2.0 — 07/01/2027
+
+### Novidades
+- BPA: aviso quando sai versão nova do BPA Magnético ou das tabelas da competência (BDSIA)
+- A TI recebe o mesmo aviso no Telegram
 
 ### Correções
 - Recepção: digitar o cartão SUS não cancela mais a busca do CPF, e o paciente anterior não volta depois de Limpar
@@ -113,17 +117,20 @@ Notas para o `CHANGELOG.md`, no formato antigo:
 
 **Na janela** (faturamento avisado e sem migração do BPA rodando)
 
-1. `git push origin dev:main` e a tag `v2.1.2`.
+1. `git push origin dev:main` e a tag `v2.2.0`.
 2. No servidor, rodar o `atualizar.ps1` e esperar `[OK] Atualizado`. As outras
    mensagens estão no `RECUPERACAO_SERVIDOR.md`.
-3. Abrir a Recepção e o Painel e ver `2.1.2` no rodapé.
+3. Abrir a Recepção e o Painel e ver `2.2.0` no rodapé.
 4. Em **um** notebook, clicar em Atualizar. O instalador roda uma vez e reinicia o BPA.
    Fechar o navegador, abrir pelo atalho **HMPCF - BPA** e ver "BPA ligado" na aba BPA.
    O `abrir_bpa.vbs` só foi conferido por leitura, então este é o teste de verdade.
 5. Reiniciar o serviço `HMPCF-Backup-Svc` no servidor, para valer a nova tentativa do
    backup (o `atualizar.ps1` não reinicia esse serviço).
-6. Abrir a Digitação e a Conferência. Só depois, atualizar os outros notebooks.
-7. Na tela Notebooks do BPA, conferir se todos estão na 2.1.2. Aí a troca do formato do
+6. Em até 5 minutos deve chegar no grupo do Telegram a mensagem "vigiando as versões do
+   BPA". Se não chegar, reiniciar o `HMPCF-Monitor-Svc` e conferir se o servidor abre
+   `api.github.com`.
+7. Abrir a Digitação e a Conferência. Só depois, atualizar os outros notebooks.
+8. Na tela Notebooks do BPA, conferir se todos estão na 2.2.0. Aí a troca do formato do
    `CHANGELOG.md`, abaixo, fica liberada para a janela seguinte.
 
 **Se o notebook de teste falhar**

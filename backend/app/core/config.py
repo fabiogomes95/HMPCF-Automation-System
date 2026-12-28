@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     # Pasta do backup diário (scripts/servidor/backup_postgres.bat) -- o Painel mostra se está em dia
     BACKUP_DIR: str = "C:/HMPCF/backups"
 
+    # Versões do BPA Magnético e das tabelas (BDSIA) achadas pelo monitor -- a aba
+    # BPA avisa quando sai uma nova (app/services/siasus_service.py)
+    SIASUS_FILE: str = "C:/HMPCF/siasus.json"
+
     # Registro de erros do sistema e das telas (app/core/erros.py), um arquivo por mês
     ERROS_DIR: str = "C:/HMPCF/logs"
 

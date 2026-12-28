@@ -15,6 +15,7 @@ escrito aqui porque o repositório é público.
 | Banco | serviço `postgresql-x64-16` |
 | Backup | serviço `HMPCF-Backup-Svc`: todo dia às 23:00 (ou na hora, criando `C:\HMPCF\backups\RODAR_AGORA`) → `pg_dump` → criptografia AES → `C:\HMPCF\backups` (30 dias) + `C:\HMPCF\backups_nuvem`, que o Google Drive sincroniza |
 | Avisos no Telegram | serviço `HMPCF-Monitor-Svc`: confere a cada 5 minutos sistema, banco, backup e máquina; avisa quando algo cai e quando volta, e manda um resumo às 07:30 |
+| Versão nova do BPA | o monitor olha de hora em hora o espelho [RenatoKR/SIASUS](https://github.com/RenatoKR/SIASUS) (que copia o DATASUS uma vez por dia) e avisa no Telegram e na aba BPA quando sai o programa `BPAMAG` ou a tabela `BDSIA` das duas competências mais novas. Nada é baixado nem instalado sozinho; **Já atualizei** some com o aviso só naquele notebook |
 | Conferir o backup | faixa no topo da aba **Painel** (vermelha se atrasar ou não chegar na nuvem) |
 
 Acesso: `http://IP-DO-SERVIDOR:8001`. O terminal da recepção entra sozinho

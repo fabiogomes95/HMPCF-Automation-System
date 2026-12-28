@@ -12,6 +12,7 @@ import Conferencia from "./Conferencia";
 import Prontuario from "./Prontuario";
 import AtualizarBpa from "./AtualizarBpa";
 import AvisoPendentes from "./AvisoPendentes";
+import AvisoSiasus from "./AvisoSiasus";
 import "./Bpa.css";
 
 const GRUPOS = [
@@ -201,6 +202,8 @@ export default function Bpa() {
           </div>
         ))}
       </nav>
+
+      <AvisoSiasus />
 
       {antigo ? (
         <div className="bp-cartao bp-desligado">

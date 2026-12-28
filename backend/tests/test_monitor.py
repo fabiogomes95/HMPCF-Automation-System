@@ -32,7 +32,30 @@ def monitor(monitor_real, monkeypatch, tmp_path):
     monkeypatch.setattr(m, "banco_no_ar", lambda: True)
     monkeypatch.setattr(m, "problema_backup", lambda agora: "")
     monkeypatch.setattr(m, "HORA_RESUMO", (24, 0))  # sem o "bom dia" nestes testes
+    m.SIASUS = tmp_path / "siasus.json"
+    monkeypatch.setattr(m.siasus_service, "atualizar", lambda arquivo, agora: None)  # nunca a internet
     return m
+
+
+def test_avisa_versao_nova_do_bpa_e_insiste_se_o_telegram_falhar(monitor, monkeypatch):
+    estado = {}
+    monkeypatch.setattr(monitor.siasus_service, "atualizar", lambda arquivo, agora: "saiu a 05.02")
+    monkeypatch.setattr(monitor, "enviar", lambda texto: False)
+    monitor.ciclo(estado)
+    monkeypatch.setattr(monitor, "enviar", lambda texto: monitor.avisos.append(texto) or True)
+    monitor.ciclo(estado)  # menos de 1 hora depois: não consulta, só reenvia
+    monitor.ciclo(estado)
+    assert monitor.avisos == ["saiu a 05.02"]
+
+
+def test_github_fora_nao_atrapalha_o_resto_do_monitor(monitor, monkeypatch):
+    def falha(arquivo, agora):
+        raise OSError
+    monkeypatch.setattr(monitor.siasus_service, "atualizar", falha)
+    monkeypatch.setattr(monitor, "HORA_RESUMO", (0, 0))
+    monitor.SIASUS.write_text('{"conferido_em": "2026-01-01T08:00:00-03:00"}')
+    monitor.ciclo({})
+    assert len(monitor.avisos) == 1 and "sem conferir" in monitor.avisos[0]
 
 
 def test_avisa_quando_o_https_cai_e_quando_volta(monitor, monkeypatch):

@@ -10,6 +10,8 @@ do backup -- o Agendador de Tarefas do Windows deste servidor não é confiável
   - backup:  mesma regra da faixa do Painel (app/services/backup_status.py)
   - máquina: disco com menos de 15 GB livres (1 aviso por dia) e memória
              abaixo de 400 MB por 3 checagens seguidas (~15 min)
+  - SIASUS:  de hora em hora, se saiu versão nova do BPA Magnético ou das
+             tabelas (BDSIA); a aba BPA mostra o mesmo aviso ao faturamento
 
 Avisa quando algo cai (sistema/banco: 2 checagens seguidas, ~10 min, pra não
 avisar por causa de um reinício) e de novo quando volta. Todo dia às 07:30
@@ -37,9 +39,11 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from app.services.backup_status import situacao_backup  # noqa: E402
+from app.services import siasus_service  # noqa: E402
 
 CONFIG = Path(r"C:\HMPCF\telegram.env")
 ESTADO = Path(r"C:\HMPCF\monitor_estado.json")
+SIASUS = Path(r"C:\HMPCF\siasus.json")  # o mesmo SIASUS_FILE do backend
 PASTA_BACKUP = Path(r"C:\HMPCF\backups")
 HEALTH = "http://127.0.0.1:8001/health"
 PORTA_TLS = 8443  # HMPCF-Backend-TLS (instalar_https_tailscale.ps1)
@@ -49,6 +53,8 @@ DISCO_MINIMO_GB = 15
 MEMORIA_MINIMA_MB = 400
 CHECAGENS_MEMORIA = 3
 INTERVALO_S = 5 * 60
+INTERVALO_SIASUS_S = 60 * 60
+DIAS_SEM_SIASUS = 3
 FALHAS_PARA_AVISAR = 2
 HORA_RESUMO = (7, 30)
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -145,6 +151,19 @@ def conferir_maquina(estado: dict, hoje: str) -> None:
             estado["memoria_avisado_dia"] = hoje
 
 
+def conferir_siasus(estado: dict, agora: datetime) -> None:
+    """Versão nova do BPA ou das tabelas. O aviso que não saiu (Telegram fora)
+    fica guardado e vai no próximo ciclo."""
+    if time.time() - estado.get("siasus_em", 0) >= INTERVALO_SIASUS_S:
+        estado["siasus_em"] = time.time()
+        try:
+            if texto := siasus_service.atualizar(SIASUS, agora):
+                estado["siasus_pendentes"] = [*estado.get("siasus_pendentes", []), texto]
+        except Exception as e:  # sem internet, GitHub fora: tenta de novo em 1 hora
+            log(f"SIASUS: não deu para conferir ({type(e).__name__})")
+    estado["siasus_pendentes"] = [t for t in estado.get("siasus_pendentes", []) if not enviar(t)]
+
+
 def problema_backup(agora: datetime) -> str:
     """'' se o backup está em dia; senão, o que há de errado (texto curto)."""
     s = situacao_backup(PASTA_BACKUP, agora)
@@ -214,6 +233,8 @@ def ciclo(estado: dict) -> None:
         if enviar("🟢 HMPCF: backup em dia de novo."):
             estado.pop("backup_avisado_dia")
 
+    conferir_siasus(estado, agora)
+
     if (agora.hour, agora.minute) >= HORA_RESUMO and estado.get("resumo_dia") != f"{agora:%Y-%m-%d}":
         partes = [
             "sistema no ar" if sistema else "sistema FORA DO AR",
@@ -223,6 +244,9 @@ def ciclo(estado: dict) -> None:
         if celular is not None:
             partes.insert(1, "celular no ar" if celular else "celular FORA DO AR")
         partes.append(f"{disco_livre_gb():.0f} GB livres no disco")
+        parado = siasus_service.dias_sem_conferir(SIASUS, agora)
+        if parado is not None and parado >= DIAS_SEM_SIASUS:
+            partes.append(f"versões do BPA sem conferir há {parado} dias")
         tudo_ok = sistema and banco and not backup and celular is not False
         if enviar(f"{'✅' if tudo_ok else '⚠️'} HMPCF bom dia: " + ", ".join(partes) + "."):
             estado["resumo_dia"] = f"{agora:%Y-%m-%d}"
