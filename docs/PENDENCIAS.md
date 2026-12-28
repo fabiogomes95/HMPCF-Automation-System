@@ -90,8 +90,7 @@ Notas para o `CHANGELOG.md`, no formato antigo:
 ## 2.2.0 — 07/01/2027
 
 ### Novidades
-- BPA: aviso quando sai versão nova do BPA Magnético ou das tabelas da competência (BDSIA)
-- A TI recebe o mesmo aviso no Telegram
+- A TI é avisada no Telegram quando sai versão nova do BPA Magnético ou das tabelas da competência (BDSIA)
 
 ### Correções
 - Recepção: digitar o cartão SUS não cancela mais a busca do CPF, e o paciente anterior não volta depois de Limpar

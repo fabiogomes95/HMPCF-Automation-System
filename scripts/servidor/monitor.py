@@ -11,7 +11,7 @@ do backup -- o Agendador de Tarefas do Windows deste servidor não é confiável
   - máquina: disco com menos de 15 GB livres (1 aviso por dia) e memória
              abaixo de 400 MB por 3 checagens seguidas (~15 min)
   - SIASUS:  de hora em hora, se saiu versão nova do BPA Magnético ou das
-             tabelas (BDSIA); a aba BPA mostra o mesmo aviso ao faturamento
+             tabelas (BDSIA)
 
 Avisa quando algo cai (sistema/banco: 2 checagens seguidas, ~10 min, pra não
 avisar por causa de um reinício) e de novo quando volta. Todo dia às 07:30
@@ -43,7 +43,7 @@ from app.services import siasus_service  # noqa: E402
 
 CONFIG = Path(r"C:\HMPCF\telegram.env")
 ESTADO = Path(r"C:\HMPCF\monitor_estado.json")
-SIASUS = Path(r"C:\HMPCF\siasus.json")  # o mesmo SIASUS_FILE do backend
+SIASUS = Path(r"C:\HMPCF\siasus.json")  # últimas versões já avisadas
 PASTA_BACKUP = Path(r"C:\HMPCF\backups")
 HEALTH = "http://127.0.0.1:8001/health"
 PORTA_TLS = 8443  # HMPCF-Backend-TLS (instalar_https_tailscale.ps1)
