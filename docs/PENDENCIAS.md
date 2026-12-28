@@ -76,60 +76,37 @@ os itens vão sendo feitos ou entrando na lista.
 
 ## Pendente
 
-### Janela de 07/01/2027: versão 2.2.0
+### Colocar a versão 2.2.0 no ar
 
-O que está no `dev`: o IP do servidor saiu do código (o atalho e o BPA usam o
+Enviada ao `main` em 28/12/2026, a pedido, antes da janela de 07/01/2027. Falta o servidor
+e os notebooks. O que entra: o IP do servidor saiu do código (o atalho e o BPA usam o
 `POSTGRES_HOST` do `bpa\.env`), as telas leem os dois formatos do histórico, e a
 documentação e os comentários foram padronizados. Da auditoria de 24/12/2026 entraram
-as correções das notas abaixo. Também entra o aviso de versão nova do BPA e das tabelas. Não tem migração do banco; a única biblioteca que muda é o
-`axios` das telas (1.23.0).
+as correções que estão no `CHANGELOG.md`. Também entra o aviso de versão nova
+do BPA e das tabelas. Não tem migração do banco; a única biblioteca que muda é o `axios`
+das telas (1.23.0).
 
-Notas para o `CHANGELOG.md`, no formato antigo:
-
-```
-## 2.2.0 — 07/01/2027
-
-### Novidades
-- A TI é avisada no Telegram quando sai versão nova do BPA Magnético ou das tabelas da competência (BDSIA)
-
-### Correções
-- Recepção: digitar o cartão SUS não cancela mais a busca do CPF, e o paciente anterior não volta depois de Limpar
-- Recepção: data de nascimento que não existe e hora incompleta são recusadas antes de gravar
-- Salvar um cadastro com CPF de outra pessoa ou texto longo demais mostra o motivo
-- Trocar de mês, de período ou de paciente rápido não mostra mais os dados da escolha anterior
-- BPA: Enter rápido na busca não grava mais o paciente da lista anterior
-- BPA: o lote do dia não se perde se a energia cair, e aceita arquivo salvo no Bloco de Notas
-- BPA: data que não existe é recusada na Digitação
-- BPA: a migração avisa quando para no meio e aceita nome com caractere especial
-- BPA: dois cliques em Reenviar faltantes não lançam em dobro
-- BPA: se o endereço do servidor mudar, basta trocar no arquivo de configuração do notebook
-- Backup das 23h tenta de novo quando falha
-```
-
-**Antes de enviar ao `main`**
+**Antes de atualizar o servidor**
 
 1. Em **cada** notebook, abrir o `bpa\.env` e conferir se `POSTGRES_HOST` tem o IP atual
    do servidor. Se existir a linha `BPA_ORIGENS_PERMITIDAS`, conferir também.
-2. No Dev: subir o número (`VERSAO`, `frontend/package.json` e `package-lock.json`),
-   colar as notas, rodar os testes e `npm run build:bpa`, commitar e enviar o `dev`.
-3. Esperar o CI ficar verde. Ver no Painel se o backup da noite saiu.
+2. Ver no Painel se o backup da noite saiu.
 
-**Na janela** (faturamento avisado e sem migração do BPA rodando)
+**Na atualização** (faturamento avisado e sem migração do BPA rodando)
 
-1. `git push origin dev:main` e a tag `v2.2.0`.
-2. No servidor, rodar o `atualizar.ps1` e esperar `[OK] Atualizado`. As outras
+1. No servidor, rodar o `atualizar.ps1` e esperar `[OK] Atualizado`. As outras
    mensagens estão no `RECUPERACAO_SERVIDOR.md`.
-3. Abrir a Recepção e o Painel e ver `2.2.0` no rodapé.
-4. Em **um** notebook, clicar em Atualizar. O instalador roda uma vez e reinicia o BPA.
+2. Abrir a Recepção e o Painel e ver `2.2.0` no rodapé.
+3. Em **um** notebook, clicar em Atualizar. O instalador roda uma vez e reinicia o BPA.
    Fechar o navegador, abrir pelo atalho **HMPCF - BPA** e ver "BPA ligado" na aba BPA.
    O `abrir_bpa.vbs` só foi conferido por leitura, então este é o teste de verdade.
-5. Reiniciar o serviço `HMPCF-Backup-Svc` no servidor, para valer a nova tentativa do
+4. Reiniciar o serviço `HMPCF-Backup-Svc` no servidor, para valer a nova tentativa do
    backup (o `atualizar.ps1` não reinicia esse serviço).
-6. Em até 5 minutos deve chegar no grupo do Telegram a mensagem "vigiando as versões do
+5. Em até 5 minutos deve chegar no grupo do Telegram a mensagem "vigiando as versões do
    BPA". Se não chegar, reiniciar o `HMPCF-Monitor-Svc` e conferir se o servidor abre
    `api.github.com`.
-7. Abrir a Digitação e a Conferência. Só depois, atualizar os outros notebooks.
-8. Na tela Notebooks do BPA, conferir se todos estão na 2.2.0. Aí a troca do formato do
+6. Abrir a Digitação e a Conferência. Só depois, atualizar os outros notebooks.
+7. Na tela Notebooks do BPA, conferir se todos estão na 2.2.0. Aí a troca do formato do
    `CHANGELOG.md`, abaixo, fica liberada para a janela seguinte.
 
 **Se o notebook de teste falhar**

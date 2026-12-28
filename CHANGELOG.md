@@ -4,6 +4,24 @@ O número no topo é o mesmo do arquivo `VERSAO`. Escrever para quem usa o
 sistema, sem nome de arquivo. Estas notas aparecem na tela e no botão
 Atualizar do BPA.
 
+## 2.2.0 — 28/12/2026
+
+### Novidades
+- A TI é avisada no Telegram quando sai versão nova do BPA Magnético ou das tabelas da competência (BDSIA)
+
+### Correções
+- Recepção: digitar o cartão SUS não cancela mais a busca do CPF, e o paciente anterior não volta depois de Limpar
+- Recepção: data de nascimento que não existe e hora incompleta são recusadas antes de gravar
+- Salvar um cadastro com CPF de outra pessoa ou texto longo demais mostra o motivo
+- Trocar de mês, de período ou de paciente rápido não mostra mais os dados da escolha anterior
+- BPA: Enter rápido na busca não grava mais o paciente da lista anterior
+- BPA: o lote do dia não se perde se a energia cair, e aceita arquivo salvo no Bloco de Notas
+- BPA: data que não existe é recusada na Digitação
+- BPA: a migração avisa quando para no meio e aceita nome com caractere especial
+- BPA: dois cliques em Reenviar faltantes não lançam em dobro
+- BPA: se o endereço do servidor mudar, basta trocar no arquivo de configuração do notebook
+- Backup das 23h tenta de novo quando falha
+
 ## 2.1.1 — 23/12/2026
 
 ### Correções
